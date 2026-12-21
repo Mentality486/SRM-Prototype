@@ -1,12 +1,12 @@
-# JMG SRM · Unified UI Prototype
+# MING SRM · Unified UI Prototype
 
-基于用户提供的 SRM 页面截图与 JMG 科技集团 Logo 建立的统一前端视觉原型。当前为独立静态交互演示，不连接真实业务接口。
+基于用户提供的 SRM 页面截图与 MING 品牌 Logo 建立的统一前端视觉原型。当前为独立静态交互演示，不连接真实业务接口。
 
 ## 在线预览
 打开 [index.html](./index.html) 查看完整原型。页面内可切换不同业务模块、查看列表和通用详情、打开新建弹窗。
 
 ## 品牌与设计规范
-- 使用原始 JMG Logo（已嵌入原型 HTML，不依赖外部图片资源）。
+- 使用用户提供的 MING Logo，资源位于 `assets/ming-logo.svg`，由原图裁切并嵌入 WebP，不依赖外部图片资源。
 - 深海军蓝导航 + 企业蓝主操作色 + 浅灰页面背景。
 - 统一顶部栏、侧边栏、面包屑、页面标题、筛选卡片、表格、状态标签、分页、详情时间线和弹窗。
 - 设计 Token 与组件规则见 [design/STYLE_GUIDE.md](./design/STYLE_GUIDE.md)。
@@ -21,6 +21,7 @@
 
 ## 资源
 - [index.html](./index.html) — 多模块响应式交互原型
+- [assets/ming-logo.svg](./assets/ming-logo.svg) — 用户提供的 MING 品牌 Logo
 - [design/STYLE_GUIDE.md](./design/STYLE_GUIDE.md) — 品牌色、布局、组件规范
 - [旧版首页视觉稿](./design/srm-dashboard-prototype.svg) — 初版首页视觉稿
 
