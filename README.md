@@ -6,7 +6,7 @@
 打开 [index.html](./index.html) 查看完整原型。页面内可切换不同业务模块、查看列表和通用详情、打开新建弹窗。
 
 ## 品牌与设计规范
-- 使用用户提供的 MING Logo，资源位于 `assets/ming-logo.svg`，由原图裁切并嵌入 WebP，不依赖外部图片资源。
+- 使用用户本轮直接上传的原始 `logo(1).webp`（170 × 24 px，RGBA 透明背景），完整保留原图，不裁切、不重绘；通过 `assets/ming-logo.svg` 内嵌原始 WebP 数据，离线可用。
 - 深海军蓝导航 + 企业蓝主操作色 + 浅灰页面背景。
 - 统一顶部栏、侧边栏、面包屑、页面标题、筛选卡片、表格、状态标签、分页、详情时间线和弹窗。
 - 设计 Token 与组件规则见 [design/STYLE_GUIDE.md](./design/STYLE_GUIDE.md)。
