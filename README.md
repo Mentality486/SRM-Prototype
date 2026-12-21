@@ -2,7 +2,11 @@
 
 SRM 采购供应链管理系统前端 UI 重构概念稿，基于现有系统截图重新规划首页信息层级与视觉风格。
 
-## 在线预览
+## 原型图预览
+
+![SRM Dashboard Prototype](./design/srm-dashboard-prototype.svg)
+
+## 可交互布局预览
 
 打开 [SRM Dashboard Prototype](./index.html) 即可预览自适应首页原型（纯 HTML/CSS，无需安装依赖）。
 
@@ -15,7 +19,8 @@ SRM 采购供应链管理系统前端 UI 重构概念稿，基于现有系统截
 
 ## 文件结构
 
-- `index.html`：可直接打开的响应式首页 UI 原型。
+- `design/srm-dashboard-prototype.svg`：首页静态视觉原型图（SVG，可缩放）。
+- `index.html`：可直接打开的响应式首页布局原型。
 
 ## 说明
 
