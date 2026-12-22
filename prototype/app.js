@@ -4,6 +4,7 @@
    Wires the data-* hooks in prototype/index.html:
      - desktop sidebar collapse / mobile drawer (backdrop, close button, Esc)
      - design-foundation view <-> generic UNVERIFIED placeholder view
+     - Wave 2 DEMO dashboard rendered from window.SRM_DEMO_DATA
      - demo modal (focus management, focus trap, scroll lock)
      - right-side drawer (open/close, focus trap, shared scroll lock)
      - dropdown menu (click/keyboard, outside/Esc close, selection label)
@@ -869,7 +870,489 @@
   }
 
   /* ------------------------------------------------------------------------
-     Loading / No-result demo actions (static only)
+     Wave 2 · DEMO dashboard renderer (reads window.SRM_DEMO_DATA only)
+     All text is written with textContent / DOM APIs; no innerHTML is used.
+     ------------------------------------------------------------------------ */
+  function dashEl(tag, className) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    return node;
+  }
+
+  function dashSvg(tag, attrs) {
+    var node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (key) {
+        if (attrs[key] !== null && attrs[key] !== undefined) {
+          node.setAttribute(key, String(attrs[key]));
+        }
+      });
+    }
+    return node;
+  }
+
+  function dashIcon(symbolId, className) {
+    var safe = typeof symbolId === 'string' && /^i-[a-z0-9-]+$/.test(symbolId) ? symbolId : 'i-grid';
+    var svg = dashSvg('svg', { 'class': className || 'icon', 'aria-hidden': 'true', focusable: 'false' });
+    var use = dashSvg('use', {});
+    use.setAttribute('href', '#' + safe);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function dashFormatNumber(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return '';
+    return String(Math.round(n * 100) / 100).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function dashTrendMeta(trend) {
+    if (trend === 'up') return { cls: 'up', glyph: '↑' };
+    if (trend === 'down') return { cls: 'down', glyph: '↓' };
+    return { cls: 'flat', glyph: '→' };
+  }
+
+  function dashChartToken(token, fallbackIndex) {
+    if (typeof token === 'string' && /^--chart-[1-4]$/.test(token)) return token;
+    return '--chart-' + ((fallbackIndex % 4) + 1);
+  }
+
+  function buildSparkline(values, trend) {
+    if (!Array.isArray(values) || values.length < 2) return null;
+    var numeric = values.map(function (v) { return Number(v); }).filter(function (v) { return isFinite(v); });
+    if (numeric.length < 2) return null;
+    var w = 60;
+    var h = 24;
+    var pad = 3;
+    var min = Math.min.apply(null, numeric);
+    var max = Math.max.apply(null, numeric);
+    var span = max - min || 1;
+    var points = numeric.map(function (v, i) {
+      var x = pad + (i / (numeric.length - 1)) * (w - pad * 2);
+      var y = h - pad - ((v - min) / span) * (h - pad * 2);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    var meta = dashTrendMeta(trend);
+    var stroke = meta.cls === 'down' ? 'var(--chart-trend-down)' : (meta.cls === 'flat' ? 'var(--chart-trend-flat)' : 'var(--chart-trend-up)');
+    var svg = dashSvg('svg', {
+      'class': 'kpi-spark',
+      viewBox: '0 0 60 24',
+      width: '60',
+      height: '24',
+      'aria-hidden': 'true',
+      focusable: 'false'
+    });
+    svg.appendChild(dashSvg('polyline', {
+      points: points,
+      fill: 'none',
+      stroke: stroke,
+      'stroke-width': '1.75',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round'
+    }));
+    return svg;
+  }
+
+  function renderDashboardKpis(container, kpis) {
+    if (!container) return;
+    container.textContent = '';
+    var tones = ['primary', 'success', 'warning', 'neutral'];
+    kpis.forEach(function (kpi, index) {
+      if (!kpi || typeof kpi !== 'object') return;
+      var card = dashEl('article', 'kpi-card');
+      card.setAttribute('data-kpi-id', String(kpi.id || ('kpi-' + index)));
+      card.setAttribute('data-demo', 'kpi');
+
+      var top = dashEl('div', 'kpi-top');
+      var iconWrap = dashEl('span', 'kpi-icon kpi-icon--' + (kpi.tone || tones[index % tones.length]));
+      iconWrap.appendChild(dashIcon(kpi.icon, 'icon'));
+      top.appendChild(iconWrap);
+      var label = dashEl('span', 'kpi-label');
+      label.textContent = kpi.label || '示例指标（DEMO）';
+      top.appendChild(label);
+      var badge = dashEl('span', 'badge badge-demo');
+      badge.textContent = 'DEMO';
+      top.appendChild(badge);
+      card.appendChild(top);
+
+      var value = dashEl('strong', 'kpi-value');
+      value.textContent = kpi.value || '—';
+      card.appendChild(value);
+
+      var foot = dashEl('div', 'kpi-foot');
+      var meta = dashTrendMeta(kpi.trend);
+      var trend = dashEl('span', 'kpi-trend kpi-trend--' + meta.cls);
+      var arrow = dashEl('span', 'kpi-trend-arrow');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = meta.glyph;
+      trend.appendChild(arrow);
+      var delta = dashEl('span', 'kpi-trend-delta');
+      delta.textContent = kpi.delta || '示例趋势';
+      trend.appendChild(delta);
+      if (kpi.trendLabel) {
+        var trendLabel = dashEl('span', 'kpi-trend-label');
+        trendLabel.textContent = kpi.trendLabel;
+        trend.appendChild(trendLabel);
+      }
+      foot.appendChild(trend);
+      var spark = buildSparkline(kpi.spark, kpi.trend);
+      if (spark) foot.appendChild(spark);
+      card.appendChild(foot);
+      container.appendChild(card);
+    });
+  }
+
+  function renderDashboardTrend(widget, trends) {
+    if (!widget || !trends) return;
+    var titleEl = widget.querySelector('[data-trend-title]');
+    if (titleEl && trends.title) titleEl.textContent = trends.title;
+    var seriesNameEl = widget.querySelector('[data-trend-series-name]');
+    var unitEl = widget.querySelector('[data-trend-unit]');
+    var chartEl = widget.querySelector('[data-trend-chart]');
+    var summaryEl = widget.querySelector('[data-trend-summary]');
+    var labels = Array.isArray(trends.labels) ? trends.labels : [];
+    var series = Array.isArray(trends.series) && trends.series.length ? trends.series[0] : null;
+    var values = series && Array.isArray(series.values) ? series.values.map(function (v) { return Number(v); }) : [];
+    if (summaryEl) summaryEl.textContent = trends.summary || '示例汇总：采购趋势为 DEMO 演示数据。';
+    if (seriesNameEl) seriesNameEl.textContent = (series && series.name) || '采购金额（DEMO）';
+    if (unitEl) unitEl.textContent = '单位：' + (trends.unit || '万元（DEMO）');
+    if (!chartEl) return;
+    chartEl.textContent = '';
+    if (!series || !labels.length || !values.length || values.length !== labels.length) {
+      chartEl.textContent = 'DEMO 趋势数据未加载';
+      return;
+    }
+
+    var W = 420;
+    var H = 220;
+    var left = 46;
+    var right = 12;
+    var top = 22;
+    var bottom = 40;
+    var plotW = W - left - right;
+    var plotH = H - top - bottom;
+    var maxVal = Math.max.apply(null, values);
+    var rawStep = maxVal > 0 ? maxVal / 4 : 1;
+    var mag = Math.pow(10, Math.floor(Math.log(rawStep) / Math.LN10));
+    var norm = rawStep / mag;
+    var stepNorm = norm <= 1 ? 1 : (norm <= 2 ? 2 : (norm <= 5 ? 5 : 10));
+    var step = stepNorm * mag;
+    var yMax = Math.max(step, Math.ceil(maxVal / step) * step);
+
+    var svg = dashSvg('svg', {
+      'class': 'trend-svg',
+      viewBox: '0 0 ' + W + ' ' + H,
+      role: 'img',
+      'aria-label': (trends.title || '采购趋势（DEMO）') + '（DEMO 演示数据）',
+      'aria-labelledby': 'dash-trend-svg-title dash-trend-svg-desc',
+      preserveAspectRatio: 'xMidYMid meet'
+    });
+    var svgTitle = dashSvg('title', { id: 'dash-trend-svg-title' });
+    svgTitle.textContent = (trends.title || '采购趋势（DEMO）') + ' · DEMO 演示数据';
+    var svgDesc = dashSvg('desc', { id: 'dash-trend-svg-desc' });
+    svgDesc.textContent = trends.summary || '示例采购金额趋势图（DEMO 演示数据）';
+    svg.appendChild(svgTitle);
+    svg.appendChild(svgDesc);
+
+    var tick = 0;
+    while (tick <= yMax + 0.0001) {
+      var gy = top + plotH - (tick / yMax) * plotH;
+      svg.appendChild(dashSvg('line', {
+        x1: left,
+        y1: gy.toFixed(1),
+        x2: W - right,
+        y2: gy.toFixed(1),
+        stroke: 'var(--chart-grid)',
+        'stroke-width': '1'
+      }));
+      var yLabel = dashSvg('text', {
+        x: left - 8,
+        y: (gy + 4).toFixed(1),
+        'text-anchor': 'end',
+        fill: 'var(--chart-axis)',
+        'font-size': '11',
+        'font-family': 'var(--font-numeric)'
+      });
+      yLabel.textContent = dashFormatNumber(tick);
+      svg.appendChild(yLabel);
+      tick += step;
+    }
+
+    var slot = plotW / values.length;
+    var barW = Math.min(34, slot * 0.5);
+    values.forEach(function (val, i) {
+      var cx = left + slot * i + slot / 2;
+      var x = cx - barW / 2;
+      var ratio = yMax > 0 ? Math.max(0, Math.min(1, val / yMax)) : 0;
+      var barH = ratio * plotH;
+      var y = top + plotH - barH;
+      svg.appendChild(dashSvg('rect', {
+        x: x.toFixed(1),
+        y: top,
+        width: barW.toFixed(1),
+        height: plotH,
+        rx: '4',
+        fill: 'var(--chart-track)'
+      }));
+      svg.appendChild(dashSvg('rect', {
+        'class': 'trend-bar',
+        'data-point': String(i),
+        'data-value': String(val),
+        x: x.toFixed(1),
+        y: y.toFixed(1),
+        width: barW.toFixed(1),
+        height: Math.max(barH, 2).toFixed(1),
+        rx: '4',
+        fill: 'var(--chart-1)'
+      }));
+      var valueLabel = dashSvg('text', {
+        x: cx.toFixed(1),
+        y: (y - 6).toFixed(1),
+        'text-anchor': 'middle',
+        fill: 'var(--color-text-secondary)',
+        'font-size': '10',
+        'font-family': 'var(--font-numeric)'
+      });
+      valueLabel.textContent = dashFormatNumber(val);
+      svg.appendChild(valueLabel);
+      var xLabel = dashSvg('text', {
+        x: cx.toFixed(1),
+        y: (top + plotH + 22).toFixed(1),
+        'text-anchor': 'middle',
+        fill: 'var(--chart-axis)',
+        'font-size': '11'
+      });
+      xLabel.textContent = String(labels[i]);
+      svg.appendChild(xLabel);
+    });
+    chartEl.appendChild(svg);
+  }
+
+  function renderDashboardBreakdown(widget, breakdown) {
+    if (!widget || !breakdown) return;
+    var titleEl = widget.querySelector('[data-breakdown-title]');
+    if (titleEl && breakdown.title) titleEl.textContent = breakdown.title;
+    var list = widget.querySelector('[data-breakdown-list]');
+    if (!list) return;
+    list.textContent = '';
+    var items = Array.isArray(breakdown.items) ? breakdown.items.slice(0, 4) : [];
+    items.forEach(function (item, index) {
+      if (!item || typeof item !== 'object') return;
+      var li = dashEl('li', 'breakdown-item');
+      var head = dashEl('div', 'breakdown-head');
+      var label = dashEl('span', 'breakdown-label');
+      label.textContent = item.label || ('示例类别 ' + (index + 1));
+      head.appendChild(label);
+      var value = dashEl('span', 'breakdown-value');
+      value.textContent = String(item.value) + '%';
+      head.appendChild(value);
+      li.appendChild(head);
+      var track = dashEl('div', 'breakdown-track');
+      track.setAttribute('aria-hidden', 'true');
+      var fill = dashEl('span', 'breakdown-fill');
+      fill.style.setProperty('--chart-color', 'var(' + dashChartToken(item.colorToken, index) + ')');
+      var pct = Math.max(0, Math.min(100, Number(item.value) || 0));
+      fill.style.width = pct + '%';
+      track.appendChild(fill);
+      li.appendChild(track);
+      list.appendChild(li);
+    });
+  }
+
+  function renderDashboardTodos(list, todos) {
+    if (!list) return;
+    list.textContent = '';
+    var priorityClasses = { high: 'tag-danger', medium: 'tag-warning', low: 'tag-neutral' };
+    todos.forEach(function (todo) {
+      if (!todo || typeof todo !== 'object') return;
+      var li = dashEl('li', 'todo-row');
+      var btn = dashEl('button', 'todo-item');
+      btn.type = 'button';
+      btn.setAttribute('data-demo-action', 'open-todo');
+      btn.setAttribute('data-todo-id', String(todo.id || ''));
+      btn.setAttribute('data-action', 'open-drawer');
+      btn.setAttribute('data-drawer-target', 'demo-detail-drawer');
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.setAttribute('aria-controls', 'demo-detail-drawer');
+      btn.setAttribute('aria-expanded', 'false');
+
+      var tag = dashEl('span', 'tag ' + (priorityClasses[todo.priority] || 'tag-neutral'));
+      var dot = dashEl('span', 'tag-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      tag.appendChild(dot);
+      tag.appendChild(document.createTextNode(todo.priorityLabel || '示例优先级'));
+      btn.appendChild(tag);
+
+      var main = dashEl('span', 'todo-main');
+      var title = dashEl('span', 'todo-title');
+      title.textContent = todo.title || '示例待办事项（DEMO）';
+      main.appendChild(title);
+      var meta = dashEl('span', 'todo-meta');
+      meta.textContent = '来源：' + (todo.module || '示例模块（DEMO）') + ' · ' + (todo.statusLabel || '示例状态');
+      main.appendChild(meta);
+      btn.appendChild(main);
+
+      var time = dashEl('span', 'todo-time');
+      time.textContent = todo.time || '示例时间';
+      btn.appendChild(time);
+
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  function renderDashboardActivities(list, activities) {
+    if (!list) return;
+    list.textContent = '';
+    activities.forEach(function (act) {
+      if (!act || typeof act !== 'object') return;
+      var li = dashEl('li', 'activity-item');
+      var dot = dashEl('span', 'activity-dot');
+      dot.setAttribute('aria-hidden', 'true');
+      li.appendChild(dot);
+      var main = dashEl('div', 'activity-main');
+      var line = dashEl('p', 'activity-line');
+      var actor = dashEl('strong', '');
+      actor.textContent = act.actor || '演示用户';
+      line.appendChild(actor);
+      line.appendChild(document.createTextNode(' · ' + (act.action || '示例活动（DEMO）')));
+      main.appendChild(line);
+      var meta = dashEl('p', 'activity-meta');
+      var tag = dashEl('span', 'tag tag-info');
+      var tdot = dashEl('span', 'tag-dot');
+      tdot.setAttribute('aria-hidden', 'true');
+      tag.appendChild(tdot);
+      tag.appendChild(document.createTextNode(act.module || '示例模块（DEMO）'));
+      meta.appendChild(tag);
+      var time = dashEl('span', 'activity-time');
+      time.textContent = act.time || '示例时间';
+      meta.appendChild(time);
+      main.appendChild(meta);
+      li.appendChild(main);
+      list.appendChild(li);
+    });
+  }
+
+  function renderDashboardQuickActions(grid, actions) {
+    if (!grid) return;
+    grid.textContent = '';
+    actions.forEach(function (action) {
+      if (!action || typeof action !== 'object') return;
+      var btn = dashEl('button', 'quick-action');
+      btn.type = 'button';
+      btn.setAttribute('data-demo-action', 'quick-action');
+      btn.setAttribute('data-quick-action', String(action.targetNavId || action.id || ''));
+      btn.setAttribute('data-target-nav-id', String(action.targetNavId || ''));
+      var iconWrap = dashEl('span', 'quick-icon');
+      iconWrap.appendChild(dashIcon(action.icon, 'icon'));
+      btn.appendChild(iconWrap);
+      var text = dashEl('span', 'quick-text');
+      var label = dashEl('span', 'quick-label');
+      label.textContent = action.label || '示例入口';
+      text.appendChild(label);
+      var desc = dashEl('span', 'quick-desc');
+      desc.textContent = action.desc || '跳转到占位说明（DEMO）';
+      text.appendChild(desc);
+      btn.appendChild(text);
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderDashboardNotice(container, notice) {
+    if (!container || !notice) return;
+    container.textContent = '';
+    container.className = 'notice dashboard-notice ' + (notice.tone === 'info' ? 'notice-info' : 'notice-warning');
+    container.setAttribute('role', 'note');
+    container.appendChild(dashIcon(notice.tone === 'info' ? 'i-info' : 'i-alert', 'icon'));
+    var body = dashEl('div', 'notice-body');
+    var strong = dashEl('strong', '');
+    strong.textContent = notice.title || '示例提醒（DEMO）';
+    body.appendChild(strong);
+    var span = dashEl('span', '');
+    span.textContent = notice.text || '本页全部数据为演示用途，不代表真实 SRM 业务规则。';
+    body.appendChild(span);
+    container.appendChild(body);
+  }
+
+  function renderDashboard() {
+    var view = document.getElementById('view-dashboard');
+    if (!view) return;
+    var fallback = view.querySelector('[data-dashboard-fallback]');
+    var content = view.querySelector('[data-dashboard-content]');
+    var data = window.SRM_DEMO_DATA;
+    var valid = !!data && typeof data === 'object'
+      && data.meta && data.meta.isDemo === true
+      && Array.isArray(data.kpis) && data.kpis.length > 0
+      && data.trends && data.breakdown
+      && Array.isArray(data.todos) && Array.isArray(data.activities)
+      && Array.isArray(data.quickActions) && data.notice;
+    if (!valid) {
+      if (content) content.hidden = true;
+      if (fallback) {
+        fallback.hidden = false;
+        fallback.textContent = 'DEMO 数据未加载：请确认本地脚本 ./data/dashboard-demo.js 已加载；真实业务页面保持 UNVERIFIED。';
+      }
+      return;
+    }
+    var badge = view.querySelector('[data-dashboard-demo-badge]');
+    if (badge) badge.textContent = data.meta.label || 'DEMO 演示数据';
+    var asOf = view.querySelector('[data-dashboard-asof]');
+    if (asOf) asOf.textContent = '数据截至：' + (data.meta.asOf || '示例日期') + '（DEMO）';
+    renderDashboardKpis(view.querySelector('[data-kpi-list]'), data.kpis);
+    renderDashboardTrend(view.querySelector('[data-widget="trend"]'), data.trends);
+    renderDashboardBreakdown(view.querySelector('[data-widget="breakdown"]'), data.breakdown);
+    renderDashboardTodos(view.querySelector('[data-todo-list]'), data.todos);
+    renderDashboardActivities(view.querySelector('[data-activity-list]'), data.activities);
+    renderDashboardQuickActions(view.querySelector('[data-quick-grid]'), data.quickActions);
+    renderDashboardNotice(view.querySelector('[data-widget="notice"]'), data.notice);
+    if (fallback) fallback.hidden = true;
+    if (content) content.hidden = false;
+  }
+
+  function findDemoTodo(id) {
+    var data = window.SRM_DEMO_DATA;
+    if (!data || !Array.isArray(data.todos) || !id) return null;
+    for (var i = 0; i < data.todos.length; i++) {
+      if (data.todos[i] && data.todos[i].id === id) return data.todos[i];
+    }
+    return null;
+  }
+
+  function populateTodoDrawer(todo) {
+    var drawer = document.getElementById('demo-detail-drawer');
+    if (!drawer || !todo) return;
+    var title = drawer.querySelector('#demo-detail-drawer-title');
+    if (title) title.textContent = todo.title || '示例待办详情（DEMO）';
+    var fields = drawer.querySelector('[data-detail-fields]');
+    if (fields) {
+      fields.textContent = '';
+      var rows = [
+        ['待办编号', todo.id],
+        ['待办标题', todo.title],
+        ['来源模块', todo.module],
+        ['优先级', todo.priorityLabel],
+        ['状态', todo.statusLabel],
+        ['时间', todo.time]
+      ];
+      var dl = dashEl('dl', 'detail-list');
+      rows.forEach(function (row) {
+        var wrap = dashEl('div', 'detail-row');
+        var dt = dashEl('dt', '');
+        dt.textContent = row[0];
+        wrap.appendChild(dt);
+        var dd = dashEl('dd', '');
+        dd.textContent = row[1] == null ? '—' : String(row[1]);
+        wrap.appendChild(dd);
+        dl.appendChild(wrap);
+      });
+      fields.appendChild(dl);
+    }
+    var desc = drawer.querySelector('[data-detail-desc]');
+    if (desc) desc.textContent = todo.detail || '示例说明：该待办仅用于演示详情抽屉，不关联真实业务。';
+  }
+
+  /* ------------------------------------------------------------------------
+     Loading / No-result / Wave 2 demo actions (static only)
      ------------------------------------------------------------------------ */
   function handleDemoAction(trigger) {
     var action = trigger.dataset.demoAction;
@@ -880,6 +1363,40 @@
         noResult.removeAttribute('hidden');
       }
       showToast(trigger.dataset.toastMessage || '示例反馈：重置示例筛选（静态演示，不执行真实查询）');
+      return true;
+    }
+    if (action === 'new-demo') {
+      openModal('demo-modal', trigger);
+      return true;
+    }
+    if (action === 'open-todo') {
+      var todo = findDemoTodo(trigger.dataset.todoId);
+      if (!todo) return true;
+      populateTodoDrawer(todo);
+      openDrawer('demo-detail-drawer', trigger);
+      return true;
+    }
+    if (action === 'quick-action') {
+      var navId = trigger.dataset.targetNavId;
+      var nav = null;
+      document.querySelectorAll('[data-nav]').forEach(function (item) {
+        if (!nav && item.dataset.navId === navId) nav = item;
+      });
+      if (nav) {
+        handleSetView('placeholder', nav);
+        if (isMobile()) closeSidebar();
+        var labelNode = nav.querySelector('.nav-label');
+        var label = labelNode ? labelNode.textContent.trim() : '示例模块';
+        showToast('示例演示：已切换到' + label + '占位视图（UNVERIFIED）');
+      }
+      return true;
+    }
+    if (action === 'view-all-todos') {
+      showToast('示例：仅展示演示待办列表（DEMO），不进入真实待办页面');
+      return true;
+    }
+    if (action === 'load-more-activities') {
+      showToast('示例：仅展示最近 5 条演示活动（DEMO），无更多演示数据');
       return true;
     }
     return false;
@@ -926,6 +1443,13 @@
   }
 
   function handleSetView(target, sourceNav) {
+    if (target === 'dashboard') {
+      var dashboardNav = document.querySelector('[data-nav][data-view-target="dashboard"]') || document.querySelector('[data-nav-id="home"]');
+      if (dashboardNav) setActiveNav(dashboardNav);
+      updateBreadcrumb('工作台', '首页概览');
+      setView('dashboard');
+      return;
+    }
     if (target === 'foundation') {
       var foundationNav = document.querySelector('[data-nav][data-view-target="foundation"]');
       if (foundationNav) setActiveNav(foundationNav);
@@ -1119,6 +1643,7 @@
     });
 
     bindDemoForms();
+    renderDashboard();
 
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('keydown', handleDocumentKeydown);

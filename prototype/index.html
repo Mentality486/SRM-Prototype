@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/foundation.css">
   <link rel="stylesheet" href="styles/app.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <script src="./data/dashboard-demo.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -69,7 +71,7 @@
               <span class="nav-group-label">工作台</span>
               <span class="nav-meta">BASELINE</span>
             </div>
-            <button type="button" class="nav-item" data-nav data-nav-id="home" data-nav-group="工作台" data-view-target="placeholder">
+            <button type="button" class="nav-item" data-nav data-nav-id="home" data-nav-group="工作台" data-view-target="dashboard">
               <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
               <span class="nav-label">首页概览</span>
             </button>
@@ -1067,6 +1069,113 @@
             </section>
           </div>
 
+          <!-- ====================== VIEW: DASHBOARD (DEMO) ====================== -->
+          <div class="view" data-view="dashboard" id="view-dashboard" hidden>
+            <header class="page-head">
+              <div class="page-head-copy">
+                <p class="eyebrow">WORKBENCH · DEMO</p>
+                <h1>首页概览</h1>
+                <p class="page-lede">采购运营概览与个人工作入口（演示页面，全部为 DEMO 数据）。</p>
+                <div class="dashboard-meta">
+                  <span class="badge badge-demo" data-dashboard-demo-badge>DEMO 演示数据</span>
+                  <span class="dashboard-asof" data-dashboard-asof>数据截至：示例日期（DEMO）</span>
+                </div>
+              </div>
+              <div class="page-actions">
+                <button class="btn btn-secondary" type="button" data-action="set-view" data-view-target="foundation">返回设计基础</button>
+                <button class="btn btn-primary" type="button" data-action="open-modal" data-modal-target="demo-modal" data-demo-action="new-demo" aria-haspopup="dialog">新建示例</button>
+              </div>
+            </header>
+
+            <div class="notice notice-warning dashboard-banner" data-demo-banner role="note">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <div class="notice-body">
+                <strong>DEMO 演示数据说明</strong>
+                <span>本页为 PROPOSED 演示工作台，全部指标、待办、活动与图表均为 DEMO 演示数据，不代表真实 SRM 业务规则；真实业务页面仍为 UNVERIFIED。</span>
+              </div>
+            </div>
+
+            <noscript>
+              <div class="notice notice-warning" role="note">
+                <div class="notice-body">
+                  <strong>需要启用 JavaScript</strong>
+                  <span>首页工作台为 DEMO 演示数据，需启用 JavaScript 查看示例内容；真实业务页面保持 UNVERIFIED。</span>
+                </div>
+              </div>
+            </noscript>
+
+            <div class="dashboard-fallback" data-dashboard-fallback>
+              首页工作台为 DEMO 演示数据，需启用 JavaScript 查看示例内容；真实业务页面保持 UNVERIFIED。
+            </div>
+
+            <div class="dashboard-content" data-dashboard-content hidden>
+              <section class="kpi-grid" data-widget="kpis" data-kpi-list aria-label="关键指标（DEMO 演示数据）"></section>
+
+              <div class="dashboard-grid">
+                <section class="card dashboard-card dashboard-card--trend" data-widget="trend" aria-labelledby="dash-trend-title">
+                  <div class="card-head">
+                    <h3 id="dash-trend-title" data-trend-title>采购趋势（DEMO）</h3>
+                    <span class="badge badge-demo">DEMO</span>
+                  </div>
+                  <div class="trend-legend">
+                    <span class="trend-legend-item"><span class="trend-legend-dot" aria-hidden="true"></span><span data-trend-series-name>采购金额（DEMO）</span></span>
+                    <span class="trend-unit" data-trend-unit>单位：万元（DEMO）</span>
+                  </div>
+                  <div class="trend-chart" data-trend-chart></div>
+                  <p class="dashboard-summary" data-trend-summary>示例汇总：采购趋势为 DEMO 演示数据。</p>
+                </section>
+
+                <section class="card dashboard-card dashboard-card--breakdown" data-widget="breakdown" aria-labelledby="dash-breakdown-title">
+                  <div class="card-head">
+                    <h3 id="dash-breakdown-title" data-breakdown-title>模块分布（DEMO）</h3>
+                    <span class="badge badge-demo">DEMO</span>
+                  </div>
+                  <ul class="breakdown-list" data-breakdown-list role="list" aria-label="示例模块分布（DEMO）"></ul>
+                  <p class="hint">以上类别与占比均为中性示例（DEMO），不代表真实 SRM 模块或业务结构。</p>
+                </section>
+
+                <section class="card dashboard-card dashboard-card--todos" data-widget="todos" aria-labelledby="dash-todos-title">
+                  <div class="card-head">
+                    <h3 id="dash-todos-title">我的待办（DEMO）</h3>
+                    <span class="badge badge-demo">DEMO</span>
+                  </div>
+                  <ul class="todo-list" data-todo-list role="list" aria-label="示例待办列表（DEMO）"></ul>
+                  <div class="dashboard-card-foot">
+                    <button class="link-btn" type="button" data-demo-action="view-all-todos">查看全部示例待办（DEMO）</button>
+                  </div>
+                </section>
+
+                <section class="card dashboard-card dashboard-card--quick" data-widget="quick-actions" aria-labelledby="dash-quick-title">
+                  <div class="card-head">
+                    <h3 id="dash-quick-title">快捷入口（DEMO）</h3>
+                    <span class="badge badge-demo">DEMO</span>
+                  </div>
+                  <div class="quick-grid" data-quick-grid></div>
+                  <p class="hint">快捷入口仅切换到对应的 UNVERIFIED 占位视图并显示示例提示，不执行真实业务操作。</p>
+                </section>
+
+                <section class="card dashboard-card dashboard-card--activities" data-widget="activities" aria-labelledby="dash-activities-title">
+                  <div class="card-head">
+                    <h3 id="dash-activities-title">近期业务活动（DEMO）</h3>
+                    <span class="badge badge-demo">DEMO</span>
+                  </div>
+                  <ol class="activity-list" data-activity-list aria-label="示例近期业务活动（DEMO）"></ol>
+                  <div class="dashboard-card-foot">
+                    <button class="link-btn" type="button" data-demo-action="load-more-activities">加载更多示例（DEMO）</button>
+                  </div>
+                </section>
+              </div>
+
+              <div class="notice notice-warning dashboard-notice" data-widget="notice" role="note">
+                <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+                <div class="notice-body">
+                  <strong>示例提醒（DEMO）</strong>
+                  <span>本页全部数据为演示用途，不代表真实 SRM 业务规则；真实业务页面仍为 UNVERIFIED。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </main>
     </div>
@@ -1156,6 +1265,44 @@
         <div class="drawer-actions">
           <button class="btn btn-secondary" type="button" data-action="close-drawer">取消</button>
           <button class="btn btn-primary" type="button" data-action="close-drawer" data-toast-message="示例反馈：抽屉确认已触发（静态演示，不执行真实操作）">确认示例</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ====================== DEMO TODO DETAIL DRAWER ====================== -->
+  <div class="drawer" id="demo-detail-drawer" data-open="false" role="dialog" aria-modal="true" aria-labelledby="demo-detail-drawer-title" aria-describedby="demo-detail-drawer-desc" hidden>
+    <div class="drawer-backdrop" data-action="close-drawer" data-drawer-backdrop aria-hidden="true"></div>
+    <div class="drawer-panel">
+      <header class="drawer-head">
+        <div>
+          <p class="drawer-kicker">TODO · DEMO DETAIL</p>
+          <h2 id="demo-detail-drawer-title">示例待办详情（DEMO）</h2>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-drawer" aria-label="关闭待办详情">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="drawer-body">
+        <p class="drawer-desc" id="demo-detail-drawer-desc">以下内容为 DEMO 演示数据，仅用于展示通用详情抽屉，不关联真实业务。</p>
+        <div class="notice notice-warning" role="note">
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+          <div class="notice-body">
+            <strong>DEMO 演示数据</strong>
+            <span>待办标题、来源、状态与说明均为示例，不代表真实 SRM 业务。</span>
+          </div>
+        </div>
+        <div data-detail-fields></div>
+        <div class="field">
+          <span class="detail-label">说明（DEMO）</span>
+          <p class="detail-text" data-detail-desc>示例说明：该待办仅用于演示详情抽屉，不关联真实业务。</p>
+        </div>
+      </div>
+      <footer class="drawer-foot">
+        <span class="drawer-foot-note">静态演示，不执行真实操作</span>
+        <div class="drawer-actions">
+          <button class="btn btn-secondary" type="button" data-action="close-drawer">关闭</button>
+          <button class="btn btn-primary" type="button" data-action="close-drawer" data-toast-message="示例反馈：待办处理仅为演示（静态演示，不执行真实操作）">处理示例（演示）</button>
         </div>
       </footer>
     </div>

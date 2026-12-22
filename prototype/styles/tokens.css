@@ -218,4 +218,26 @@
   --skeleton-duration: 1.8s;
 
   --focus-ring-success: 0 0 0 3px rgba(21, 155, 114, 0.20);
+
+  /* ------------------------------------------------------------------------
+     10. Wave 2 dashboard chart tokens · PROPOSED (DEMO dashboard only)
+     ------------------------------------------------------------------------
+     All values are PROPOSED, not approved final spec. They do not modify the
+     10 BASELINE brand colours. Chart colours are for shapes/bars/lines only;
+     text labels always use standard text / semantic text tokens so colour
+     never carries meaning alone. Values shown here are DEMO presentation.
+     ------------------------------------------------------------------------ */
+  --chart-1: #2878ED;
+  --chart-2: #159B72;
+  --chart-3: #E99A39;
+  --chart-4: #64748B;
+  --chart-1-soft: rgba(40, 120, 237, 0.14);
+  --chart-2-soft: rgba(21, 155, 114, 0.14);
+  --chart-grid: rgba(20, 45, 73, 0.08);
+  --chart-axis: #8491A3;
+  --chart-track: rgba(20, 45, 73, 0.06);
+  --chart-trend-up: #0F7A5A;
+  --chart-trend-down: #9E2A39;
+  --chart-trend-flat: #64748B;
+  --chart-tooltip-background: rgba(23, 57, 87, 0.92);
 }

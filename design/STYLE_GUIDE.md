@@ -259,3 +259,172 @@
 
 - 所有新增 Token 与组件均为 PROPOSED，未正式批准；不改既有品牌/BASELINE/Glass 条款；不改 README、assets、根目录 `index.html`、`design/PAGE_INVENTORY_TEMPLATE.md` 与 `design/srm-dashboard-prototype.svg`。
 - Drawer 开合/焦点陷阱/滚动锁、表单校验与提交阻止、No-result reset 已由 app.js 接入；Loading 与 No-result 为静态同时展示（不执行真实业务数据切换）。
+
+## Wave 2 · 首页工作台设计方案（PROPOSED · DEMO 数据 · 2026-12-22 · 未正式批准）
+
+> 本方案是 **PROPOSED 演示页设计**：首页工作台（首页概览）为已获授权的演示页面，**页面内所有指标、趋势、待办、活动与通知均为 DEMO 演示数据**，不代表真实 SRM 业务数据或业务规则。旧原型 12 个模块/页面名称仅为 BASELINE 规划参考；除首页工作台外的其余 11 个菜单仍保持 UNVERIFIED 占位。本方案不修改品牌资产条款、10 个 BASELINE 品牌色、既有排版/间距/组件/Glass/Wave 1 条款，不改 README、assets、根目录 `index.html`、`design/PAGE_INVENTORY_TEMPLATE.md` 与 `design/srm-dashboard-prototype.svg`。
+
+### 1. 页面定位与状态标注
+
+- **定位**：面向采购/供应管理人员的首页工作台，概括“金额/项目/审批/交付”四类运营概览，提供趋势、结构分布、待办、快捷入口、近期活动与一条紧凑提醒。视觉目标：Modern Enterprise SaaS + 轻量 Glassmorphism + Premium Dashboard，深海军蓝 Sidebar、明亮干净主内容区、克制不花哨。
+- **状态标注**：
+  - 页面顶部标题区固定展示 `DEMO` 徽标（建议 `.badge badge-demo` 或沿用 `tag-warning` 语义色配文字 `DEMO 演示数据`）与 `asOf` 日期占位（如“数据截至：示例日期”）。
+  - 标题区下方放置一条紧凑 `notice notice-warning` 说明条（`data-demo-banner`）：`本页为 PROPOSED 演示工作台，全部指标、待办、活动与图表均为 DEMO 演示数据，不代表真实 SRM 业务规则；真实业务页面仍为 UNVERIFIED。`
+  - 每张 KPI 卡片、趋势图、分布图、待办列表、活动列表、快捷入口与提醒在标题/数值/脚注中显式带有“DEMO”或“（DEMO）”字样；`window.SRM_DEMO_DATA.meta.isDemo === true` 为唯一数据真源。
+  - 无 JS 时（`<noscript>` 或 view 内最小静态占位）显示简短说明：“首页工作台为 DEMO 演示数据，需启用 JavaScript 查看示例内容；真实业务页面保持 UNVERIFIED。”
+
+### 2. 布局结构（三分法）
+
+#### 2.1 页面标题区
+- 左侧：Eyebrow `WORKBENCH · DEMO`（PROPOSED 小号大写）；H1“首页概览”或面包屑语境下“工作台 / 首页概览”，说明“采购运营概览与个人工作入口（演示页面，全部为 DEMO 数据）。”；标题旁/右上状态胶囊显示 `DEMO 演示数据` 与 `数据截至：示例日期`。
+- 右侧主操作：主按钮“新建示例”（`data-action="open-modal"` 打开现有 `#demo-modal` 或 `data-action="open-drawer"` 打开通用 Drawer；`data-demo-action="new-demo"` 可选）与次按钮“查看示例抽屉/查看详情”类入口。**不得触发真实业务提交**；结果仅显示示例 Toast/示例 Modal/Drawer。
+- 面包屑：父级“工作台” / 当前“首页概览”；Sidebar 中 `data-nav-id="home"` 高亮为当前页，其余 11 个菜单维持 `data-view-target="placeholder"`。
+
+#### 2.2 KPI 概览卡片区（4 张）
+- 桌面 ≥1280px：4 列等宽（`grid-template-columns: repeat(4, minmax(0, 1fr))`）；≤1080px：2 列；≤760px：1 列。
+- 每张卡片（建议 `.kpi-card`，复用 `.card` 玻璃表面但只做轻量：避免再叠加高 blur）：
+  - 顶部：小图标（复用现有 `#i-*` 内联 symbol，置于 36px 圆角底内）+ 指标 label + `DEMO` 小徽标。
+  - 中部：主数值（24–30px，`--font-numeric`，600/700）；单位/后缀小字。
+  - 底部：环比/趋势占位（如“较上月示例 +12.5%”或“示例趋势平稳”，带 `--chart-trend-up/down/flat` 文字色与小箭头），右侧可选 60×24px 内联 SVG sparkline（`aria-hidden="true"`）。
+  - 示例指标建议（具体数值由 Prototyper 在统一 data 中定义，此处仅示例）：
+    1. 本月采购金额（DEMO）— 示例 `¥ 2,456 万`，趋势 `+12.5%`（up）
+    2. 进行中寻源项目（DEMO）— 示例 `18 个`，趋势 `+3 个`（up）
+    3. 待审批事项（DEMO）— 示例 `7 条`，趋势 `示例说明`（flat）
+    4. 准时交付率（DEMO）— 示例 `96.4%`，趋势 `+1.2 pt`（up）
+
+#### 2.3 主体布局（三栏 / 两栏）
+- 桌面 ≥1280px 建议：左侧主栏（约 2fr：采购趋势 + 模块分布并排或上下）+ 右侧辅栏（约 1fr：我的待办 + 快捷入口）；或采用 12 栅格：趋势图 7 列、分布 5 列、待办 7 列、快捷入口 5 列，保持视觉平衡。推荐结构：
+  - 行 A：采购趋势图表卡（`grid-column: span 7` / `minmax(0, 1.4fr)`）+ 模块分布卡（`minmax(0, 1fr)`）。
+  - 行 B：近期业务活动（`minmax(0, 1.4fr)`）+ 我的待办 + 快捷入口（右侧列或合并为 `minmax(0, 1fr)` 内的两张卡片）。
+- ≤1080px：两栏折叠为 2 列或单列（趋势/分布 2 列，待办/快捷入口 2 列；活动占满行）；≤760px：全部单列，卡片顺序建议为 KPI → 趋势 → 分布 → 待办 → 快捷入口 → 活动 → 提醒。**页面级禁止横向滚动**；图表容器 `max-width:100%`、SVG 使用 `viewBox` + `width:100%; height:auto` 或固定 aspect-ratio，窄屏不溢出。
+
+#### 2.4 采购趋势图表（PROPOSED，内联 SVG）
+- 形式：近 6 个月柱状图（推荐，便于对比）或折线/柱线组合；纯 HTML/CSS + 内联 SVG，不引入外部库。建议 6 个月示例 label：`示例 1 月 … 示例 6 月`（或 `M1…M6（示例）`），data 单位示例“万元（DEMO）”。
+- 结构：图例（系列圆点 + 文字，如“采购金额（DEMO）”）、Y 轴网格线（`--chart-grid`）、X 轴标签（`--chart-axis`）、柱体使用 `--chart-1`（可带 `--chart-1-soft` 底轨），峰值/强调柱可用 `--chart-1` 实色、其余透明或弱化；图形角部圆角 4px 内。
+- 无障碍：图表容器 `role="img"` + `aria-label="示例采购金额趋势图（DEMO 演示数据）"` 或内联 `<title>`/`<desc>`；旁边或下方提供文字摘要（如“示例汇总：近 6 个月示例金额呈平稳上升趋势”）；坐标轴关键点文字需可读；Tooltip 可选，若实现需支持键盘 focus 与触屏点击且不得成为唯一信息源（文本摘要始终保留）。
+
+#### 2.5 模块分布 / 类别占比（PROPOSED）
+- 二选一：建议用**横向条形/堆叠条**（比环形更易读且实现简单）；数据示例如“示例类别 A 38%、示例类别 B 27%、示例类别 C 20%、示例类别 D 15%（均为 DEMO）”。
+- 每行：类别名 + 进度条（底轨 `--chart-track`，填充 `--chart-1/2/3/4`）+ 百分比（`--font-numeric`）；图例/类别必须以文字呈现，不以颜色单独表意；容器 `role="img"` + `aria-label` 或使用语义列表逐项可读。
+- 若 Prototyper 选择环形图：需配中心总数文字、文字图例与 `aria-label`，并控制在 ≤4 个分类以保持清晰。
+
+#### 2.6 我的待办（右侧列表，3–5 条）
+- 每条为按钮或可点击列表项（建议 `<button type="button" class="todo-item" data-demo-action="open-todo" data-todo-id="TD-01">` 包在 `<ul role="list">` 内，键盘可聚焦）：左侧优先级/状态 Tag（语义色 + 文字，如“高优先级”/“待处理”/“示例状态”），中间标题（如“示例待办事项 01 · 演示采购需求审批”）+ 来源模块（如“来源：采购需求（DEMO）”），右侧相对时间（如“2 小时前（示例）”）。
+- 点击行为：打开右侧 Drawer 展示该待办详情。**建议新增通用详情抽屉 `#demo-detail-drawer`**（复用现有 `.drawer` 样式与 `data-action="open-drawer"` / `data-drawer-target="demo-detail-drawer"` 模式），避免与组件示例 `#demo-drawer` 内容混杂；Prototyper 也可选择复用现有抽屉，但须保证标题/内容语义清晰。抽屉内展示 DEMO 详情字段（标题、来源、时间、状态、说明占位）与“关闭”按钮，底部按钮仅示例 Toast，不提交真实操作。
+- 列表区域带“查看全部示例待办（DEMO）”文字链接/按钮（`data-demo-action="view-all-todos"`：Toast 占位或跳转占位视图；不实现真实筛选）。
+
+#### 2.7 快捷入口网格
+- 建议 4 个入口（桌面 2×2 或 4 列，窄屏 2 列/1 列）：每项为可点击卡片/按钮（`data-quick-action="..."`，兼具 `data-action="navigate-placeholder"` 或直接复用导航语义），含图标（复用 `#i-*`）+ 名称 + 一行说明（DEMO）。
+  - 新建采购需求（示例）→ 切换至 `request` 占位视图并显示示例 Toast（`示例演示：新建采购需求为 UNVERIFIED 占位`）。
+  - 供应商准入（示例）→ 切换至 `supplier` 占位视图 + Toast。
+  - 发起寻源（示例）→ 切换至 `sourcing` 占位视图 + Toast。
+  - 查看采购订单（示例）→ 切换至 `order` 占位视图 + Toast。
+- 快捷入口不得触发真实业务；跳转占位视图时同步 active 导航、面包屑（“采购协同 / 采购需求 · 占位”等）与标题，与现有 `data-action="set-view"` / `data-nav-id` 逻辑一致。
+
+#### 2.8 近期业务活动时间线 / 列表（4–5 条）
+- 形式：紧凑时间线或列表（`.activity-list`，`<ol>`/`<ul>` 语义列表）；每条含时间（如“12-20 10:30（示例）”）、操作人占位（“演示用户 A/B/C”）、模块 Tag（如“采购需求（DEMO）”）、动作摘要（如“创建了示例采购需求（DEMO）”）；不得使用真实客户、供应商、合同或人员姓名。
+- 底部可提供“加载更多示例（DEMO）”按钮（`data-demo-action="load-more-activities"`）：仅 Toast 提示“示例：无更多演示数据”；若不实现，文本说明“仅展示最近 5 条示例活动”即可。
+
+#### 2.9 待处理提醒 / 公告（可选一条紧凑提示条）
+- 页面底部或活动卡下方一条 `notice notice-warning` 或 `notice-info`：例如“示例提醒（DEMO）：本页所有数据为演示数据，真实业务请以实际系统为准。”与可选链接“查看说明”（打开示例 Modal/Toast）。
+- 保持紧凑，不喧宾夺主。
+
+### 3. 数据模型（统一 DEMO 数据）
+
+- **文件建议**：`prototype/data/dashboard-demo.js`（无构建、无模块依赖，IIFE 挂载到 `window.SRM_DEMO_DATA`；避免污染其他全局变量；不用 `fetch`/`XMLHttpRequest`；可被 `prototype/index.html` 以 `<script src="./data/dashboard-demo.js" defer></script>` 或同步引入）。若后续多页面复用可改名 `prototype/data/demo-data.js`，命名空间保持 `window.SRM_DEMO_DATA`。
+- **Schema（建议，字段可扩展但需保持语义稳定）**：
+```js
+window.SRM_DEMO_DATA = Object.freeze({
+  meta: { isDemo: true, label: 'DEMO 演示数据', asOf: '示例日期 2026-12-21', note: '全部数据为演示用途，不代表真实 SRM 业务' },
+  kpis: [
+    { id: 'kpi-amount', label: '本月采购金额（DEMO）', value: '¥ 2,456 万', delta: '+12.5%', trend: 'up', trendLabel: '较上月示例', icon: 'i-wallet', spark: [12, 15, 14, 18, 17, 22], demo: true },
+    { id: 'kpi-sourcing', label: '进行中寻源项目（DEMO）', value: '18 个', delta: '+3 个', trend: 'up', trendLabel: '示例环比', icon: 'i-search', spark: null, demo: true },
+    { id: 'kpi-approvals', label: '待审批事项（DEMO）', value: '7 条', delta: '示例说明', trend: 'flat', trendLabel: '示例趋势', icon: 'i-check-square', spark: null, demo: true },
+    { id: 'kpi-delivery', label: '准时交付率（DEMO）', value: '96.4%', delta: '+1.2 pt', trend: 'up', trendLabel: '示例环比', icon: 'i-truck', spark: null, demo: true }
+  ],
+  trends: {
+    title: '采购趋势（DEMO）', unit: '万元（DEMO）',
+    labels: ['示例 1 月', '示例 2 月', '示例 3 月', '示例 4 月', '示例 5 月', '示例 6 月'],
+    series: [{ name: '采购金额（DEMO）', type: 'bar', colorToken: '--chart-1', values: [320, 410, 385, 470, 520, 596] }],
+    summary: '示例汇总：近 6 个月示例采购金额呈平稳上升趋势（DEMO）。', demo: true
+  },
+  breakdown: {
+    title: '模块分布（DEMO）', kind: 'bar',
+    items: [
+      { label: '示例类别 A', value: 38, colorToken: '--chart-1', demo: true },
+      { label: '示例类别 B', value: 27, colorToken: '--chart-2', demo: true },
+      { label: '示例类别 C', value: 20, colorToken: '--chart-3', demo: true },
+      { label: '示例类别 D', value: 15, colorToken: '--chart-4', demo: true }
+    ]
+  },
+  todos: [
+    { id: 'TD-01', title: '示例待办事项 01 · 演示需求审批', module: '采购需求（DEMO）', priority: 'high', priorityLabel: '高优先级', status: 'pending', statusLabel: '待处理', time: '2 小时前（示例）', detail: '示例说明：该待办仅用于演示详情抽屉，不关联真实业务。', demo: true }
+  ],
+  activities: [
+    { id: 'AC-01', time: '12-20 10:30（示例）', actor: '演示用户 A', module: '采购需求（DEMO）', action: '创建了示例采购需求（DEMO）', demo: true }
+  ],
+  quickActions: [
+    { id: 'qa-request', label: '新建采购需求（示例）', desc: '跳转到占位说明', icon: 'i-file-text', action: 'navigate-placeholder', targetNavId: 'request', demo: true }
+  ],
+  notice: { tone: 'warning', title: '示例提醒（DEMO）', text: '本页全部数据为演示用途，不代表真实 SRM 业务规则；真实业务页面仍为 UNVERIFIED。', demo: true }
+});
+```
+- 数组建议数量：kpis 4；trends.labels 6 且每个 series.values 等长；breakdown.items 3–4；todos 3–5；activities 4–5；quickActions 4；对象内全部带 `demo: true`（或由 `meta.isDemo` 统一渲染 DEMO 徽标，但每个展示块仍需显式 DEMO 字样）。禁止真实企业/供应商/合同/人员姓名与真实业务编号；统一使用“示例/演示”前缀。
+- **数据驱动渲染**：Prototyper 在 `app.js` 中读取 `window.SRM_DEMO_DATA` 渲染 `#view-dashboard` 的 KPI/趋势/分布/待办/活动/快捷入口/提醒；HTML 中仅保留加载失败/无 JS 时最小占位说明（无硬编码业务数据散落）。渲染前若数据缺失，显示“DEMO 数据未加载”占位而非报错。
+- **可访问性/安全**：渲染时对文本使用 `textContent` 或安全转义，不将未经处理的 HTML 注入 DOM（避免 XSS 面）；所有图标复用内联 `#i-*` symbol。
+
+### 4. 交互与 Hook 契约（供 Prototyper 实现并测试）
+
+- **视图切换**：建议新增 `<div class="view" data-view="dashboard" id="view-dashboard" hidden>`（推荐 `data-view="dashboard"`，语义清晰；若沿用 `data-view="home"` 亦可，但需与现有 `foundation`/`placeholder` 命名保持一致的文档说明）。Sidebar 菜单 `data-nav-id="home"` 的 `data-view-target` 由 `placeholder` 改为 `dashboard`；其余 11 个菜单保持 `data-view-target="placeholder"`。
+  - `handleSetView('dashboard', nav)`：高亮 `home` 菜单（`is-active` + `aria-current="page"`），面包屑设为 父级“工作台” / 当前“首页概览”，显示 `#view-dashboard` 并隐藏其他视图；移动端点击后关闭侧栏抽屉（复用现有 `isMobile()` 行为）。
+  - 从 dashboard 点击其他旧菜单仍进入 `placeholder`；从占位视图返回设计基础逻辑保持不变；建议在概念上支持返回 dashboard（点击“首页概览”即可）。
+- **面包屑更新**：复用 `[data-breadcrumb-parent]` / `[data-breadcrumb-current]`，不要新增第二套面包屑节点；dashboard 视图内标题使用独立元素，不依赖面包屑文本。
+- **主操作**：
+  - “新建示例”按钮：`data-action="open-modal"` + `data-modal-target="demo-modal"`（复用现有 Modal）或 `data-action="open-drawer"` + `data-drawer-target="demo-detail-drawer"`；建议 `data-demo-action="new-demo"` 便于测试定位。不提交任何数据。
+- **KPI 卡片**：`<article class="kpi-card" data-kpi-id="kpi-amount" data-demo="kpi">`；非交互（纯展示）或可选点击触发 Toast；如需读屏友好，数值用 `<strong>`，趋势文字与箭头图标同时呈现（颜色不单独表意）。可选焦点不强制。
+- **图表区域**：
+  - 趋势卡 `data-widget="trend"`；SVG 容器 `role="img"` + `aria-label`（含“DEMO 演示数据”）+ `<title>/<desc>`；文字摘要节点 `[data-trend-summary]`（始终可见，作为无障碍替代与降级）。
+  - 分布卡 `data-widget="breakdown"`；每个条形可用 `<li>` 或 table 语义，label + 百分比文字可直接朗读。
+  - 若实现 Tooltip：每个可交互点需 `tabindex="0"` + `role="img"`/`aria-label` 或按钮语义；Tooltip 容器 `role="tooltip"`，Esc/失焦关闭；可省略（不强制）。
+- **待办**：列表 `[data-widget="todos"]`（`<ul role="list">`）；每条按钮 `data-demo-action="open-todo"` + `data-todo-id="TD-01"`；点击后调用 `openDrawer('demo-detail-drawer', trigger)`（复用现有 `data-action="open-drawer"` 机制：建议按钮同时带 `data-action="open-drawer"`、`data-drawer-target="demo-detail-drawer"`、`aria-haspopup="dialog"`、`aria-expanded="false"`，或由 Prototyper 在 click 委托中调用既有 `openDrawer`）。抽屉 `#demo-detail-drawer.drawer[role="dialog"][aria-modal="true"][aria-labelledby][hidden][data-open="false"]`，内容由 `todos[].detail` 渲染；关闭复用 `data-action="close-drawer"`，焦点归还触发按钮。
+  - “查看全部示例待办”按钮：`data-demo-action="view-all-todos"` → 仅 Toast 示例提示（不实现真实页面）。
+- **快捷入口**：按钮/链接 `data-demo-action="quick-action"` + `data-quick-action="request|supplier|sourcing|order"` + `data-target-nav-id="request"`；点击后定位到对应 `[data-nav-id]` 并复用 `handleSetView('placeholder', nav)` 逻辑（不调用真实 API），随后 `showToast('示例演示：已切换到 <模块> 占位视图（UNVERIFIED）')`；若目标为 `dashboard` 内 Modal 则不切换视图。键盘可聚焦、focus-visible 保持。
+- **活动**：列表 `[data-widget="activities"]`；可选按钮 `data-demo-action="load-more-activities"` → Toast “示例：仅展示最近 5 条演示活动”；不请求网络。
+- **提醒**：`[data-widget="notice"]` 使用现有 `.notice`（warning/info），语义 `role="note"`。
+- **既有行为保持**：Modal、Drawer、Dropdown、Toast、表单校验、Loading/No-result、侧栏折叠/移动抽屉、foundation/placeholder 切换逻辑不得回退；Modal 与 Drawer 互斥逻辑（现有 `openDrawer` 会关闭已开 Modal）保持。
+
+### 5. 视觉细节
+
+- **复用 tokens/foundation**：卡片玻璃表面（`.card`：`--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight`、`--glass-blur-card`）；圆角 12px（大卡片/图表容器）、间距遵循 4px 基准；标题 H1 24–30px、卡片标题 15px 600、KPI 数值 26–30px `--font-numeric` 600/700；辅助文字 `--color-muted` 12px；正文 `--color-text`/`--color-text-strong`。
+- **KPI 卡片**：优先复用 `.card` 但建议轻量变体 `.kpi-card`（白色/近白半透明底、细边框、`--shadow-sm`；避免再叠加高 blur 或彩色渐变；图标底可为 `--color-primary-soft` / `--color-success-soft` / `--color-warning-soft` / `--color-neutral-soft` 的低饱和圆角块）。四张卡片保持相同结构，仅图标语义色不同。
+- **图表专用色（新增 PROPOSED `--chart-*`，位于 `tokens.css` 第 10 节）**：
+  - `--chart-1: #2878ED`（主系列/Primary）
+  - `--chart-2: #159B72`（Success）
+  - `--chart-3: #E99A39`（Warning）
+  - `--chart-4: #64748B`（Neutral）
+  - `--chart-1-soft: rgba(40,120,237,.14)`、`--chart-2-soft: rgba(21,155,114,.14)`
+  - `--chart-grid: rgba(20,45,73,.08)`、`--chart-axis: #8491A3`、`--chart-track: rgba(20,45,73,.06)`
+  - `--chart-trend-up: #0F7A5A`、`--chart-trend-down: #9E2A39`、`--chart-trend-flat: #64748B`、`--chart-tooltip-background: rgba(23,57,87,.92)`
+  - 以上仅用于图形/趋势箭头/底轨，文字标签仍使用标准文本与语义文字色；不修改 10 个 BASELINE 品牌色。
+- **图标**：复用现有内联 SVG symbol（`#i-home/#i-wallet/#i-search/#i-check-square/#i-truck/#i-file-text/#i-building/#i-receipt/#i-bell/#i-info/#i-alert` 等）；如确需新增简单图标，沿用 24×24、1.75 stroke、round linecap 的 `#i-*` symbol 风格（例如 `#i-trending-up`、`#i-activity`、`#i-arrow-right`、`#i-plus`、`#i-clock`），不引入外部图标库。
+- **动效**：仅保留 hover/focus 过渡与克制的进入过渡；不做夸张数字滚动/闪烁动画；遵守 `prefers-reduced-motion`（已有全局降级）。
+- **响应式**：≥1280 建议 4 KPI 列 + 两栏主体；≤1080 KPI 2 列、主体 2 列/折行；≤760 全部单列（KPI 1 列），图表与 SVG 宽度 100% 不溢出，表格/长文本可换行；页面级禁止横向滚动。
+
+### 6. 验收标准（Designer 视角）
+
+1. 三视口 `1440×1000` / `1024×900` / `390×844` 页面无横向溢出（`scrollWidth <= clientWidth`），无 console error/warning、无 pageerror，无外部网络请求（仅本地 file:// 资源）。
+2. 首页工作台 DEMO 标识清晰：顶部徽标 + 说明条 + 各卡片/列表/图表标题/脚注中至少一处 DEMO 标注；`window.SRM_DEMO_DATA.meta.isDemo === true`；页面不含真实客户/供应商/合同/人员姓名或真实业务编号。
+3. 视觉与既有 token/foundation/glass 一致：KPI 4 张卡片齐整、图表/分布/待办/快捷入口/活动/提醒完整且层级清晰，无过度 blur 或花哨渐变，文字对比度足够、表格/图表可读。
+4. 交互：点击 `home` 菜单进入 dashboard 且高亮/面包屑正确；点击其他 11 个旧菜单仍进入 UNVERIFIED 占位（不被 dashboard 冒充）；快捷入口跳转占位并 Toast；待办点击打开 Drawer 且焦点管理正常；主操作仅打开示例 Modal/Drawer 或 Toast；返回设计基础正常。
+5. 可访问性：图表有 `role="img"` + `aria-label`/文字摘要；待办/活动为语义列表；可交互元素键盘可聚焦、focus-visible 可见；状态不以颜色单独承载（Tag/趋势均带文字）；`prefers-reduced-motion` 生效。
+6. 数据驱动：dashboard 内容由 `window.SRM_DEMO_DATA` 渲染，HTML 中无散落的硬编码业务数据；无 JS 时有最小可读占位说明。
+7. 既有组件/页面不回退：Modal、Drawer、Dropdown、Toast、表单校验、Loading/No-result、侧栏折叠/移动抽屉、foundation/placeholder 视图切换均保持工作。
+
+### 7. 待决定项 / 风险（非阻塞）
+
+- 视图命名：本方案推荐 `data-view="dashboard"`（`#view-dashboard`）；若 Prototyper 选择 `data-view="home"`，需在实现与测试中统一并更新本文件对应说明。
+- 待办详情抽屉：推荐新增通用 `#demo-detail-drawer`（复用 `.drawer` 与 `data-action="open-drawer"` 机制），不复用组件示例 `#demo-drawer` 以避免语义混杂；若复用现有抽屉需保证 `aria-labelledby`/标题内容随待办动态更新并正确复位。
+- 图表实现：柱状图推荐纯 SVG/CSS；若 Prototyper 选择折线或环形，需保留文字图例、文字摘要与 `aria-label`，并控制数据点数（≤6）与分类数（≤4）。
+- 数据日期与数值均为示例（`asOf: '示例日期 2026-12-21'`），仅作演示，不代表真实统计口径。
+- Tooltip 为可选增强，不作为验收硬要求；若实现需满足键盘/触屏可访问并且文本摘要始终可见。
+- 本方案不实现交互代码；dashboard 实现、`prototype/data/dashboard-demo.js` 新增与 `app.js` 扩展由 Prototyper 完成，QA 随后独立验收。
