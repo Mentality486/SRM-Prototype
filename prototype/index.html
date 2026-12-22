@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MING SRM 本地静态原型 — 设计基础与组件规范（Phase 1 · A1/A2 · 离线可用）">
+  <title>MING SRM · 设计基础与组件规范（本地静态原型）</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/foundation.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <!-- Inline icon sprite · offline, no external assets -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-check-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V8l8-4v17"/><path d="M12 10h8v11"/><path d="M2 21h20"/><path d="M15 21v-4h2v4"/><path d="M7.5 11h1M7.5 15h1"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-file-check" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m8.5 14.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.5 3.1 7.7 7.5 9.5 4.4-1.8 7.5-5 7.5-9.5V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.3 3.1-5 6.5-5s5.9 1.7 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 15.2c1.6.7 2.9 2.2 3.3 4.8"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.9 2.1c-.9.6-1.5 1.1-1.5 2.1"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2.5 6.5H3.5C4.5 14.5 6 13 6 9z"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 19.5h18.4z"/><path d="M12 9v5"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13 5.5 5h13L21 13v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></symbol>
+  </svg>
+
+  <div class="app-shell" id="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" data-action="close-sidebar" aria-hidden="true"></div>
+
+    <!-- ============================== SIDEBAR ============================== -->
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="sidebar-brand">
+        <img src="../assets/ming-logo.svg" alt="MING 品牌 Logo" width="170" height="24">
+        <span class="brand-fallback" aria-hidden="true">MING</span>
+        <button class="icon-btn sidebar-close" type="button" data-action="close-sidebar" aria-label="关闭侧边导航">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <nav class="nav" aria-label="主菜单">
+          <div class="nav-group">
+            <div class="nav-group-title">
+              <span class="nav-group-label">设计系统</span>
+              <span class="nav-meta">PROPOSED</span>
+            </div>
+            <button type="button" class="nav-item is-active" data-nav data-nav-id="foundation" data-nav-group="设计系统" data-view-target="foundation" aria-current="page">
+              <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+              <span class="nav-label">设计基础</span>
+            </button>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-group-title">
+              <span class="nav-group-label">工作台</span>
+              <span class="nav-meta">BASELINE</span>
+            </div>
+            <button type="button" class="nav-item" data-nav data-nav-id="home" data-nav-group="工作台" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+              <span class="nav-label">首页概览</span>
+            </button>
+            <button type="button" class="nav-item" data-nav data-nav-id="todo" data-nav-group="工作台" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-check-square"></use></svg>
+              <span class="nav-label">我的待办</span>
+            </button>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-group-title">
+              <span class="nav-group-label">采购协同</span>
+              <span class="nav-meta">BASELINE</span>
+            </div>
+            <button type="button" class="nav-item" data-nav data-nav-id="supplier" data-nav-group="采购协同" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg>
+              <span class="nav-label">供应商管理</span>
+            </button>
+            <button type="button" class="nav-item" data-nav data-nav-id="request" data-nav-group="采购协同" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg>
+              <span class="nav-label">采购需求</span>
+            </button>
+            <button type="button" class="nav-item" data-nav data-nav-id="sourcing" data-nav-group="采购协同" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <span class="nav-label">寻源项目</span>
+            </button>
+            <button type="button" class="nav-item" data-nav data-nav-id="order" data-nav-group="采购协同" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-receipt"></use></svg>
+              <span class="nav-label">采购订单</span>
+            </button>
+            <button type="button" class="nav-item" data-nav data-nav-id="contract" data-nav-group="采购协同" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-file-check"></use></svg>
+              <span class="nav-label">合同管理</span>
+            </button>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-group-title">
+              <span class="nav-group-label">履约与质量</span>
+              <span class="nav-meta">BASELINE</span>
+            </div>
+            <button type="button" class="nav-item" data-nav data-nav-id="delivery" data-nav-group="履约与质量" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg>
+              <span class="nav-label">交付协同</span>
+            </button>
+            <button type="button" class="nav-item" data-nav data-nav-id="quality" data-nav-group="履约与质量" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg>
+              <span class="nav-label">质量管理</span>
+            </button>
+            <button type="button" class="nav-item" data-nav data-nav-id="finance" data-nav-group="履约与质量" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg>
+              <span class="nav-label">对账结算</span>
+            </button>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-group-title">
+              <span class="nav-group-label">系统管理</span>
+              <span class="nav-meta">BASELINE</span>
+            </div>
+            <button type="button" class="nav-item" data-nav data-nav-id="user" data-nav-group="系统管理" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+              <span class="nav-label">组织与权限</span>
+            </button>
+            <button type="button" class="nav-item" data-nav data-nav-id="base" data-nav-group="系统管理" data-view-target="placeholder">
+              <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+              <span class="nav-label">基础数据</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <strong>真实采集：BLOCKED</strong>
+            <span>全部业务页面 UNVERIFIED</span>
+          </div>
+        </div>
+        <p class="sidebar-foot-meta">MING SRM · LOCAL PROTOTYPE</p>
+      </div>
+    </aside>
+
+    <!-- =============================== FRAME =============================== -->
+    <div class="app-frame">
+      <header class="app-header" id="app-header">
+        <div class="header-left">
+          <button class="icon-btn" type="button" data-action="toggle-sidebar" aria-controls="sidebar" aria-expanded="true" aria-label="收起侧边导航">
+            <svg class="icon" aria-hidden="true"><use href="#i-sidebar"></use></svg>
+          </button>
+          <nav class="breadcrumb" aria-label="面包屑">
+            <span data-breadcrumb-parent>设计系统</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="breadcrumb-current" data-breadcrumb-current aria-current="page">设计基础</span>
+          </nav>
+        </div>
+        <div class="header-right">
+          <span class="header-chip"><span class="header-chip-dot" aria-hidden="true"></span>LOCAL · OFFLINE</span>
+          <button class="icon-btn" type="button" aria-label="帮助（占位，无真实功能）" title="帮助（界面占位）">
+            <svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg>
+          </button>
+          <button class="icon-btn" type="button" aria-label="消息（占位，无真实功能）" title="消息（界面占位）">
+            <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+            <span class="indicator-dot" aria-hidden="true"></span>
+          </button>
+          <span class="header-divider" aria-hidden="true"></span>
+          <div class="user-menu" role="group" aria-label="用户信息占位">
+            <span class="avatar" aria-hidden="true">管</span>
+            <span class="user-meta">
+              <strong>管理员占位</strong>
+              <small>本地静态预览</small>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main class="main" id="main-content">
+        <div class="content-frame">
+
+          <!-- ====================== VIEW: FOUNDATION ====================== -->
+          <div class="view is-active" data-view="foundation" id="view-foundation">
+            <header class="page-head">
+              <div class="page-head-copy">
+                <p class="eyebrow">DESIGN FOUNDATION · A1 / A2</p>
+                <h1>设计基础与组件规范</h1>
+                <p class="page-lede">本地静态原型，用于确认 MING SRM 的视觉语言、页面框架与基础组件。离线运行，不调用任何接口，不包含真实业务数据。</p>
+              </div>
+              <div class="page-actions">
+                <button class="btn btn-secondary" type="button" data-action="set-view" data-view-target="placeholder">查看未验证占位视图</button>
+                <button class="btn btn-primary" type="button" data-action="open-modal" data-modal-target="demo-modal" aria-haspopup="dialog">打开演示弹窗</button>
+              </div>
+            </header>
+
+            <section class="provenance" aria-label="设计依据说明">
+              <article class="provenance-card">
+                <span class="provenance-badge provenance-badge--baseline">BASELINE</span>
+                <h2>已保留的基线</h2>
+                <p>品牌色数值、原始 MING Logo 资产与旧原型布局/组件规范保持不变，仅作为起点。</p>
+              </article>
+              <article class="provenance-card">
+                <span class="provenance-badge provenance-badge--proposed">PROPOSED</span>
+                <h2>本轮新增提案</h2>
+                <p>排版层级、间距、圆角阴影、语义扩展色与基础组件细化，均为待确认的提案。</p>
+              </article>
+              <article class="provenance-card">
+                <span class="provenance-badge provenance-badge--unverified">UNVERIFIED</span>
+                <h2>真实业务未核验</h2>
+                <p>真实 SRM 菜单、字段、状态与流程尚未采集；禁止依据旧原型或猜测补全。</p>
+              </article>
+            </section>
+
+            <div class="notice notice-info notice--blocked" role="note">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+              <div class="notice-body">
+                <strong>采集状态：BLOCKED</strong>
+                <span>真实 SRM 采集被 /api/auth/login 502 阻断，全部业务页面保持 UNVERIFIED。本页仅展示设计基础与组件样式，不代表真实系统页面。</span>
+              </div>
+            </div>
+
+            <!-- ========================== COLORS ========================== -->
+            <section class="spec-section" id="spec-color" aria-labelledby="spec-color-title">
+              <header class="section-head">
+                <div>
+                  <p class="section-kicker">TOKENS / COLOR</p>
+                  <h2 id="spec-color-title">色彩 Token</h2>
+                </div>
+                <p class="section-note">品牌色保持 BASELINE；新增语义色与表面色标注 PROPOSED。</p>
+              </header>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>品牌色 · 保留基线</h3>
+                  <span class="badge badge-baseline">BASELINE</span>
+                </div>
+                <div class="swatch-grid">
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-navy)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Brand Navy</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#142D49</code>
+                      <p>--color-navy · 侧边栏、品牌区域</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-navy-hover)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Navy Hover</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#203E61</code>
+                      <p>--color-navy-hover · 导航悬停/选中背景</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-primary)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Primary</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#2878ED</code>
+                      <p>--color-primary · 主按钮、链接、图表</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-page)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Page Background</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#F4F6FA</code>
+                      <p>--color-page · 页面底色</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-surface)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Surface</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#FFFFFF</code>
+                      <p>--color-surface · 卡片、表格、弹窗</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-text)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Text</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#24344A</code>
+                      <p>--color-text · 标题与正文</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-muted)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Muted</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#8491A3</code>
+                      <p>--color-muted · 辅助信息</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-border)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Border</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#E9EDF3</code>
+                      <p>--color-border · 分隔线、边框</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-success)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Success</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#159B72</code>
+                      <p>--color-success · 成功、已完成</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-warning)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Warning</strong><span class="badge badge-baseline">BASELINE</span></div>
+                      <code class="swatch-hex">#E99A39</code>
+                      <p>--color-warning · 待处理、风险提示</p>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>语义色扩展 · 新增提案</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <div class="swatch-grid">
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-danger)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Danger</strong><span class="badge badge-proposed">PROPOSED</span></div>
+                      <code class="swatch-hex">#C93B4B</code>
+                      <p>--color-danger · 风险、破坏性操作</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-danger-soft)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Danger Soft</strong><span class="badge badge-proposed">PROPOSED</span></div>
+                      <code class="swatch-hex">#FCECEE</code>
+                      <p>--color-danger-soft · 风险标签/提示底色</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-info)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Info</strong><span class="badge badge-proposed">PROPOSED</span></div>
+                      <code class="swatch-hex">#2878ED</code>
+                      <p>--color-info · 信息提示（复用 Primary）</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-info-soft)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Info Soft</strong><span class="badge badge-proposed">PROPOSED</span></div>
+                      <code class="swatch-hex">#EAF2FE</code>
+                      <p>--color-info-soft · 信息提示底色</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-neutral)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Neutral</strong><span class="badge badge-proposed">PROPOSED</span></div>
+                      <code class="swatch-hex">#64748B</code>
+                      <p>--color-neutral · 中性标签、辅助信息</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-neutral-soft)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Neutral Soft</strong><span class="badge badge-proposed">PROPOSED</span></div>
+                      <code class="swatch-hex">#EEF2F7</code>
+                      <p>--color-neutral-soft · 中性标签底色</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-success-soft)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Success Soft</strong><span class="badge badge-proposed">PROPOSED</span></div>
+                      <code class="swatch-hex">#E7F6F0</code>
+                      <p>--color-success-soft · 成功标签底色</p>
+                    </div>
+                  </article>
+                  <article class="swatch">
+                    <span class="swatch-chip" style="--chip: var(--color-warning-soft)" aria-hidden="true"></span>
+                    <div class="swatch-body">
+                      <div class="swatch-title"><strong>Warning Soft</strong><span class="badge badge-proposed">PROPOSED</span></div>
+                      <code class="swatch-hex">#FEF3E4</code>
+                      <p>--color-warning-soft · 待处理标签底色</p>
+                    </div>
+                  </article>
+                </div>
+                <p class="hint">语义标签文字色（--color-*-text）为配套提案，具体数值见 prototype/styles/tokens.css 与 design/STYLE_GUIDE.md。</p>
+              </div>
+            </section>
+
+            <!-- ======================== TYPOGRAPHY ======================== -->
+            <section class="spec-section" id="spec-type" aria-labelledby="spec-type-title">
+              <header class="section-head">
+                <div>
+                  <p class="section-kicker">TOKENS / TYPOGRAPHY</p>
+                  <h2 id="spec-type-title">字体与排版层级</h2>
+                </div>
+                <p class="section-note">沿用 BASELINE 系统字体与 14px 正文，新增层级与行高标注 PROPOSED。</p>
+              </header>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>排版层级示例</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <div class="type-specimens">
+                  <div class="type-row">
+                    <div class="type-meta"><span class="token-label">Display / 30px</span><span class="badge badge-proposed">PROPOSED</span></div>
+                    <div class="type-sample type-display">设计基础与组件规范</div>
+                    <div class="type-detail">30 / 38 · 600 · 页面标题上限</div>
+                  </div>
+                  <div class="type-row">
+                    <div class="type-meta"><span class="token-label">Heading 1 / 24px</span></div>
+                    <div class="type-sample type-h1">页面框架与组件</div>
+                    <div class="type-detail">24 / 31 · 600 · 视图标题</div>
+                  </div>
+                  <div class="type-row">
+                    <div class="type-meta"><span class="token-label">Heading 2 / 18px</span></div>
+                    <div class="type-sample type-h2">色彩与排版规范</div>
+                    <div class="type-detail">18 / 25 · 600 · 区块标题</div>
+                  </div>
+                  <div class="type-row">
+                    <div class="type-meta"><span class="token-label">Heading 3 / 15px</span></div>
+                    <div class="type-sample type-h3">基础组件展示</div>
+                    <div class="type-detail">15 / 21 · 600 · 卡片标题</div>
+                  </div>
+                  <div class="type-row">
+                    <div class="type-meta"><span class="token-label">Body / 14px</span></div>
+                    <div class="type-sample type-body">示例正文：用于展示默认行高与段落密度，所有文字均为 UI 示例。</div>
+                    <div class="type-detail">14 / 22 · 400 · 正文</div>
+                  </div>
+                  <div class="type-row">
+                    <div class="type-meta"><span class="token-label">Small / 13px</span></div>
+                    <div class="type-sample type-small">示例说明文字 Sample 0123456789</div>
+                    <div class="type-detail">13 / 20 · 400 · 辅助正文</div>
+                  </div>
+                  <div class="type-row">
+                    <div class="type-meta"><span class="token-label">Caption / 12px</span></div>
+                    <div class="type-sample type-caption">示例辅助信息 · 字段提示与元数据</div>
+                    <div class="type-detail">12 / 18 · 400 · 辅助信息</div>
+                  </div>
+                </div>
+                <div class="font-stack-row">
+                  <span class="token-pill"><code>--font-sans</code> Microsoft YaHei / PingFang SC / Segoe UI</span>
+                  <span class="token-pill"><code>--font-numeric</code> Segoe UI / Bahnschrift（等宽数字）</span>
+                  <span class="token-pill"><code>--font-mono</code> Cascadia Mono / Consolas</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- ================== SPACING / RADIUS / SHADOW ================== -->
+            <section class="spec-section" id="spec-structure" aria-labelledby="spec-structure-title">
+              <header class="section-head">
+                <div>
+                  <p class="section-kicker">TOKENS / STRUCTURE</p>
+                  <h2 id="spec-structure-title">间距、圆角、阴影与布局</h2>
+                </div>
+                <p class="section-note">结构类 Token 全部为 PROPOSED，供后续页面与组件复用。</p>
+              </header>
+
+              <div class="spec-grid spec-grid--3">
+                <div class="card">
+                  <div class="card-head">
+                    <h3>间距体系</h3>
+                    <span class="badge badge-proposed">PROPOSED</span>
+                  </div>
+                  <div class="space-list">
+                    <div class="space-row"><code>--space-1</code><span class="space-bar" style="--w: 4px"></span><span class="space-val">4</span></div>
+                    <div class="space-row"><code>--space-2</code><span class="space-bar" style="--w: 8px"></span><span class="space-val">8</span></div>
+                    <div class="space-row"><code>--space-3</code><span class="space-bar" style="--w: 12px"></span><span class="space-val">12</span></div>
+                    <div class="space-row"><code>--space-4</code><span class="space-bar" style="--w: 16px"></span><span class="space-val">16</span></div>
+                    <div class="space-row"><code>--space-6</code><span class="space-bar" style="--w: 24px"></span><span class="space-val">24</span></div>
+                    <div class="space-row"><code>--space-7</code><span class="space-bar" style="--w: 32px"></span><span class="space-val">32</span></div>
+                    <div class="space-row"><code>--space-8</code><span class="space-bar" style="--w: 40px"></span><span class="space-val">40</span></div>
+                    <div class="space-row"><code>--space-9</code><span class="space-bar" style="--w: 48px"></span><span class="space-val">48</span></div>
+                  </div>
+                  <p class="hint">4px 基准步进；页面区块 24–32px，卡片内边距 20px，控件间距 8–16px。</p>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <h3>圆角与焦点环</h3>
+                    <span class="badge badge-proposed">PROPOSED</span>
+                  </div>
+                  <div class="radius-grid">
+                    <div class="radius-tile" style="--r: var(--radius-xs)"><strong>XS</strong><span>4px</span></div>
+                    <div class="radius-tile" style="--r: var(--radius-sm)"><strong>SM</strong><span>6px</span></div>
+                    <div class="radius-tile" style="--r: var(--radius-md)"><strong>MD</strong><span>8px</span></div>
+                    <div class="radius-tile" style="--r: var(--radius-lg)"><strong>LG</strong><span>12px</span></div>
+                    <div class="radius-tile" style="--r: var(--radius-xl)"><strong>XL</strong><span>16px</span></div>
+                    <div class="radius-tile" style="--r: var(--radius-pill)"><strong>PILL</strong><span>999px</span></div>
+                  </div>
+                  <h4 class="subhead">边框与焦点环</h4>
+                  <div class="focus-demo-row">
+                    <span class="focus-demo">默认焦点环</span>
+                    <span class="focus-demo focus-demo--error">危险操作焦点环</span>
+                  </div>
+                  <p class="hint">默认边框 1px --color-border；可交互控件边框 --color-border-strong；2px 仅用于强调或选中态。</p>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <h3>阴影层级</h3>
+                    <span class="badge badge-proposed">PROPOSED</span>
+                  </div>
+                  <div class="shadow-list">
+                    <div class="shadow-tile shadow-xs"><strong>XS</strong><span>卡片、静态容器</span></div>
+                    <div class="shadow-tile shadow-sm"><strong>SM</strong><span>吸顶栏、轻浮层</span></div>
+                    <div class="shadow-tile shadow-md"><strong>MD</strong><span>Toast、下拉面板</span></div>
+                    <div class="shadow-tile shadow-lg"><strong>LG</strong><span>Modal、移动端抽屉</span></div>
+                  </div>
+                  <p class="hint">阴影以低透明度海军蓝为基色，避免多层叠加造成浑浊。</p>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>布局尺寸与响应式</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <div class="dimension-grid">
+                  <div class="dimension-item"><span>Sidebar</span><strong>240px</strong><small>BASELINE 220px → PROPOSED</small></div>
+                  <div class="dimension-item"><span>Collapsed rail</span><strong>76px</strong><small>仅桌面折叠态</small></div>
+                  <div class="dimension-item"><span>Header</span><strong>60px</strong><small>BASELINE 62px → PROPOSED</small></div>
+                  <div class="dimension-item"><span>Content max</span><strong>1440px</strong><small>内容区居中</small></div>
+                  <div class="dimension-item"><span>Page gutter</span><strong>28px</strong><small>窄屏 20 / 16px</small></div>
+                  <div class="dimension-item"><span>Card padding</span><strong>20px</strong><small>窄屏 16px</small></div>
+                  <div class="dimension-item"><span>Control height</span><strong>36px</strong><small>SM 30 / LG 42px</small></div>
+                  <div class="dimension-item"><span>Breakpoints</span><strong>≤1080 / ≤760</strong><small>侧栏抽屉 / 紧凑布局</small></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ========================= COMPONENTS ========================= -->
+            <section class="spec-section" id="spec-components" aria-labelledby="spec-components-title">
+              <header class="section-head">
+                <div>
+                  <p class="section-kicker">COMPONENTS / BASE</p>
+                  <h2 id="spec-components-title">基础组件</h2>
+                </div>
+                <p class="section-note">所有文字均为 UI 示例，不代表真实 SRM 业务字段、状态或流程（UNVERIFIED）。</p>
+              </header>
+
+              <!-- Button -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Button · 按钮</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <div class="sample-grid">
+                  <div class="sample">
+                    <button class="btn btn-primary" type="button" data-action="show-toast" data-toast-message="示例反馈：主要操作已触发（静态原型）">主要操作</button>
+                    <span class="sample-caption">primary</span>
+                  </div>
+                  <div class="sample">
+                    <button class="btn btn-secondary" type="button" data-action="show-toast" data-toast-message="示例反馈：次要操作已触发（静态原型）">次要操作</button>
+                    <span class="sample-caption">secondary</span>
+                  </div>
+                  <div class="sample">
+                    <button class="btn btn-ghost" type="button" data-action="show-toast" data-toast-message="示例反馈：幽灵操作已触发（静态原型）">幽灵操作</button>
+                    <span class="sample-caption">ghost</span>
+                  </div>
+                  <div class="sample">
+                    <button class="btn btn-danger" type="button" data-action="show-toast" data-toast-message="示例反馈：危险操作（仅为样式演示）">危险操作</button>
+                    <span class="sample-caption">danger</span>
+                  </div>
+                  <div class="sample">
+                    <button class="btn btn-secondary" type="button" disabled>禁用状态</button>
+                    <span class="sample-caption">disabled</span>
+                  </div>
+                </div>
+                <p class="hint">状态说明：hover 与 focus-visible 可在预览中直接体验（键盘 Tab 聚焦）；禁用态不响应点击与焦点。</p>
+              </div>
+
+              <!-- Input & Select -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Input &amp; Select · 输入与选择</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="demo-input-default">示例字段</label>
+                    <input class="input" id="demo-input-default" type="text" value="示例内容">
+                    <p class="field-hint">默认状态</p>
+                  </div>
+                  <div class="field">
+                    <label for="demo-input-placeholder">示例字段</label>
+                    <input class="input" id="demo-input-placeholder" type="text" placeholder="请输入示例内容">
+                    <p class="field-hint">Placeholder 状态</p>
+                  </div>
+                  <div class="field is-focus">
+                    <label for="demo-input-focus">示例字段</label>
+                    <input class="input" id="demo-input-focus" type="text" value="聚焦状态示例">
+                    <p class="field-hint">Focus 状态（静态演示）</p>
+                  </div>
+                  <div class="field is-error">
+                    <label for="demo-input-error">示例字段</label>
+                    <input class="input" id="demo-input-error" type="text" value="错误示例" aria-invalid="true" aria-describedby="demo-input-error-msg">
+                    <p class="field-error" id="demo-input-error-msg">示例错误提示文案（仅 UI 示例）</p>
+                  </div>
+                  <div class="field is-disabled">
+                    <label for="demo-input-disabled">示例字段</label>
+                    <input class="input" id="demo-input-disabled" type="text" value="禁用示例" disabled>
+                    <p class="field-hint">Disabled 状态</p>
+                  </div>
+                  <div class="field">
+                    <label for="demo-select">示例选择</label>
+                    <div class="select-shell">
+                      <select class="input select" id="demo-select">
+                        <option>示例选项 A</option>
+                        <option>示例选项 B</option>
+                        <option>示例选项 C</option>
+                      </select>
+                      <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                    </div>
+                    <p class="field-hint">Select 默认状态</p>
+                  </div>
+                  <div class="field is-disabled">
+                    <label for="demo-select-disabled">示例选择</label>
+                    <div class="select-shell">
+                      <select class="input select" id="demo-select-disabled" disabled>
+                        <option>示例选项 A</option>
+                      </select>
+                      <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                    </div>
+                    <p class="field-hint">Select 禁用状态</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tag & Alerts -->
+              <div class="spec-grid spec-grid--2">
+                <div class="card">
+                  <div class="card-head">
+                    <h3>Tag · 语义标签</h3>
+                    <span class="badge badge-proposed">PROPOSED</span>
+                  </div>
+                  <div class="tag-row">
+                    <span class="tag tag-success"><span class="tag-dot" aria-hidden="true"></span>成功示例</span>
+                    <span class="tag tag-warning"><span class="tag-dot" aria-hidden="true"></span>待处理示例</span>
+                    <span class="tag tag-info"><span class="tag-dot" aria-hidden="true"></span>信息示例</span>
+                    <span class="tag tag-neutral"><span class="tag-dot" aria-hidden="true"></span>中性示例</span>
+                    <span class="tag tag-danger"><span class="tag-dot" aria-hidden="true"></span>风险示例</span>
+                  </div>
+                  <p class="hint">示例文字仅展示语义色与样式，不代表真实 SRM 业务状态清单。</p>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <h3>Alert &amp; Toast · 提示与反馈</h3>
+                    <span class="badge badge-proposed">PROPOSED</span>
+                  </div>
+                  <div class="notice notice-info">
+                    <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                    <div class="notice-body">
+                      <strong>信息提示条</strong>
+                      <span>用于说明、指引与轻量反馈；图标与文字同时传达语义。</span>
+                    </div>
+                  </div>
+                  <div class="notice notice-warning">
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+                    <div class="notice-body">
+                      <strong>未验证提示条</strong>
+                      <span>真实 SRM 字段与状态尚未采集（UNVERIFIED），请勿据此推断真实系统。</span>
+                    </div>
+                  </div>
+                  <p class="hint">
+                    <button class="btn btn-secondary btn-sm" type="button" data-action="show-toast" data-toast-message="示例反馈：Toast 已触发（静态原型）">触发 Toast 示例</button>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Table -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Table · 表格与分页</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <div class="table-scroll" role="region" aria-label="示例表格（可横向滚动）" tabindex="0">
+                  <table class="data-table" data-table="demo">
+                    <thead>
+                      <tr>
+                        <th scope="col">示例列 A</th>
+                        <th scope="col">示例列 B</th>
+                        <th scope="col">示例列 C</th>
+                        <th scope="col">状态示例</th>
+                        <th scope="col" class="is-actions">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><span class="cell-primary">占位内容 01</span></td>
+                        <td>示例文本</td>
+                        <td class="cell-numeric">—</td>
+                        <td><span class="tag tag-success"><span class="tag-dot" aria-hidden="true"></span>成功示例</span></td>
+                        <td class="is-actions">
+                          <button class="link-btn" type="button" data-action="show-toast" data-toast-message="示例行操作（界面占位）">查看</button>
+                          <button class="link-btn link-btn--muted" type="button" data-action="show-toast" data-toast-message="示例更多操作（界面占位）">更多</button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><span class="cell-primary">占位内容 02</span></td>
+                        <td>示例文本</td>
+                        <td class="cell-numeric">—</td>
+                        <td><span class="tag tag-info"><span class="tag-dot" aria-hidden="true"></span>信息示例</span></td>
+                        <td class="is-actions">
+                          <button class="link-btn" type="button" data-action="show-toast" data-toast-message="示例行操作（界面占位）">查看</button>
+                          <button class="link-btn link-btn--muted" type="button" data-action="show-toast" data-toast-message="示例更多操作（界面占位）">更多</button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><span class="cell-primary">占位内容 03</span></td>
+                        <td>示例文本</td>
+                        <td class="cell-numeric">—</td>
+                        <td><span class="tag tag-neutral"><span class="tag-dot" aria-hidden="true"></span>中性示例</span></td>
+                        <td class="is-actions">
+                          <button class="link-btn" type="button" data-action="show-toast" data-toast-message="示例行操作（界面占位）">查看</button>
+                          <button class="link-btn link-btn--muted" type="button" data-action="show-toast" data-toast-message="示例更多操作（界面占位）">更多</button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="table-footer">
+                  <span class="table-meta">共 -- 条 · 示例分页占位（非真实数据）</span>
+                  <nav class="pagination" aria-label="示例分页">
+                    <button class="page-btn" type="button" disabled aria-label="上一页">‹</button>
+                    <button class="page-btn is-current" type="button" aria-current="page">1</button>
+                    <button class="page-btn" type="button" data-action="show-toast" data-toast-message="示例反馈：分页为界面占位">2</button>
+                    <button class="page-btn" type="button" data-action="show-toast" data-toast-message="示例反馈：分页为界面占位">3</button>
+                    <button class="page-btn" type="button" aria-label="下一页" data-action="show-toast" data-toast-message="示例反馈：分页为界面占位">›</button>
+                  </nav>
+                </div>
+                <p class="hint">表格列与内容均为中性占位；真实 SRM 字段、列宽与操作需在真实采集后另行确认（UNVERIFIED）。</p>
+              </div>
+
+              <!-- Empty state & modal trigger -->
+              <div class="spec-grid spec-grid--2">
+                <div class="card">
+                  <div class="card-head">
+                    <h3>Empty State · 空态</h3>
+                    <span class="badge badge-proposed">PROPOSED</span>
+                  </div>
+                  <div class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">
+                      <svg class="icon"><use href="#i-inbox"></use></svg>
+                    </div>
+                    <h3>暂无示例内容</h3>
+                    <p>空态占位：用于展示无数据时的结构，不代表真实业务文案或数据。</p>
+                    <button class="btn btn-secondary btn-sm" type="button" data-action="show-toast" data-toast-message="示例反馈：空态操作（界面占位）">重置示例筛选</button>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <h3>Modal · 弹窗入口</h3>
+                    <span class="badge badge-proposed">PROPOSED</span>
+                  </div>
+                  <p class="hint" style="margin-top: 0;">弹窗根节点为 <code>#demo-modal</code>，默认隐藏；通过 <code>data-action="open-modal"</code> / <code>data-action="close-modal"</code> 接入交互，遮罩点击与 Esc 也可关闭。</p>
+                  <div class="sample-grid" style="margin-top: 14px;">
+                    <div class="sample">
+                      <button class="btn btn-primary" type="button" data-action="open-modal" data-modal-target="demo-modal" aria-haspopup="dialog">打开演示弹窗</button>
+                      <span class="sample-caption">data-action="open-modal"</span>
+                    </div>
+                    <div class="sample">
+                      <button class="btn btn-secondary" type="button" data-action="show-toast" data-toast-message="示例反馈：Toast 容器 #toast 已触发">触发 Toast 示例</button>
+                      <span class="sample-caption">data-action="show-toast"</span>
+                    </div>
+                  </div>
+                  <p class="hint">弹窗内仅包含示例字段与示例选择，不含真实业务内容。</p>
+                </div>
+              </div>
+            </section>
+
+            <p class="hint">MING SRM · 本地静态原型 A1 / A2 · 离线可用 · 不连接真实 API · 真实业务数据与页面保持 UNVERIFIED</p>
+          </div>
+
+          <!-- ====================== VIEW: PLACEHOLDER ====================== -->
+          <div class="view" data-view="placeholder" id="view-placeholder" hidden>
+            <header class="page-head">
+              <div class="page-head-copy">
+                <p class="eyebrow">BASELINE / UNVERIFIED</p>
+                <h1>页面框架示例（未验证占位）</h1>
+                <p class="page-lede">当前选中的菜单项：<span class="placeholder-title" data-placeholder-title>首页概览</span>。该视图仅演示全局框架与基础组件的组合方式，不含真实 SRM 字段、业务状态或数据。</p>
+                <div class="placeholder-head-meta">
+                  <span class="badge badge-baseline">BASELINE 菜单占位</span>
+                  <span class="badge badge-unverified">UNVERIFIED 真实业务未核验</span>
+                </div>
+              </div>
+              <div class="page-actions">
+                <button class="btn btn-secondary" type="button" data-action="set-view" data-view-target="foundation">返回设计基础</button>
+              </div>
+            </header>
+
+            <div class="notice notice-warning notice--blocked" role="note">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <div class="notice-body">
+                <strong>未验证占位</strong>
+                <span>真实 SRM 采集被 /api/auth/login 502 阻断；本页不会推测或补全真实菜单、字段、状态与流程。</span>
+              </div>
+            </div>
+
+            <section class="spec-section" aria-label="页面框架占位示例">
+              <div class="card">
+                <div class="card-head">
+                  <h3>筛选区占位</h3>
+                  <span class="badge badge-baseline">FRAME ONLY</span>
+                </div>
+                <div class="filter-grid">
+                  <div class="field">
+                    <label for="ph-filter-a">示例筛选项 A</label>
+                    <input class="input" id="ph-filter-a" type="text" placeholder="请输入示例内容">
+                  </div>
+                  <div class="field">
+                    <label for="ph-filter-b">示例筛选项 B</label>
+                    <div class="select-shell">
+                      <select class="input select" id="ph-filter-b">
+                        <option>全部示例</option>
+                        <option>示例选项一</option>
+                        <option>示例选项二</option>
+                      </select>
+                      <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ph-filter-c">示例筛选项 C</label>
+                    <input class="input" id="ph-filter-c" type="text" placeholder="占位输入">
+                  </div>
+                  <div class="filter-actions">
+                    <button class="btn btn-primary" type="button" data-action="show-toast" data-toast-message="示例反馈：筛选操作为界面占位（无真实查询）">查询示例</button>
+                    <button class="btn btn-ghost" type="button" data-action="show-toast" data-toast-message="示例反馈：重置操作为界面占位">重置</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>列表区占位</h3>
+                  <span class="badge badge-unverified">UNVERIFIED</span>
+                </div>
+                <div class="table-scroll" role="region" aria-label="占位表格（可横向滚动）" tabindex="0">
+                  <table class="data-table" data-table="placeholder">
+                    <thead>
+                      <tr>
+                        <th scope="col">示例列 A</th>
+                        <th scope="col">示例列 B</th>
+                        <th scope="col">示例列 C</th>
+                        <th scope="col">状态示例</th>
+                        <th scope="col" class="is-actions">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><span class="cell-primary">占位内容 01</span></td>
+                        <td>示例文本</td>
+                        <td class="cell-numeric">—</td>
+                        <td><span class="tag tag-neutral"><span class="tag-dot" aria-hidden="true"></span>中性示例</span></td>
+                        <td class="is-actions"><button class="link-btn" type="button" data-action="show-toast" data-toast-message="示例行操作（界面占位）">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td><span class="cell-primary">占位内容 02</span></td>
+                        <td>示例文本</td>
+                        <td class="cell-numeric">—</td>
+                        <td><span class="tag tag-info"><span class="tag-dot" aria-hidden="true"></span>信息示例</span></td>
+                        <td class="is-actions"><button class="link-btn" type="button" data-action="show-toast" data-toast-message="示例行操作（界面占位）">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td><span class="cell-primary">占位内容 03</span></td>
+                        <td>示例文本</td>
+                        <td class="cell-numeric">—</td>
+                        <td><span class="tag tag-warning"><span class="tag-dot" aria-hidden="true"></span>待处理示例</span></td>
+                        <td class="is-actions"><button class="link-btn" type="button" data-action="show-toast" data-toast-message="示例行操作（界面占位）">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td><span class="cell-primary">占位内容 04</span></td>
+                        <td>示例文本</td>
+                        <td class="cell-numeric">—</td>
+                        <td><span class="tag tag-success"><span class="tag-dot" aria-hidden="true"></span>成功示例</span></td>
+                        <td class="is-actions"><button class="link-btn" type="button" data-action="show-toast" data-toast-message="示例行操作（界面占位）">查看</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="table-footer">
+                  <span class="table-meta">共 -- 条 · 示例分页占位（非真实数据）</span>
+                  <nav class="pagination" aria-label="占位分页">
+                    <button class="page-btn" type="button" disabled aria-label="上一页">‹</button>
+                    <button class="page-btn is-current" type="button" aria-current="page">1</button>
+                    <button class="page-btn" type="button" data-action="show-toast" data-toast-message="示例反馈：分页为界面占位">2</button>
+                    <button class="page-btn" type="button" aria-label="下一页" data-action="show-toast" data-toast-message="示例反馈：分页为界面占位">›</button>
+                  </nav>
+                </div>
+              </div>
+            </section>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================ DEMO MODAL ============================ -->
+  <div class="modal" id="demo-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title" aria-describedby="demo-modal-desc" hidden>
+    <div class="modal-backdrop" data-action="close-modal" data-modal-backdrop aria-hidden="true"></div>
+    <div class="modal-dialog">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker">MODAL · DEMO</p>
+          <h2 id="demo-modal-title">演示弹窗</h2>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-modal" aria-label="关闭弹窗">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-desc" id="demo-modal-desc">静态结构示例，默认隐藏；打开、关闭与遮罩点击通过 data-action hook 接入，供 Prototyper 后续扩展。</p>
+        <div class="field">
+          <label for="demo-modal-field">示例字段</label>
+          <input class="input" id="demo-modal-field" type="text" placeholder="请输入示例内容">
+        </div>
+        <div class="field">
+          <label for="demo-modal-select">示例选择</label>
+          <div class="select-shell">
+            <select class="input select" id="demo-modal-select">
+              <option>示例选项 A</option>
+              <option>示例选项 B</option>
+            </select>
+            <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </div>
+        </div>
+      </div>
+      <footer class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-action="close-modal">取消</button>
+        <button class="btn btn-primary" type="button" data-action="close-modal" data-toast-message="示例反馈：弹窗确认已触发（静态原型）">确认</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast host: single stable node, content set by script -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" data-state="hidden"></div>
+
+</body>
+</html>

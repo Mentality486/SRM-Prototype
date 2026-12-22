@@ -47,3 +47,119 @@
 - 所有真实系统的菜单、页面、字段、状态与交互默认标记为 `UNVERIFIED`；仅当具备真实 URL/路由、截图或实际观察证据时，才可标记为 `VERIFIED`。
 - 遵循“证据优先、`UNVERIFIED` 默认、禁止猜测/补全”的规则：不得依据旧原型或主观推断填写真实系统行为；采集与记录规范见 [design/PAGE_INVENTORY_TEMPLATE.md](./PAGE_INVENTORY_TEMPLATE.md)。
 - 上述证据规则不改变本文件“品牌资产”条款：原始 MING Logo 不裁切、不重绘、不替换，`assets/ming-logo.svg` 仅作为原始 WebP 字节的容器。
+
+## 设计基础与组件规范（Phase 1 · A1/A2 · 2026-12-22）
+
+> 标记约定：
+> - **BASELINE**：来自旧原型 `index.html` 与本文档既有条款的基线，保留其数值与约束。
+> - **PROPOSED**：本轮为本地静态原型新增/细化的提案，待 owner 与真实采集确认，不代表已定稿。
+> - **UNVERIFIED**：真实 SRM 业务页面、字段、状态与流程仍未验证；旧原型 12 个页面名称仅作菜单占位，不得当作真实系统页面。
+>
+> 实现见 `prototype/index.html`、`prototype/styles/tokens.css`、`prototype/styles/foundation.css`（本地离线，无外部 CDN/字体/接口）。
+
+### 1. 字体与排版层级（PROPOSED）
+
+- 字体栈（BASELINE 延续）：`--font-sans: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", Arial, sans-serif`；数字/指标使用 `--font-numeric`（Segoe UI / Bahnschrift，等宽数字）；代码与 Token 展示使用 `--font-mono`（Cascadia Mono / Consolas）。不加载任何外部字体。
+- 基线正文仍为 14px / 1.5；以下层级为 PROPOSED。
+
+| 层级 | Token | 字号 / 行高 / 字重 | 用途 |
+|---|---|---|---|
+| Display | `--font-size-3xl` | 30 / 1.25 / 600 | 设计规范页与关键标题上限 |
+| Heading 1 | `--font-size-2xl` | 24 / 1.3 / 600 | 视图标题 |
+| Heading 2 | `--font-size-xl` | 18 / 1.4 / 600 | 区块标题 |
+| Heading 3 | 15px | 15 / 1.4 / 600 | 卡片标题 |
+| Body | `--font-size-md` | 14 / 1.6 / 400 | 正文、表格正文 |
+| Small | `--font-size-sm` | 13 / 1.5 / 400 | 辅助正文、说明 |
+| Caption | `--font-size-xs` | 12 / 1.5 / 400 | 字段标签、元数据、提示 |
+| Eyebrow | `--font-size-2xs` | 11 / 1.35 / 700，字距 0.12em | 区块眉标、Token 标签（仅 Latin/数字） |
+
+### 2. 间距体系（PROPOSED）
+
+- 基准步进 4px，全部通过 Token 引用，不在组件内写孤立魔法数。
+
+| Token | 值 | 典型用途 |
+|---|---|---|
+| `--space-1` | 4px | 紧凑图文间距 |
+| `--space-2` | 8px | 图标与文字、标签间距 |
+| `--space-3` | 12px | 紧凑表单/控件内间距 |
+| `--space-4` | 16px | 常规控件/卡片栅格间距 |
+| `--space-5` | 20px | 卡片内边距（常规） |
+| `--space-6` | 24px | 区块间距 |
+| `--space-7` | 32px | 大区块分隔 |
+| `--space-8` | 40px | 页面级留白 |
+| `--space-9` | 48px | 展示型留白 |
+| `--space-10` | 64px | 极端留白（慎用） |
+
+### 3. 圆角、边框与阴影（PROPOSED）
+
+| 类别 | Token / 规格 | 值 | 用途 |
+|---|---|---|---|
+| 圆角 | `--radius-xs` / `--radius-sm` / `--radius-md` / `--radius-lg` / `--radius-xl` / `--radius-pill` | 4 / 6 / 8 / 12 / 16 / 999px | 标签 / 控件 / 小容器 / 卡片 / 弹窗 / 胶囊 |
+| 边框 | `--border-width` / `--border-width-strong` | 1px / 2px | 默认分隔；2px 仅用于强调或选中态 |
+| 边框色 | `--color-border` / `--color-border-strong` | #E9EDF3（BASELINE） / #D7DFEA（PROPOSED） | 默认分隔线 / 可交互控件边框 |
+| 焦点环 | `--focus-ring` / `--focus-ring-danger` | `0 0 0 3px rgba(40,120,237,.22)` / `0 0 0 3px rgba(201,59,75,.20)` | 键盘 focus-visible；危险操作使用红色环 |
+| 阴影 | `--shadow-xs` / `--shadow-sm` / `--shadow-md` / `--shadow-lg` | 低透明度海军蓝分层 | 卡片 / 吸顶栏 / Toast、下拉 / Modal、移动端抽屉 |
+
+### 4. 状态语义色（新增均为 PROPOSED）
+
+- 既有 Success `#159B72`、Warning `#E99A39`、Primary `#2878ED` 为 BASELINE，数值不变。
+- 本轮新增 Danger、Info、Neutral 及软底色/文字色，均标注 PROPOSED，待 owner 确认；完整数值见 `prototype/styles/tokens.css`。
+
+| Token | 值 | 用途 |
+|---|---|---|
+| `--color-danger` | #C93B4B | 风险、破坏性操作 |
+| `--color-danger-soft` / `--color-danger-text` | #FCECEE / #9E2A39 | 风险标签与提示底色 / 文字 |
+| `--color-danger-hover` | #B22F3E | 危险按钮悬停 |
+| `--color-info` / `--color-info-soft` / `--color-info-text` | #2878ED / #EAF2FE / #1B5FBF | 信息提示（Info 复用 Primary） |
+| `--color-neutral` / `--color-neutral-soft` / `--color-neutral-text` | #64748B / #EEF2F7 / #4F5E72 | 中性标签与辅助信息 |
+| `--color-success-soft` / `--color-success-text` | #E7F6F0 / #0F7A5A | 成功标签底色 / 文字 |
+| `--color-warning-soft` / `--color-warning-text` | #FEF3E4 / #94560F | 待处理标签底色 / 文字 |
+| `--color-primary-hover` / `--color-primary-active` / `--color-primary-soft` | #1F67D2 / #1857BC / #EAF2FE | 主操作悬停 / 按下 / 浅底色 |
+
+### 5. 布局尺寸与响应式（BASELINE + PROPOSED）
+
+| 项目 | BASELINE（旧原型） | PROPOSED（本地静态原型） | 说明 |
+|---|---|---|---|
+| 桌面侧栏宽度 | 220px | 240px | 折叠轨道 76px（仅桌面） |
+| 顶部栏高度 | 62px | 60px | 吸顶、白色半透明底 |
+| 内容区最大宽度 | 1600px | 1440px | 内容居中 |
+| 页面内边距 | 22px / 25px | 28px（≤1080px 为 20px；≤760px 为 16px） | 通过 `--layout-content-pad*` |
+| 卡片内边距 | 17px | 20px（≤760px 为 16px） | — |
+| 控件高度 | 约 35px | 36px（SM 30px / LG 42px） | — |
+| 响应式断点 | 1050px / 680px | ≤1080px：侧栏转为离屏抽屉；≤760px：单列紧凑布局 | 桌面折叠与移动抽屉分开 |
+
+### 6. 全局页面框架（PROPOSED）
+
+- **Sidebar**：深海军蓝（`#142D49` → `#10263C` 纵向渐变）；顶部放置原始 `../assets/ming-logo.svg`，固定 170×24px 原比例、不裁切/不重绘/不拉伸；分组导航使用旧原型 12 个页面名称作为 BASELINE 菜单占位，组标题标注 `BASELINE`，并明确全部为 UNVERIFIED。底部显示真实采集状态 `BLOCKED` 与 `UNVERIFIED` 说明。
+- **Header**：吸顶 60px；左侧为侧栏折叠/抽屉触发按钮 + 面包屑；右侧为 `LOCAL · OFFLINE` 状态胶囊、帮助/消息占位按钮与用户占位信息。不调用真实通知、账号或接口。
+- **Breadcrumb**：`父级 / 当前页`，当前页 600 字重；占位视图切换时显示 `分组 / 菜单名 · 占位`。
+- **主内容区**：页面标题区（eyebrow、H1、说明、操作按钮）+ 内容卡片；内容区背景 `--color-page #F4F6FA`，卡片使用 `--color-surface #FFFFFF`、1px `--color-border` 与 `--shadow-xs`。
+- **侧栏折叠**：桌面端点击 `data-action="toggle-sidebar"` 在 240px 与 76px 之间切换（折叠态隐藏文字标签，保留图标与文本占位 `MING`，不裁剪 Logo）；≤1080px 时侧栏变为离屏抽屉，由 `is-sidebar-open` 控制展开，遮罩可关闭。
+
+### 7. 基础组件规范（PROPOSED，结构沿用 BASELINE 思路）
+
+| 组件 | 变体 / 状态 | 规范要点 |
+|---|---|---|
+| Button | primary / secondary / ghost / danger / disabled；sm / md / lg | 高度 36px（sm 30 / lg 42）、圆角 6px；primary 使用 `#2878ED`，danger 使用 PROPOSED `#C93B4B`；hover 明确变化，focus-visible 使用 `--focus-ring`（danger 用 `--focus-ring-danger`），disabled 不响应且无阴影 |
+| Input | 默认 / placeholder / focus / error / disabled | 标签置于输入框上方（BASELINE）；高度 36px、圆角 6px；focus 使用主色边框 + 焦点环；error 使用 danger 边框与 `--color-danger-text` 提示文字；disabled 使用浅灰底 |
+| Select | 默认 / disabled | 与 Input 同高度同圆角；自定义右侧箭头，禁用态不可展开 |
+| Table | 表头 / 行 hover / 状态列 / 操作列 | 表头 `#F7F9FC`、12px 600 文字；行分隔 1px；操作列右对齐；窄屏横向滚动；表格列与数据必须为中性占位，不得编造真实业务字段 |
+| Tag | success / warning / info / neutral / danger | 11px 文字、4px 圆角、始终保留文字并配 6px 语义圆点；仅在真实采集确认后映射真实业务状态；示例文字不得冒充真实状态清单 |
+| Modal | 默认隐藏 / 打开态 / 遮罩 / 标题 / 表单 / 底部操作 | 宽度上限 520px、圆角 12px、`--shadow-lg`；遮罩点击、关闭按钮与 Esc 可关闭；焦点先进入关闭按钮，关闭后回到触发元素；表单字段仅为示例 |
+| Empty State | 空态标题 / 说明 / 次要操作 | 居中布局、48px 图标容器、中性说明；不得用空态伪造业务文案 |
+| Alert / Notice | info / warning / danger | 左侧图标 + 标题 + 说明，圆角 8px；未验证状态使用 warning 提示条，明确写出 UNVERIFIED |
+| Toast | 默认隐藏 / 显示态 | 单一样式容器 `#toast`，顶部右侧（≤760px 移至底部），深海军蓝底白字，2.4s 自动隐藏；用于轻量反馈，不使用原生 alert |
+| Pagination | 上一页 / 当前页 / 页码 / 下一页 | 28px 高、4px 圆角；当前页使用 Primary；禁用箭头降低对比度；数据未接入前显示 `共 -- 条` 占位 |
+
+### 8. 本地静态原型的 Hook 约定（供 Prototyper 接入）
+
+- 视图：`data-view="foundation"` 与 `data-view="placeholder"` 为视图面板；导航项使用 `data-nav`、`data-view-target`、`data-nav-id`、`data-nav-group`；`data-action="set-view"` + `data-view-target` 用于按钮切视图。
+- 动作：`data-action="toggle-sidebar"`、`data-action="close-sidebar"`、`data-action="open-modal"`（可带 `data-modal-target="demo-modal"`）、`data-action="close-modal"`、`data-action="show-toast"`（可带 `data-toast-message`）。
+- 节点：`#app-shell`、`#sidebar`、`#sidebar-backdrop`、`#app-header`、`#main-content`、`#demo-modal`、`#toast`；状态类 `is-active`、`is-collapsed`、`is-sidebar-open`、`is-open`、`is-visible`。
+- 原型内仅包含一个最小离线 demo 脚本（`data-demo-script`）用于本地预览；无网络请求、无本地存储、无凭据/Cookie/Token。Prototyper 可替换或扩展该脚本，但应保持上述 hook 稳定。
+
+### 9. 边界与待确认事项
+
+- 本文件“品牌资产”条款与既有 BASELINE Token 数值未改动；所有新增结构/语义/组件细化均为 PROPOSED，待 owner 确认后再视为正式规范。
+- 本地静态原型不调用真实 API、无外部 CDN/字体依赖、不包含真实业务数据；根目录 `index.html` 继续保留为旧版 BASELINE，不改动 `assets/`、`design/srm-dashboard-prototype.svg` 与 `design/PAGE_INVENTORY_TEMPLATE.md`。
+- 真实 SRM 的页面、菜单、字段、状态与流程仍为 `UNVERIFIED`，后续以 `design/PAGE_INVENTORY_TEMPLATE.md` 的真实只读采集结果为准，禁止按旧原型或本提案补全业务内容。

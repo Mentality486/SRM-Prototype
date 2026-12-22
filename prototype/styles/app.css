@@ -1,0 +1,45 @@
+/* ==========================================================================
+   MING SRM · Interaction & accessibility supplements (Phase 1 · 3B)
+   --------------------------------------------------------------------------
+   Minimal additions only. Does not redefine Designer tokens, layout or
+   component visuals in tokens.css / foundation.css.
+   ========================================================================== */
+
+/* Mobile-only in-drawer close control: foundation.css has no close button
+   inside the drawer, so keyboard and touch users need one. */
+.sidebar-close {
+  display: none;
+  color: var(--color-sidebar-text);
+}
+
+.sidebar-close:hover {
+  background: var(--color-sidebar-hover-bg);
+  color: #ffffff;
+}
+
+.sidebar-close:focus-visible {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
+}
+
+/* Reasonable body scroll lock while the modal or mobile drawer is open. */
+body.is-scroll-locked {
+  overflow: hidden;
+}
+
+@media (max-width: 1080px) {
+  .sidebar-brand {
+    justify-content: space-between;
+    gap: 8px;
+    padding-right: 12px;
+  }
+
+  .sidebar-close {
+    display: inline-flex;
+  }
+
+  .sidebar-backdrop {
+    cursor: pointer;
+  }
+}
