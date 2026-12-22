@@ -428,3 +428,149 @@ window.SRM_DEMO_DATA = Object.freeze({
 - 数据日期与数值均为示例（`asOf: '示例日期 2026-12-21'`），仅作演示，不代表真实统计口径。
 - Tooltip 为可选增强，不作为验收硬要求；若实现需满足键盘/触屏可访问并且文本摘要始终可见。
 - 本方案不实现交互代码；dashboard 实现、`prototype/data/dashboard-demo.js` 新增与 `app.js` 扩展由 Prototyper 完成，QA 随后独立验收。
+
+## BLOCKED 期间全站 UI/UX 通用页面模式（PROPOSED · 通用规范 · 不含真实 SRM 业务字段）
+
+> **定位与边界（先读）**
+> - 真实 SRM 登录接口 `/api/auth/login` 仍为 HTTP 502，Researcher 已确认真实采集 BLOCKED。本节所有内容均为 **PROPOSED 通用设计规范**，不是真实 SRM 页面、字段或流程的证据，**不得标为 VERIFIED**；真实结构、字段、状态、权限与流程待 Researcher 采集后按 `design/PAGE_INVENTORY_TEMPLATE.md` 逐项校准。
+> - 旧系统/旧原型只作业务蓝图参考，新 UI 不机械复制旧布局；任何布局/视觉调整不得改变业务含义、权限、状态或流程。在缺少真实证据时，本节只定义**通用页面模式与交互规则**，不定义任何业务语义。
+> - 所有示例字段、数据、名称与文案必须使用“示例 / 占位 / DEMO / 演示用户 A”等中性表述；**禁止出现真实企业、供应商、合同、人员姓名、真实业务编号或真实统计口径**。
+> - 本节只引用既有 BASELINE / PROPOSED tokens 与 `prototype/` 现有组件/Hooks；不修改 10 个 BASELINE 品牌色数值、Logo 资产条款、Glass/Wave 1/Wave 2 既有条款，不新增真实业务页面、字段或故事。
+
+### 1. 通用结构与层级约定
+
+- **页面壳**：复用 `.app-shell`（240px Sidebar + 主区）/ `.sidebar` / `.app-header`（sticky 60px）/ `.main` / `.content-frame`（max 1440px）；每个视图为一个 `[data-view]` 面板（现有 `foundation`、`dashboard`、`placeholder`），同一时间只显示一个视图，切换由 `app.js` 的 `setView()` / `handleSetView()` 负责。
+- **页面标题区**：`.page-head` > `.page-head-copy`（`.eyebrow`、`h1`、`.page-lede`）+ `.page-actions`（主操作在右，窄屏自动换行/堆叠）。页面级说明/状态使用 `.notice`（info / warning / danger）。
+- **卡片**：复用 `.card`（玻璃表面、12px 圆角、`--glass-shadow`）、`.card-head`（标题 + 右侧 badge/操作）；卡片间距 16px，区块间距 24px，卡片内边距 20px（≤760px 为 16px）。**避免嵌套多层玻璃/高 blur**；需轻量卡片时优先单层 `.card` 或 `.kpi-card` 轻量变体。
+- **排版与间距**：沿用既有字号层级（H1 24–30、卡片标题 15、正文 14、辅助 12、Caption 11）、4px 间距步进（`--space-1..10`）、`--color-text-strong/text/secondary/muted` 文本层级。
+- **通用原则**：所有交互控件保留 `:focus-visible`（`--focus-ring` / `--focus-ring-danger` / `--focus-ring-success`）；颜色不单独承载状态（必须配文字/图标/`aria-*`）；所有示例内容显式 DEMO 或“示例”标注；不引入外部库/CDN/字体/API。
+
+### 2. 列表页模式（通用结构）
+
+#### 2.1 结构、层级与间距
+1. **页面标题区** `.page-head`：Eyebrow（区段/模式，如 `LIST · PATTERN`）+ H1（中性示例标题）+ 说明（说明本页为通用模式/示例，不代表真实业务）+ 主操作（`.page-actions`，如“新建示例”按钮，仅打开示例 Modal/Drawer 或 Toast）。
+2. **状态/DEMO 说明**（如需）：紧凑 `.notice`；若为 DEMO 演示页，需在标题区与数据区均出现 DEMO 标识（参考 `.badge-demo` / `.badge-unverified` / `tag-warning`）。
+3. **筛选卡片** `.card`：筛选控件区（参见第 6 节）；与标题区、表格卡片之间间距 16px。
+4. **结果工具栏**：左侧结果计数（示例文案“共 -- 条（示例）”，可加 `aria-live="polite"`）+ 已选条件说明；右侧批量操作区（仅在存在批量选择时出现，按钮 `.btn` 次/主操作，破坏性操作使用 `.btn-danger` 并配确认，不贴边拥挤）。
+5. **表格卡片** `.card`：可选 `.card-head`（表格标题/列说明/轻量操作）+ `.table-scroll`（`role="region"`、`aria-label`、`tabindex="0"`，`overflow-x:auto`）> `.data-table` + `.table-footer`（`.table-meta` + `.pagination`）。
+6. **信息密度**：默认行高舒适（单元格 padding 12px 14px，表头 11px 14px）；不压缩字号低于 12px；如后续真实场景需要紧凑模式，仅通过统一密度 modifier 实现，不在单页硬改间距。
+7. **移动端策略**：仅表格容器内部横向滚动（`.table-scroll` + `.data-table` 最小宽度），**页面级严禁横向溢出**；窄屏隐藏次要列需有真实字段证据后才可决定，当前只做容器滚动；分页与批量操作允许换行，操作按钮保持可点。
+
+#### 2.2 状态标签、操作列与列表状态
+- **状态标签**：统一 `.tag` + `.tag-dot` + 文字（`tag-success` / `tag-warning` / `tag-info` / `tag-neutral` / `tag-danger`），色彩仅作辅助；示例文字如“成功示例 / 待处理示例 / 中性示例”。真实状态文案与语义映射在采集前不定义。
+- **操作列**：`th.is-actions` / `td.is-actions` 右对齐；每行仅保留 1 个首要行操作（`.link-btn` 文本，如“查看示例”），其余收进“更多”下拉菜单（Dropdown，见第 7 节）或删除；图标按钮须有 `aria-label`；破坏性操作使用 `.link-btn` 危险样式或放入确认流，不得单击即执行。
+- **列表状态**：仅替换表格卡片内的数据区域（保持标题、筛选区、工具栏位置稳定）：
+  - Loading：`.skeleton-table[data-demo="loading"]` 占位，保留表头轮廓，`aria-busy="true"`，不显示伪数据；
+  - Empty State：首次无数据，`.empty-state`（标题“暂无示例内容”+ 中性说明 + 可选次要操作）；
+  - No-result：已应用筛选但无匹配，`.no-result[data-demo="no-result"]`（“未找到匹配结果（示例）”，提供“重置示例筛选”）；
+  - Error/Retry：加载失败使用 `.notice.notice-danger` 或列表内错误占位（通用能力，见第 9 节），提供“重试示例”按钮，不用空态冒充错误。
+- **DEMO 列表标注**：卡片标题旁/表格上方展示“DEMO 演示数据”标识，示例记录中含“示例/占位”；不得用真实编号、真实企业名或真实统计数字。
+
+### 3. 详情页模式（通用结构）
+
+- **头部**：返回入口（“返回列表”，`button.link-btn` 或 `.btn.btn-ghost/.btn-secondary`，`data-action="set-view"` / 示例返回逻辑）+ 面包屑（Header 既有 `[data-breadcrumb-parent/current]`）+ Eyebrow + H1 标题 + 状态 `Tag`（文字 + 语义色）；右侧 `.page-actions` 放主操作与次操作，操作名称须表达真实动作（如“编辑示例”“打印示例”），演示中仅 Toast / 打开示例 Modal / Drawer。
+- **内容分组**：基本信息使用 `.card` + `.card-head`；字段使用 `dl` 语义或 `.detail-list` / `.detail-row` / `.detail-label` / `.detail-text`（现有 dashboard.css 中详情抽屉已用，可在 foundation 通用化），桌面 2 列 / 窄屏 1 列；分组标题清晰，空值使用 `—` 并注明“示例/占位”，不得臆造字段。
+- **关联 Tab / 明细**：仅在存在真实分组证据时增加 Tab；语义使用 `role="tablist"` / `role="tab"` / `aria-selected` / `aria-controls`，键盘左右切换；无证据时用中性占位（“示例分组 A/B”）或省略，不编造真实业务页签。
+- **流程时间线 / 操作记录**：语义 `<ol>` 列表，每条含时间占位、操作人占位（“演示用户 A”）、动作摘要（“示例操作 01”）；节点颜色不单独表意，使用文字/图标；无真实数据时不声称真实审批流程或真实权限。
+- **只读优先**：详情页默认只读展示；演示操作只触发 Toast/示例 Modal，不写真实数据；破坏性操作需确认（Modal），并明确“示例反馈，不执行真实操作”。
+- **移动端**：单列、字段可换行、长文本 `overflow-wrap:anywhere`；内嵌表格用 `.table-scroll`；操作区允许换行，必要时底部操作条（仅在有真实操作需求后实现），不得遮挡内容或超出视口。
+- **Drawer 详情 vs 独立详情页**：列表行快速查看、轻量说明、保留列表上下文 → 复用 `.drawer`（现成示例 `#demo-detail-drawer`，由 `data-action="open-drawer"` + `data-drawer-target` 打开）；多分组、长表单、复杂关联与独立深链 → 独立 `[data-view]` 详情页（具体结构待真实采集确认）。组件示例抽屉 `#demo-drawer` 保留给设计基础，不与业务详情混用。
+
+### 4. 表单页模式（通用结构）
+
+- **布局**：按组拆分 `.card`（组标题 `.card-head` + 简短说明）；字段网格 `.form-demo-grid` 桌面 2 列、≤760px 单列；长文本/文本域占整行；独立表单页在 `.content-frame` 内建议限制内容宽度约 880–960px（左对齐或居中），Modal 表单宽度见 `.modal-dialog`（≤520px），Drawer 表单宽度 `--layout-drawer-w`（420px，窄屏 100vw）。
+- **字段结构**：标签始终在控件上方（`<label for>`）；必填标记 `.required-mark` 星号（`aria-hidden="true"`）+ 控件 `required`/`aria-required="true"`；帮助文案 `.field-hint` 通过 `aria-describedby` 关联；占位符不是标签；示例标签用“示例名称 * / 示例类型 * / 示例编码 / 补充说明”等中性文案。
+- **校验时机**：
+  - 初次输入不打断；字段失焦（blur）或提交时校验；已出错字段在输入时实时复核；
+  - 提交时校验全部字段，阻止示例提交（`novalidate` + 自定义校验，现有 `app.js` 的 form submit 阻止可复用），聚焦首个错误字段并滚动到可见位置；
+  - 长表单错误摘要已作为通用示例实现：form[data-form="demo-validation"] 顶部 `.form-error-summary`（role="alert"）+ `.form-error-link` 可聚焦错误项，失败时汇总并可定位字段、输入修复实时更新/清空，样式见 patterns.css。
+- **错误与成功样式**：错误 `.field.is-error`（`--color-danger` 边框）+ `.field-error[role="alert"]`（图标 + 文案，绑定 `data-error-for="<name>"`，控件 `aria-invalid="true"`）；成功 `.field.is-success`（`--color-success` 边框 + `--focus-ring-success`）+ `.field-success`（`data-success-for="<name>"`，`aria-describedby` 关联）；状态不得仅用颜色；保留既有示例 `form[data-form="demo-validation"]` 的 `name`、`data-error-for`、`data-success-for`、`[data-form-submit]`、`[data-form-reset]` 契约。
+- **操作位置与键盘顺序**：保存/提交为主按钮（`.btn-primary`），取消为次按钮（`.btn-secondary`）或 Ghost，置于表单底部右侧（`.form-actions` / `.modal-foot` / `.drawer-foot`）；Modal/Drawer 底部固定、主体滚动；DOM 顺序即 Tab 顺序（自上而下、从左到右），禁止正数 `tabindex`；Enter 仅在合理时提交（不在 textarea 内误触），Esc 关闭浮层（不丢失已填内容时应有提示策略，当前原型仅关闭演示）。
+- **成功反馈**：字段级用 `.field-success`；表单级/整体提交用表单内 `.notice.notice-success`（PROPOSED 通用状态，可基于既有 success-soft/success-text）或 Toast 简短说明“示例已提交（静态演示，不保存真实数据）”；不写真实数据、不调用真实 API。
+- **无障碍**：所有控件有可访问名称；`aria-describedby` 同时关联帮助与错误/成功文案；错误容器 `role="alert"`；成功容器可用 `aria-live="polite"`；保持 `:focus-visible`；禁用态与只读态区分并说明原因。
+
+### 5. 工作台模式（通用规范，参考已实现 Wave 2）
+
+- **结构基线**：已实现 `[data-view="dashboard"]`（`#view-dashboard`，`data-nav-id="home"` → `data-view-target="dashboard"`），由 `window.SRM_DEMO_DATA`（`prototype/data/dashboard-demo.js`）驱动；通用模式：页面标题区（Eyebrow + H1 + DEMO 徽标 + 数据截至占位 + 主操作）→ DEMO 说明条 → KPI 概览（4 张，示例标签/数值/趋势）→ 趋势图（内联 SVG）→ 分布（条形）→ 我的待办（3–5 条）→ 快捷入口 → 近期活动（4–5 条）→ 紧凑提醒。
+- **数据与标注**：所有 KPI/趋势/待办/活动/快捷入口/提醒必须 DEMO，统一来自数据模块；每个区块/卡片标题或脚注显式 DEMO；无 JS 保留最小可读占位（`.dashboard-fallback` / `<noscript>`）；真实接入后按 Researcher 证据重新定义指标口径与字段，不得把示例 KPI、示例类别或示例待办当作真实业务规则。
+- **图表与无障碍**：内联 SVG/HTML/CSS 纯实现，无外部图表库；图表 `role="img"` + `aria-label`/`aria-labelledby`/`<title>`/`<desc>`，并始终提供可见文字摘要（`[data-trend-summary]`）；柱/条/线使用 `--chart-1..4` 与 `--chart-*` tokens，颜色不单独承载含义；图例与数值文字可读；Tooltip 可选，若实现须键盘/触屏可达；分布用文字标签 + 百分比，控制分类 ≤4。
+- **待办 / 活动 / 快捷入口**：待办为语义列表（`ul[role="list"]` + 按钮项），优先级为文字 Tag；点击打开通用 Drawer（`#demo-detail-drawer`）展示示例详情；活动为 `<ol>` 语义列表，时间/操作人/动作均为示例；快捷入口仅跳转到对应 UNVERIFIED 占位视图并 Toast，不执行真实业务；所有演示操作不写数据。
+- **布局断点与层级**：≥1280px KPI 4 列 + 主/辅栏（趋势/分布/待办/活动/快捷入口）；≤1080px KPI 2 列、主体 2 列/折行；≤760px 全部单列（KPI 1 列）；KPI 卡片使用轻量玻璃 `.kpi-card`，内容卡片用 `.dashboard-card`/`.card`，避免全部区块重 blur 或花哨渐变；SVG `width:100%`、`viewBox` 防溢出。
+
+### 6. 搜索与筛选模式（通用规范）
+
+- **结构**：筛选卡片 `.card`（现有 `.filter-grid` / `.filter-actions` 可复用）：关键字输入（`input[type="search"]` 或带搜索图标的文本输入，占位“请输入示例关键字”，有可访问 label）→ 2–3 个通用筛选控件（Select / 日期 / 级联等，label 在控件上方）→ 主按钮“查询”（`.btn-primary`）+ 次按钮“重置”（`.btn-secondary` 或 `.btn-ghost`）→ 可选“高级筛选”折叠按钮（`aria-expanded`、`aria-controls`）。
+- **已选条件**：应用后的条件以可移除 Tag/Chip 展示（按钮 `aria-label="移除筛选：示例筛选项 A"`），旁有“清空全部”；结果计数区（“共 -- 条（示例）”）与已选条件区位于表格卡片上方，更新时使用 `aria-live="polite"`。
+- **时机与清空**：显式“查询”提交（Enter 在关键字输入中触发查询）；若需即时筛选，关键字需防抖（约 250–300ms）且不频繁抖动结果区；重置清空输入/下拉/已选标签并回到初始状态（Loading → 初始结果/Empty）；筛选后无匹配必须进入 **No-result**（`.no-result`），与“初次无数据”的 Empty State 区分。
+- **移动端**：筛选区在 ≤760px 折叠为单列或由按钮打开筛选 Drawer/面板；抽屉内保留“查询/重置”按钮、滚动与焦点陷阱；不加页面级横向滚动；已选条件换行显示。
+- **无障碍与边界**：每个控件 label 明确关联、键盘可达、focus-visible 可见；下拉/日期控件可用原生控件优先；重置与查询按钮在键盘序列中位于筛选控件之后；**不定义真实筛选字段/选项**，示例只用“示例筛选项 A/B/C”。
+
+### 7. 表格操作模式（通用规范）
+
+- **行操作**：每行 1 个主要操作（`.link-btn` 文本或带 `aria-label` 的图标按钮）+ 可选“更多”菜单；更多操作用 Dropdown（`[data-dropdown]`、`button[data-action="toggle-dropdown"][aria-haspopup="menu"][aria-expanded][aria-controls]`、`#...menu[role="menu"]`、`button[role="menuitem"]`，复用现有 Dropdown 组件与 `app.js` 键盘/外部点击逻辑）；**注意**：`.table-scroll` 的 `overflow-x:auto` 会裁剪其内部绝对定位菜单，后续 Prototyper 需将菜单挂在非裁剪层（如 body 级浮层/固定定位）或改用行内操作，确保菜单可见且不溢出视口。
+- **批量选择**：表头复选框（`aria-label="选择当前页全部行"`，支持 `indeterminate` 半选态）+ 行复选框（`aria-label="选择示例行 01"`）；选中后上方出现批量操作栏（“已选择 N 项（示例）” + 批量按钮）；是否跨页保持选择属业务规则，采集前不定义（通用默认：明确显示作用范围）；破坏性批量操作需确认 Modal。不声称任何真实权限。
+- **列排序**：可排序表头用 `<button>`（而非可点击 `<th>`），带 `aria-sort="ascending|descending|none"`（置于 `th`）、可见排序箭头/文字提示；状态循环 asc → desc → none；排序只重排当前示例占位行，不改变真实业务规则；不支持排序的列不显示可交互提示。
+- **分页**：复用 `.pagination` / `.page-btn`；包含上一页/下一页（`aria-label="上一页/下一页"`，首/尾禁用）、页码（当前页 `aria-current="page"` + `.is-current`）、总数文案“共 -- 条（示例）”，可选每页条数 Select（带 label）；当前实现为静态占位/Toast，Prototyper 补充真实可交互分页时须保持上述 aria 属性与演示数据标注。
+- **破坏性操作确认**：不得单击直接执行；使用 Modal（短确认，标题+影响说明+取消/确认，确认按钮建议 `.btn-danger` 或明确的危险主操作，默认焦点置于取消）或 Drawer（复杂确认/需查看上下文）；Esc/遮罩等关闭等同取消；确认后仅展示示例反馈 Toast“示例反馈：演示操作已触发，未修改真实数据”；确认层遵循第 8 节焦点规则。
+- **无障碍**：图标按钮必须有 `aria-label`；排序用 `aria-sort`；当前页用 `aria-current="page"`；复选框/菜单有可访问名称与键盘操作；表格用 `<caption>` 或 `aria-label` 描述；禁用原因通过文字/`title` 说明而非仅降低对比度。
+
+### 8. Drawer / Modal / Dropdown 规范（复用现有 PROPOSED 实现）
+
+| 场景 | 推荐容器 | 现有实现 / Hooks |
+|---|---|---|
+| 侧向复杂详情/多字段表单、保留列表上下文、从行/待办打开 | **Drawer**（右侧） | `#demo-drawer`、`#demo-detail-drawer`；`.drawer` > `.drawer-backdrop` + `.drawer-panel` + `.drawer-head/.drawer-body/.drawer-foot`；`data-action="open-drawer"` + `data-drawer-target="<drawer-id>"`、`data-action="close-drawer"`（`app.js openDrawer/closeDrawer` 支持任意 `.drawer` id） |
+| 短表单（≤5 字段）、破坏性操作确认、聚焦单任务 | **Modal**（居中） | `#demo-modal`；`.modal` > `.modal-backdrop` + `.modal-dialog` + `.modal-head/.modal-body/.modal-foot`；`data-action="open-modal"` + `data-modal-target`、`data-action="close-modal"` |
+| 菜单/选项/更多操作/单选 | **Dropdown** | `#demo-dropdown`；`[data-dropdown]`、`data-action="toggle-dropdown"`、`[data-dropdown-menu]`、`[data-dropdown-item]`、`.dropdown-menu`/`.dropdown-item` |
+| 轻量反馈 | **Toast** | `#toast`，`data-action="show-toast"` + `data-toast-message`，`role="status" aria-live="polite"` |
+
+- **尺寸与定位**：Drawer 宽 `min(var(--layout-drawer-w), 100vw)`（420px），右侧全高，≤760px 100vw、无圆角；Modal `min(520px, 100%)` 居中，`max-height: calc(100dvh - 40px)` 内部滚动；Dropdown 锚定触发器下方，`min-width:220px`（≤760px 200px），`max-width:min(280px, 100vw - 32px)`；所有浮层放在 body 级容器（现有 `#demo-modal`/`#demo-drawer`/`#demo-detail-drawer` 在 `.app-shell` 外），避免被父级 `backdrop-filter`/`transform` 影响定位与裁剪。
+- **层级**：`--z-header:20`、`--z-dropdown:15`、`--z-backdrop:30`、`--z-sidebar:40`、`--z-drawer:45`、`--z-modal:50`、`--z-toast:60`；同一时间只保留一个主浮层（现有 `openDrawer` 会关闭已开 Modal/移动侧栏）；不嵌套 Modal/Drawer。
+- **焦点与关闭**：Modal/Drawer 打开后焦点进入关闭按钮或首个可聚焦元素（或 `data-autofocus`），Tab 焦点陷阱循环；Esc、遮罩点击、关闭按钮关闭；关闭后焦点返回触发元素；打开期间 `body.is-scroll-locked` 禁止背景滚动；背景内容 `inert`/不可交互；关闭按钮 `aria-label` 明确（“关闭弹窗/关闭抽屉/关闭待办详情”）；多个抽屉使用唯一 id 与 `aria-labelledby`/`aria-describedby`。Dropdown 支持方向键/Home/End/Enter/Space/Esc/点击外部关闭，触发器 `aria-expanded` 同步。
+- **轻量毛玻璃复用**：只使用现有 PROPOSED glass tokens——`--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight`、`--glass-blur-card`（10px，Dropdown/卡片）、`--glass-blur`（12px，Modal/Toast）、`--glass-blur-drawer`（13px，Drawer）、`--glass-overlay-background` + `--glass-overlay-blur`（7px，遮罩）、`--glass-fallback-*`（不支持 backdrop-filter 时近实色降级）；保留 `-webkit-backdrop-filter`。不叠加多层高 blur，不新增未登记颜色。
+- **移动端**：Drawer 100vw、Modal `padding:12px` 且 `width:min(520px,100%)`、底部操作按钮可换行且不超出视口；Dropdown 不超出视口；Toast 在 ≤760px 固定底部、左右 12px。
+
+### 9. 状态与反馈规范（使用场景区分）
+
+| 状态 | 使用场景 | 现有实现 / Hooks | 规范要点 |
+|---|---|---|---|
+| **Empty State** | 首次进入、无任何数据（未筛选） | `.empty-state` + `.empty-icon` + 标题/说明/次要操作 | 中性文案“暂无示例内容”；不得伪造记录；与 No-result 区分；动态出现时可 `role="status"` |
+| **No-result** | 已应用筛选/搜索但无匹配 | `.empty-state.no-result[data-demo="no-result"]` + 搜索图标 + 重置按钮 | 标题“未找到匹配结果（示例）”；提供“重置示例筛选”；不得声称真实原因；重置清空筛选并返回初始态 |
+| **Loading / Skeleton** | 数据加载中 | `.skeleton-table[data-demo="loading"]`、`.skeleton-row`、`.skeleton`；`.loading-inline[data-demo="loading-inline"]` + `.spinner` | 保持布局稳定、只替换数据区；`role="status"` + `aria-label` + `aria-busy="true"`；骨架装饰 `aria-hidden="true"`；`prefers-reduced-motion` 下动画关闭（已验证）；不展示伪数据 |
+| **Error / Retry** | 请求失败或加载错误（通用交互示例已实现；真实接入时替换数据源） | `.state-error`（复用 `.notice.notice-danger`，`data-demo="error"`、`role="alert"`）+ `.state-retry-result`（`role="status"`）+ `[data-component-action="retry-demo"]` / `reset-error-demo`；样式见 patterns.css | 显示简洁错误标题与中性说明，不泄露技术细节；提供“重试示例”按钮（`data-component-action="retry-demo"`，静态 Toast + 恢复示例）；全区域错误用 `role="alert"`；不得用空态或 No-result 冒充错误 |
+| **Toast** | 轻量、瞬时操作反馈 | `#toast`，`showToast()`，`data-action="show-toast"`，`role="status" aria-live="polite"`，2.4s，`pointer-events:none` | 单行/短句，中性示例文案；不承载字段级错误（用 `.field-error`）；不替代破坏性操作确认；不堆叠多条；移动端底部提示；不阻断操作 |
+
+- 补充：`Alert/Notice`（`.notice.notice-info/.notice-warning/.notice-danger`）用于页面级/区块级持久提示（DEMO 说明、BLOCKED/UNVERIFIED、系统提示）；`Tag` 用于状态/优先级短标签；两者不可与 Toast 混用。所有状态文案均为中性示例，不得借状态组件虚构真实业务数据或业务规则。
+
+### 10. 响应式布局规范（三视口基准）
+
+- **验证视口**：`1440×1000`、`1024×900`、`390×844` 必须无页面级横向溢出（`documentElement.scrollWidth <= clientWidth`）、无 console error/warning、无 pageerror、无外部网络请求；既有断点：`@media (max-width: 1080px)` 与 `@media (max-width: 760px)`；现有布局 tokens：`--layout-sidebar-w:240px`、`--layout-sidebar-collapsed-w:76px`、`--layout-header-h:60px`、`--layout-content-max:1440px`、`--layout-content-pad:28px`（≤1080：20px；≤760：16px）、`--layout-drawer-w:420px`。
+- **≥1280px（含 1440 验证）**：Sidebar 240px 固定/可折叠 76px；Header 60px sticky；主内容 padding 28px、内容最大 1440px 居中；KPI 4 列；工作台主辅栏；列表筛选 3–4 列；表格在卡片内按需横向滚动；Modal 520px、Drawer 420px。
+- **≤1080px（含 1024 验证）**：Sidebar 转为离屏抽屉（280px / `min(280px,86vw)`，带关闭按钮/遮罩/焦点陷阱，`is-sidebar-open`）；Header padding 20px；主内容 padding 20px；KPI 2 列；主体两栏或折行；KPI/卡片网格保持不溢出；Drawer 420px、Modal ≤520px；筛选/表单可 2 列折行。
+- **≤760px（含 390 验证）**：主内容 padding 16px；全部主要区块单列（KPI 1 列、表单 1 列、筛选 1 列、工作台各区块单列）；卡片 padding 16px；Modal padding 12px 居中、宽 `min(520px,100%)`、底部按钮换行；Drawer 100vw、无圆角/左边框、内部滚动；Toast 底部左右 12px；表格仅 `.table-scroll` 内横向滚动；图表 SVG `width:100%`/`viewBox` 不溢出；长文本换行。
+- **触控与键盘**：交互控件保持 ≥36px 高度（现有 `--layout-control-h`，小号 30px 仅桌面紧凑场景）；触屏场景建议有效命中区域 ≥44px（通过间距/内边距扩展）；触控设备不可依赖 hover 作为唯一提示（active/focus 同样可辨）；所有可交互元素保留可见 `:focus-visible` 样式，禁止 `outline:none` 无替代；不隐藏键盘焦点；Logo 始终 170×24 原比例不裁切。
+
+### 11. 设计到实现的映射与检查清单
+
+#### 11.1 模式 → 现有实现映射
+
+| 模式/组件 | 现有文件与类 / Hooks | 状态 | 通用能力现状 / 后续建议（不涉及真实业务） |
+|---|---|---|---|
+| 全局壳 / 导航 / 面包屑 | `prototype/index.html` `.app-shell`、`#sidebar`、`#app-header`、`.breadcrumb`、`[data-breadcrumb-parent/current]`；`prototype/app.js` `setView()` / `handleSetView()`；视图 `data-view="foundation|dashboard|placeholder"`；`data-nav-id`、`data-view-target` | 已有，可复用 | 仅当 Researcher 提供真实结构证据后才新增导航/视图；禁止用 placeholder 冒充完成页 |
+| 标题区 / 卡片 / 按钮 / 徽标 / 提示条 | `.page-head`、`.card`、`.card-head`、`.btn`（primary/secondary/ghost/danger/disabled/sm/lg）、`.badge-*`、`.badge-demo`（dashboard.css）、`.notice-*`、`.tag-*` | 已有，可复用 | 提取列表页/详情页公共样式为通用类（如 `.page-toolbar`、`.list-toolbar`），勿重复造轮子 |
+| 表单控件与校验 | `.field`、`.input`、`.select`、`.textarea`、`.field-hint/.field-error/.field-success`、`.field.is-error/.is-success`、`.required-mark`、`.form-demo`、`.form-demo-grid`、`.form-actions`；`form[data-form="demo-validation"]`、`name`、`data-error-for`、`data-success-for`、`[data-form-submit]`、`[data-form-reset]`；`app.js` 校验与 submit 阻止 | 已有 DEMO 表单 | 基础校验与错误摘要已实现于 demo-validation（app.js + patterns.css）；后续可按真实页面需要抽象复用校验函数 |
+| 列表 / 表格 / 分页 | `.table-scroll`、`.data-table`、`.table-footer`、`.table-meta`、`.pagination`、`.page-btn`、`.is-current`（现为静态占位/Toast） | 已有视觉占位 | 已实现 data-table="component-demo" 的筛选/排序/分页/No-result 交互示例（12 条中性 DEMO，5/页；component-demo.js + patterns.css）；批量选择与行更多菜单为后续通用能力 |
+| 搜索 / 筛选 | `.filter-grid`、`.filter-actions`、`.field`、`.select`、`.input`（placeholder 视图示例） | 已有基础 | 已有 pattern-filter 通用筛选示例（关键词/类型/查询/重置/计数 aria-live）；高级筛选折叠、Chips、移动端筛选 Drawer 为后续通用能力 |
+| 状态：Empty / No-result / Loading | `.empty-state`、`.empty-icon`、`.no-result`、`.skeleton-table`、`.skeleton-row`、`.skeleton`、`.loading-inline`、`.spinner`、`data-demo="loading|loading-inline|no-result"`；`prefers-reduced-motion` 已降级 | 已有静态展示 | Loading/Skeleton/No-result 静态示例 + Error/Retry 交互示例已实现；通用状态切换 API 可按真实页面需要再抽象 |
+| Modal / Drawer / Dropdown / Toast | `#demo-modal`、`#demo-drawer`、`#demo-detail-drawer`、`#demo-dropdown`、`#toast`；`data-action="open-modal/close-modal/open-drawer/close-drawer/toggle-dropdown/show-toast"` + `data-*-target`、`data-toast-message`；`app.js` 焦点陷阱/滚动锁/Esc/外部点击处理 | 已有，可复用 | 保持 hooks 稳定；在不改机制前提下抽通用 overlay 初始化/销毁、抽屉内容渲染函数；注意 `table-scroll` 内下拉定位 |
+| 工作台 | `#view-dashboard`、`data-view="dashboard"`、`window.SRM_DEMO_DATA`（`prototype/data/dashboard-demo.js`）、`data-widget="kpis|trend|breakdown|todos|quick-actions|activities|notice"`、`data-demo-action="new-demo|open-todo|quick-action|view-all-todos|load-more-activities"`、`#demo-detail-drawer`、`data-todo-id`、`data-detail-fields`/`data-detail-desc` | 已有 DEMO 演示 | 真实接入时按证据重定指标与数据口径；保留 DEMO 标记与数据驱动渲染，不把示例数据当真实 KPI |
+| 响应式与可访问性基础设施 | `foundation.css` 媒体查询 1080/760、`:focus-visible`、`.skip-link`、`.sr-only` 已添加于 patterns.css、`prefers-reduced-motion`、`is-scroll-locked`、`inert` 侧栏 | 已有 | 复用 `.sr-only`、触控命中区域检查、焦点顺序与 aria 回归测试 |
+
+#### 11.2 全站通用检查清单（后续 Prototyper / QA 共用）
+
+- [ ] 仅实现通用页面模式/组件能力；**未新增任何真实 SRM 页面、字段、状态、权限规则或业务故事**；示例数据均为中性“示例/DEMO”。
+- [ ] 复用既有类名、hooks、数据模块与 `--color-* / --glass-* / --space-* / --radius-* / --shadow-* / --chart-* / --z-* / --skeleton-* / --focus-ring*` tokens；未新增任意未登记颜色或品牌色改动。
+- [ ] 列表/详情/表单/工作台/筛选/表格操作均按本规范覆盖 Loading、Empty、No-result、Error（如适用）；状态区分正确，不用空态/加载态伪造业务数据。
+- [ ] 键盘可达、focus-visible 可见、Tab 顺序自然、Modal/Drawer 焦点陷阱与焦点返回、Esc/遮罩关闭、滚动锁正常；图表有文字替代；颜色不单独承载状态；`aria-label` / `aria-describedby` / `aria-invalid` / `role=alert` / `aria-sort` / `aria-current="page"` 按规范使用。
+- [ ] 三视口 1440×1000 / 1024×900 / 390×844：无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求；Logo 170×24 原比例；玻璃/图表/骨架动效克制且 reduced-motion 生效。
+- [ ] 既有 `foundation` / `dashboard` / `placeholder` 视图、Modal/Drawer/Dropdown/Toast、表单校验、Loading/No-result、侧栏折叠/移动抽屉均无回归；其余 11 个旧菜单仍为 UNVERIFIED 占位，不被冒充真实业务页面。
+- [ ] 待 Researcher 解除 502 并完成真实采集后，按 `design/PAGE_INVENTORY_TEMPLATE.md` 补充证据，只有具备 URL/截图/实际观察证据的内容才可标为 `VERIFIED`；本节的通用模式本身不自动成为真实业务结论。

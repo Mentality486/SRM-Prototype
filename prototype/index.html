@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="styles/foundation.css">
   <link rel="stylesheet" href="styles/app.css">
   <link rel="stylesheet" href="styles/dashboard.css">
+  <link rel="stylesheet" href="styles/patterns.css">
   <script src="./data/dashboard-demo.js" defer></script>
+  <script src="./data/component-demo.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -680,6 +682,13 @@
                 </div>
                 <p class="hint" style="margin-top: 0;">仅 UI 演示，不连接真实接口；同时展示必填、帮助文案、错误态与成功态样式，实际校验逻辑与提交阻止已由 app.js 接入（静态演示，不提交真实数据）。</p>
                 <form class="form-demo" data-form="demo-validation" novalidate>
+                  <div class="notice notice-danger form-error-summary" data-form-error-summary role="alert" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+                    <div class="notice-body">
+                      <strong>请修正以下示例字段（DEMO）</strong>
+                      <ul class="form-error-list" data-form-error-list></ul>
+                    </div>
+                  </div>
                   <div class="form-demo-grid">
                     <div class="field is-error">
                       <label for="demo-form-name">示例名称 <span class="required-mark" aria-hidden="true">*</span></label>
@@ -831,6 +840,76 @@
                 <p class="hint">表格列与内容均为中性占位；真实 SRM 字段、列宽与操作需在真实采集后另行确认（UNVERIFIED）。</p>
               </div>
 
+              <!-- Filter & Table & Pagination generic pattern (PROPOSED) -->
+              <div class="card" data-component="list-pattern">
+                <div class="card-head">
+                  <h3>Filter &amp; Table &amp; Pagination · 筛选表格分页</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <p class="hint" style="margin-top: 0;">通用列表模式演示：全部为中性示例数据（DEMO），支持关键字/类型筛选、排序、分页与无结果状态；不连接真实接口，不写入真实数据。</p>
+                <form class="filter-form pattern-filter" data-component-filter-form novalidate>
+                  <div class="pattern-filter-grid">
+                    <div class="field">
+                      <label for="demo-filter-keyword">示例关键字</label>
+                      <input class="input" id="demo-filter-keyword" name="keyword" type="search" placeholder="按示例编号或示例名称筛选" aria-describedby="demo-filter-keyword-help">
+                      <p class="field-hint" id="demo-filter-keyword-help">示例：输入 DEMO-001 或 示例记录 01。</p>
+                    </div>
+                    <div class="field">
+                      <label for="demo-filter-type">示例类型</label>
+                      <div class="select-shell">
+                        <select class="input select" id="demo-filter-type" name="type">
+                          <option value="">全部示例类型</option>
+                          <option value="A">示例类型 A</option>
+                          <option value="B">示例类型 B</option>
+                          <option value="C">示例类型 C</option>
+                        </select>
+                        <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                      </div>
+                    </div>
+                    <div class="pattern-filter-actions">
+                      <button class="btn btn-primary" type="submit">查询示例</button>
+                      <button class="btn btn-secondary" type="reset">重置示例</button>
+                    </div>
+                  </div>
+                </form>
+                <div class="list-toolbar">
+                  <p class="table-meta" data-component-count aria-live="polite" aria-atomic="true">共 -- 条示例（DEMO）</p>
+                </div>
+                <div class="table-scroll" role="region" aria-label="示例筛选结果表格（可横向滚动）" tabindex="0" data-component-table-wrap>
+                  <table class="data-table" data-table="component-demo" data-component-table aria-label="示例记录列表（DEMO 演示数据）">
+                    <caption class="sr-only">示例记录列表（DEMO 演示数据）</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" data-sort-column="id" aria-sort="none">
+                          <button class="sort-btn" type="button" data-component-sort="id" aria-label="按示例编号排序">示例编号 <span class="sort-indicator" aria-hidden="true">↕</span></button>
+                        </th>
+                        <th scope="col" data-sort-column="name" aria-sort="none">
+                          <button class="sort-btn" type="button" data-component-sort="name" aria-label="按示例名称排序">示例名称 <span class="sort-indicator" aria-hidden="true">↕</span></button>
+                        </th>
+                        <th scope="col">示例类型</th>
+                        <th scope="col">示例状态</th>
+                        <th scope="col">示例时间</th>
+                        <th scope="col" class="is-actions">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody data-component-tbody></tbody>
+                  </table>
+                </div>
+                <div class="empty-state no-result pattern-no-result" data-component-no-result role="status" hidden>
+                  <div class="empty-icon" aria-hidden="true">
+                    <svg class="icon"><use href="#i-search"></use></svg>
+                  </div>
+                  <h3>未找到匹配结果（示例）</h3>
+                  <p>没有符合当前示例筛选条件的示例记录（DEMO）。请调整或重置示例筛选条件后重试。</p>
+                  <button class="btn btn-secondary btn-sm" type="button" data-component-action="reset-filter-empty">重置示例筛选</button>
+                </div>
+                <div class="table-footer">
+                  <span class="table-meta" data-component-page-meta>第 1/1 页（示例）</span>
+                  <nav class="pagination" aria-label="示例分页" data-component-pagination></nav>
+                </div>
+                <p class="hint">所有记录、编号、类型、状态与时间均为中性示例（DEMO）；排序、筛选与分页仅作用于本地演示数据。</p>
+              </div>
+
               <!-- Loading & No-result states (PROPOSED) -->
               <div class="card">
                 <div class="card-head">
@@ -891,6 +970,36 @@
                     <p class="hint">No-result 用于有筛选条件但无匹配结果的场景；通用空态用于首次无数据。</p>
                   </div>
                 </div>
+              </div>
+
+              <!-- Error / Retry generic state (PROPOSED) -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Error / Retry · 错误与重试</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <div class="notice notice-danger state-error" data-component-error data-demo="error" role="alert">
+                  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+                  <div class="state-error-body">
+                    <h4>示例加载失败（演示）</h4>
+                    <p>示例内容加载失败。该错误态仅用于通用组件演示，不包含真实业务或技术细节。</p>
+                    <div class="state-error-actions">
+                      <button class="btn btn-secondary btn-sm" type="button" data-component-action="retry-demo">重试示例</button>
+                      <span class="state-error-note">静态演示：重试仅显示示例反馈，不发起真实请求。</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="notice notice-info state-retry-result" data-component-retry-result role="status" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                  <div class="notice-body">
+                    <strong>示例内容已恢复（演示）</strong>
+                    <span>重试示例已触发（静态演示，未发起真实请求）。</span>
+                    <div class="state-error-actions">
+                      <button class="btn btn-secondary btn-sm" type="button" data-component-action="reset-error-demo">重新显示错误示例（演示）</button>
+                    </div>
+                  </div>
+                </div>
+                <p class="hint">错误态用于加载失败场景，与 Loading、Empty State、No-result 区分；真实错误与重试策略待接入后确认（UNVERIFIED）。</p>
               </div>
 
               <!-- Empty state & modal trigger -->

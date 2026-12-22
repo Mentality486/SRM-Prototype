@@ -56,6 +56,20 @@
     demoCode: { error: 'demo-form-code-error', success: 'demo-form-code-success' },
     demoNote: { success: 'demo-form-note-success' }
   };
+  var DEMO_FORM_LABELS = {
+    demoName: '示例名称',
+    demoType: '示例类型',
+    demoCode: '示例编码',
+    demoNote: '补充说明'
+  };
+  var componentListState = {
+    keyword: '',
+    type: '',
+    sortField: '',
+    sortDir: 'none',
+    page: 1,
+    pageSize: 0
+  };
 
   function isMobile() {
     return !!(mobileQuery && mobileQuery.matches);
@@ -808,6 +822,50 @@
     syncDemoDescribedBy(form, control, name);
   }
 
+  function renderDemoFormErrorSummary(form) {
+    var summary = form.querySelector('[data-form-error-summary]');
+    if (!summary) return;
+    var list = summary.querySelector('[data-form-error-list]');
+    if (!list) return;
+    list.textContent = '';
+    var errors = [];
+    DEMO_FORM_FIELDS.forEach(function (name) {
+      var control = form.elements[name];
+      if (!control) return;
+      var wrapper = control.closest ? control.closest('.field') : null;
+      if (!wrapper || !wrapper.classList.contains('is-error')) return;
+      var errorNode = form.querySelector('[data-error-for="' + name + '"]');
+      var message = errorNode ? errorNode.textContent.trim() : '';
+      if (!message) {
+        message = (DEMO_FORM_MESSAGES[name] && DEMO_FORM_MESSAGES[name].error) || '示例错误提示';
+      }
+      errors.push({
+        name: name,
+        label: DEMO_FORM_LABELS[name] || name,
+        message: message,
+        control: control
+      });
+    });
+    if (!errors.length) {
+      summary.hidden = true;
+      return;
+    }
+    errors.forEach(function (item) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'link-btn form-error-link';
+      btn.setAttribute('data-error-link', item.name);
+      btn.textContent = item.label + '：' + item.message;
+      btn.addEventListener('click', function () {
+        if (item.control && typeof item.control.focus === 'function') item.control.focus();
+      });
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    summary.hidden = false;
+  }
+
   function validateDemoForm(form) {
     var firstInvalid = null;
     DEMO_FORM_FIELDS.forEach(function (name) {
@@ -817,6 +875,7 @@
       applyDemoFieldState(form, name, state);
       if (state.status === 'error' && !firstInvalid) firstInvalid = control;
     });
+    renderDemoFormErrorSummary(form);
     if (firstInvalid) {
       firstInvalid.focus();
       return false;
@@ -834,6 +893,7 @@
     DEMO_FORM_FIELDS.forEach(function (name) {
       clearDemoFieldState(form, name);
     });
+    renderDemoFormErrorSummary(form);
   }
 
   function handleDemoFormFieldEvent(event) {
@@ -845,6 +905,8 @@
     if (DEMO_FORM_FIELDS.indexOf(name) === -1) return;
     var state = evaluateDemoField(name, target.value);
     applyDemoFieldState(form, name, state);
+    var summary = form.querySelector('[data-form-error-summary]');
+    if (summary && !summary.hidden) renderDemoFormErrorSummary(form);
   }
 
   function bindDemoForms() {
@@ -867,6 +929,309 @@
         }, 0);
       });
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     BLOCKED_PREPARATION · Generic filter / table / pagination pattern
+     Reads window.SRM_COMPONENT_DEMO_DATA only; local demo state only.
+     ------------------------------------------------------------------------ */
+  function getComponentDemoData() {
+    var data = window.SRM_COMPONENT_DEMO_DATA;
+    if (!data || typeof data !== 'object' || !data.meta || data.meta.isDemo !== true || !Array.isArray(data.records)) {
+      return null;
+    }
+    return data;
+  }
+
+  function getComponentListParts() {
+    var root = document.querySelector('[data-component="list-pattern"]');
+    if (!root) return null;
+    return {
+      root: root,
+      form: root.querySelector('form[data-component-filter-form]'),
+      tbody: root.querySelector('[data-component-tbody]'),
+      tableWrap: root.querySelector('[data-component-table-wrap]'),
+      noResult: root.querySelector('[data-component-no-result]'),
+      count: root.querySelector('[data-component-count]'),
+      pageMeta: root.querySelector('[data-component-page-meta]'),
+      pagination: root.querySelector('[data-component-pagination]'),
+      sortHeaders: root.querySelectorAll('[data-sort-column]')
+    };
+  }
+
+  function getComponentFilteredRecords(data, state) {
+    var records = data.records.slice();
+    var keyword = state.keyword.trim().toLowerCase();
+    if (keyword) {
+      records = records.filter(function (record) {
+        var id = String(record.id || '').toLowerCase();
+        var name = String(record.name || '').toLowerCase();
+        return id.indexOf(keyword) !== -1 || name.indexOf(keyword) !== -1;
+      });
+    }
+    if (state.type) {
+      records = records.filter(function (record) {
+        return String(record.type || '') === state.type;
+      });
+    }
+    if (state.sortField && state.sortDir !== 'none') {
+      records.sort(function (a, b) {
+        var av = String(a[state.sortField] || '');
+        var bv = String(b[state.sortField] || '');
+        var cmp = av.localeCompare(bv, 'zh-CN');
+        return state.sortDir === 'descending' ? -cmp : cmp;
+      });
+    }
+    return records;
+  }
+
+  function renderComponentPagination(nav, page, totalPages) {
+    if (!nav) return;
+    nav.textContent = '';
+    function makeBtn(label, attrs, disabled) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'page-btn';
+      btn.textContent = label;
+      if (attrs) {
+        Object.keys(attrs).forEach(function (key) {
+          btn.setAttribute(key, attrs[key]);
+        });
+      }
+      if (disabled) btn.disabled = true;
+      return btn;
+    }
+    nav.appendChild(makeBtn('‹', { 'aria-label': '上一页', 'data-component-page': 'prev' }, totalPages === 0 || page <= 1));
+    for (var i = 1; i <= totalPages; i++) {
+      var attrs = { 'data-component-page': String(i), 'aria-label': '第 ' + i + ' 页（示例）' };
+      if (i === page) attrs['aria-current'] = 'page';
+      var pageBtn = makeBtn(String(i), attrs, false);
+      if (i === page) pageBtn.classList.add('is-current');
+      nav.appendChild(pageBtn);
+    }
+    nav.appendChild(makeBtn('›', { 'aria-label': '下一页', 'data-component-page': 'next' }, totalPages === 0 || page >= totalPages));
+  }
+
+  function renderComponentList() {
+    var parts = getComponentListParts();
+    if (!parts || !parts.tbody) return;
+    var data = getComponentDemoData();
+    if (!data) {
+      parts.tbody.textContent = '';
+      var fallbackRow = document.createElement('tr');
+      var fallbackCell = document.createElement('td');
+      fallbackCell.colSpan = 6;
+      fallbackCell.textContent = 'DEMO 数据未加载：请确认本地脚本 ./data/component-demo.js 已加载。';
+      fallbackRow.appendChild(fallbackCell);
+      parts.tbody.appendChild(fallbackRow);
+      if (parts.tableWrap) parts.tableWrap.hidden = false;
+      if (parts.noResult) parts.noResult.hidden = true;
+      if (parts.count) parts.count.textContent = 'DEMO 数据未加载';
+      if (parts.pageMeta) parts.pageMeta.textContent = '示例数据不可用';
+      if (parts.pagination) parts.pagination.textContent = '';
+      return;
+    }
+    if (!componentListState.pageSize) {
+      componentListState.pageSize = Number(data.pageSize) || 5;
+    }
+    var filtered = getComponentFilteredRecords(data, componentListState);
+    var pageSize = componentListState.pageSize;
+    var total = filtered.length;
+    var totalPages = total ? Math.ceil(total / pageSize) : 0;
+    if (totalPages === 0) {
+      componentListState.page = 1;
+    } else if (componentListState.page > totalPages) {
+      componentListState.page = totalPages;
+    } else if (componentListState.page < 1) {
+      componentListState.page = 1;
+    }
+    var page = componentListState.page;
+    var start = (page - 1) * pageSize;
+    var pageRecords = filtered.slice(start, start + pageSize);
+
+    parts.sortHeaders.forEach(function (th) {
+      var col = th.getAttribute('data-sort-column');
+      var active = componentListState.sortField === col && componentListState.sortDir !== 'none';
+      th.setAttribute('aria-sort', active ? componentListState.sortDir : 'none');
+      var indicator = th.querySelector('.sort-indicator');
+      if (indicator) {
+        indicator.textContent = active ? (componentListState.sortDir === 'ascending' ? '↑' : '↓') : '↕';
+      }
+    });
+
+    parts.tbody.textContent = '';
+    pageRecords.forEach(function (record) {
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-record-id', String(record.id || ''));
+      var idTd = document.createElement('td');
+      var idSpan = document.createElement('span');
+      idSpan.className = 'cell-primary';
+      idSpan.textContent = record.id || '—';
+      idTd.appendChild(idSpan);
+      tr.appendChild(idTd);
+      var nameTd = document.createElement('td');
+      nameTd.textContent = record.name || '—';
+      tr.appendChild(nameTd);
+      var typeTd = document.createElement('td');
+      typeTd.textContent = record.typeLabel || record.type || '—';
+      tr.appendChild(typeTd);
+      var statusTd = document.createElement('td');
+      var tag = document.createElement('span');
+      var statusClass = record.status === '1' ? 'tag-info' : (record.status === '2' ? 'tag-warning' : 'tag-neutral');
+      tag.className = 'tag ' + statusClass;
+      var dot = document.createElement('span');
+      dot.className = 'tag-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      tag.appendChild(dot);
+      tag.appendChild(document.createTextNode(record.statusLabel || '示例状态'));
+      statusTd.appendChild(tag);
+      tr.appendChild(statusTd);
+      var timeTd = document.createElement('td');
+      timeTd.className = 'cell-numeric';
+      timeTd.textContent = record.time || '—';
+      tr.appendChild(timeTd);
+      var actionTd = document.createElement('td');
+      actionTd.className = 'is-actions';
+      var actionBtn = document.createElement('button');
+      actionBtn.type = 'button';
+      actionBtn.className = 'link-btn';
+      actionBtn.setAttribute('data-action', 'show-toast');
+      actionBtn.setAttribute('data-record-id', String(record.id || ''));
+      actionBtn.setAttribute('data-toast-message', '示例行操作：' + (record.id || '示例记录') + ' ' + (record.name || '') + '（静态演示，不修改真实数据）');
+      actionBtn.textContent = '查看示例';
+      actionTd.appendChild(actionBtn);
+      tr.appendChild(actionTd);
+      parts.tbody.appendChild(tr);
+    });
+
+    var noMatch = total === 0;
+    if (parts.tableWrap) parts.tableWrap.hidden = noMatch;
+    if (parts.noResult) parts.noResult.hidden = !noMatch;
+    if (parts.count) {
+      if (noMatch) {
+        parts.count.textContent = '共 0 条示例（DEMO）· 无匹配结果';
+      } else {
+        parts.count.textContent = '共 ' + total + ' 条示例（DEMO）· 第 ' + page + '/' + totalPages + ' 页';
+      }
+    }
+    if (parts.pageMeta) {
+      if (noMatch) {
+        parts.pageMeta.textContent = '第 0/0 页（示例）';
+      } else {
+        var end = Math.min(start + pageSize, total);
+        parts.pageMeta.textContent = '显示第 ' + (start + 1) + '–' + end + ' 条，共 ' + total + ' 条示例（DEMO）';
+      }
+    }
+    renderComponentPagination(parts.pagination, page, totalPages);
+  }
+
+  function applyComponentFilter(form) {
+    if (!form) return;
+    var keywordEl = form.elements.keyword;
+    var typeEl = form.elements.type;
+    componentListState.keyword = keywordEl ? keywordEl.value : '';
+    componentListState.type = typeEl ? typeEl.value : '';
+    componentListState.page = 1;
+    renderComponentList();
+  }
+
+  function resetComponentFilterState() {
+    componentListState.keyword = '';
+    componentListState.type = '';
+    componentListState.sortField = '';
+    componentListState.sortDir = 'none';
+    componentListState.page = 1;
+    renderComponentList();
+  }
+
+  function handleComponentSort(button) {
+    var field = button.getAttribute('data-component-sort');
+    if (!field) return;
+    if (componentListState.sortField !== field) {
+      componentListState.sortField = field;
+      componentListState.sortDir = 'ascending';
+    } else if (componentListState.sortDir === 'ascending') {
+      componentListState.sortDir = 'descending';
+    } else if (componentListState.sortDir === 'descending') {
+      componentListState.sortDir = 'none';
+      componentListState.sortField = '';
+    } else {
+      componentListState.sortDir = 'ascending';
+    }
+    componentListState.page = 1;
+    renderComponentList();
+  }
+
+  function handleComponentPage(button) {
+    var value = button.getAttribute('data-component-page');
+    if (!value || button.disabled) return;
+    var data = getComponentDemoData();
+    if (!data) return;
+    var filtered = getComponentFilteredRecords(data, componentListState);
+    var pageSize = componentListState.pageSize || 5;
+    var totalPages = filtered.length ? Math.ceil(filtered.length / pageSize) : 0;
+    if (value === 'prev') {
+      componentListState.page = Math.max(1, componentListState.page - 1);
+    } else if (value === 'next') {
+      componentListState.page = Math.min(Math.max(1, totalPages), componentListState.page + 1);
+    } else {
+      var num = parseInt(value, 10);
+      if (num >= 1 && num <= totalPages) componentListState.page = num;
+    }
+    renderComponentList();
+  }
+
+  function handleComponentAction(trigger) {
+    var action = trigger.dataset.componentAction;
+    if (action === 'retry-demo') {
+      var errorBox = document.querySelector('[data-component-error]');
+      var resultBox = document.querySelector('[data-component-retry-result]');
+      if (errorBox) errorBox.hidden = true;
+      if (resultBox) {
+        resultBox.hidden = false;
+        var resetBtn = resultBox.querySelector('[data-component-action="reset-error-demo"]');
+        if (resetBtn) resetBtn.focus();
+      }
+      showToast('示例反馈：已触发重试示例（静态演示，不发起真实请求）');
+      return true;
+    }
+    if (action === 'reset-error-demo') {
+      var errorBox2 = document.querySelector('[data-component-error]');
+      var resultBox2 = document.querySelector('[data-component-retry-result]');
+      if (resultBox2) resultBox2.hidden = true;
+      if (errorBox2) {
+        errorBox2.hidden = false;
+        var retryBtn = errorBox2.querySelector('[data-component-action="retry-demo"]');
+        if (retryBtn) retryBtn.focus();
+      }
+      showToast('示例反馈：已恢复错误态示例（静态演示）');
+      return true;
+    }
+    if (action === 'reset-filter-empty') {
+      var form = document.querySelector('form[data-component-filter-form]');
+      if (form) {
+        form.reset();
+      } else {
+        resetComponentFilterState();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function bindComponentDemos() {
+    var form = document.querySelector('form[data-component-filter-form]');
+    if (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        applyComponentFilter(form);
+      });
+      form.addEventListener('reset', function () {
+        resetComponentFilterState();
+      });
+    }
+    renderComponentList();
   }
 
   /* ------------------------------------------------------------------------
@@ -1523,6 +1888,28 @@
       }
     }
 
+    var componentSort = targetEl.closest('[data-component-sort]');
+    if (componentSort) {
+      event.preventDefault();
+      handleComponentSort(componentSort);
+      return;
+    }
+
+    var componentPage = targetEl.closest('[data-component-page]');
+    if (componentPage) {
+      event.preventDefault();
+      handleComponentPage(componentPage);
+      return;
+    }
+
+    var componentActionTrigger = targetEl.closest('[data-component-action]');
+    if (componentActionTrigger) {
+      if (handleComponentAction(componentActionTrigger)) {
+        event.preventDefault();
+        return;
+      }
+    }
+
     var trigger = targetEl.closest('[data-action]');
     if (!trigger) return;
 
@@ -1643,6 +2030,7 @@
     });
 
     bindDemoForms();
+    bindComponentDemos();
     renderDashboard();
 
     document.addEventListener('click', handleDocumentClick);
