@@ -645,6 +645,31 @@
                 </div>
               </div>
 
+              <!-- Dropdown (new component · PROPOSED glass surface) -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Dropdown · 下拉菜单</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <div class="sample-grid">
+                  <div class="sample">
+                    <div class="dropdown" data-dropdown id="demo-dropdown">
+                      <button class="btn btn-secondary dropdown-trigger" type="button" id="demo-dropdown-trigger" data-action="toggle-dropdown" aria-haspopup="menu" aria-expanded="false" aria-controls="demo-dropdown-menu">
+                        <span data-dropdown-label>示例选项 A</span>
+                        <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                      </button>
+                      <div class="dropdown-menu" id="demo-dropdown-menu" role="menu" aria-labelledby="demo-dropdown-trigger" data-dropdown-menu data-open="false" hidden>
+                        <button class="dropdown-item" type="button" role="menuitem" data-dropdown-item>示例选项 A</button>
+                        <button class="dropdown-item" type="button" role="menuitem" data-dropdown-item>示例选项 B</button>
+                        <button class="dropdown-item" type="button" role="menuitem" data-dropdown-item>示例选项 C</button>
+                      </div>
+                    </div>
+                    <span class="sample-caption">data-action="toggle-dropdown"</span>
+                  </div>
+                </div>
+                <p class="hint">轻量玻璃菜单面板，默认隐藏；触发器使用 aria-haspopup="menu" / aria-expanded / aria-controls，菜单 #demo-dropdown-menu 使用 role="menu" 与 hidden / data-open；菜单项为 role="menuitem" 按钮。开合、键盘导航、点击外部/Esc 关闭与选中态已由 app.js 接入（静态示例），选项文字均为中性 UI 示例。</p>
+              </div>
+
               <!-- Tag & Alerts -->
               <div class="spec-grid spec-grid--2">
                 <div class="card">

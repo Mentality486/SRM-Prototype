@@ -5,7 +5,8 @@
      - desktop sidebar collapse / mobile drawer (backdrop, close button, Esc)
      - design-foundation view <-> generic UNVERIFIED placeholder view
      - demo modal (focus management, focus trap, scroll lock)
-     - demo toast (auto-hide)
+     - dropdown menu (click/keyboard, outside/Esc close, selection label)
+     - demo toast (auto-hide, hidden while mobile drawer is open)
    Offline only: no network, storage, cookies, tokens or real data writes.
    ========================================================================== */
 (function () {
@@ -95,6 +96,9 @@
 
   function openMobileDrawer() {
     if (!shell) return;
+    // The toast layer sits above the drawer; hide it so it never covers the
+    // drawer footer/status card on narrow screens.
+    hideToast();
     shell.classList.remove('is-collapsed');
     shell.classList.add('is-sidebar-open');
     syncSidebarA11y();
@@ -254,17 +258,228 @@
      ------------------------------------------------------------------------ */
   function hideToast() {
     if (!toast) return;
+    window.clearTimeout(toastTimer);
+    toastTimer = null;
     toast.dataset.state = 'hidden';
     toast.classList.remove('is-visible');
   }
 
   function showToast(message) {
     if (!toast) return;
+    // Keep toast below the mobile drawer layer: do not show while it is open.
+    if (isMobile() && shell && shell.classList.contains('is-sidebar-open')) return;
     toast.textContent = message || '示例反馈（静态原型）';
     toast.dataset.state = 'visible';
     toast.classList.add('is-visible');
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(hideToast, 2400);
+  }
+
+  /* ------------------------------------------------------------------------
+     Dropdown · menu button (click / Arrow keys / Home / End / Enter / Esc)
+     ------------------------------------------------------------------------ */
+  function getDropdownTrigger(dropdown) {
+    if (!dropdown) return null;
+    return dropdown.querySelector('[data-action="toggle-dropdown"]');
+  }
+
+  function getDropdownMenu(dropdown) {
+    if (!dropdown) return null;
+    var menu = dropdown.querySelector('[data-dropdown-menu]');
+    if (menu) return menu;
+    var trigger = getDropdownTrigger(dropdown);
+    var controls = trigger ? trigger.getAttribute('aria-controls') : '';
+    return controls ? document.getElementById(controls) : null;
+  }
+
+  function getDropdownItems(dropdown) {
+    var menu = getDropdownMenu(dropdown);
+    if (!menu) return [];
+    return Array.prototype.slice.call(menu.querySelectorAll('[data-dropdown-item]'));
+  }
+
+  function getOpenDropdowns() {
+    var open = [];
+    document.querySelectorAll('[data-dropdown]').forEach(function (dropdown) {
+      var menu = getDropdownMenu(dropdown);
+      if (menu && !menu.hidden) open.push(dropdown);
+    });
+    return open;
+  }
+
+  function syncDropdownCardLayer(dropdown, isOpen) {
+    if (!dropdown) return;
+    var card = dropdown.closest('.card');
+    if (!card) return;
+    if (isOpen) {
+      card.classList.add('is-dropdown-open');
+      return;
+    }
+    var otherOpen = card.querySelector('[data-dropdown] [data-dropdown-menu]:not([hidden])');
+    if (!otherOpen) card.classList.remove('is-dropdown-open');
+  }
+
+  function updateDropdownSelected(dropdown, selectedItem) {
+    getDropdownItems(dropdown).forEach(function (item) {
+      var selected = item === selectedItem;
+      item.classList.toggle('is-selected', selected);
+      if (selected) {
+        item.setAttribute('data-selected', 'true');
+        item.setAttribute('aria-current', 'true');
+      } else {
+        item.removeAttribute('data-selected');
+        item.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function syncDropdownSelectionFromLabel(dropdown) {
+    var label = dropdown.querySelector('[data-dropdown-label]');
+    var labelText = label ? label.textContent.trim() : '';
+    var items = getDropdownItems(dropdown);
+    var matched = null;
+    items.forEach(function (item) {
+      if (item.textContent.trim() === labelText) matched = item;
+    });
+    if (matched) updateDropdownSelected(dropdown, matched);
+  }
+
+  function setDropdownOpen(dropdown, isOpen, focusMode) {
+    if (!dropdown) return;
+    var trigger = getDropdownTrigger(dropdown);
+    var menu = getDropdownMenu(dropdown);
+    if (!trigger || !menu) return;
+
+    if (isOpen) {
+      getOpenDropdowns().forEach(function (other) {
+        if (other !== dropdown) closeDropdown(other, { restoreFocus: false });
+      });
+      menu.hidden = false;
+      menu.dataset.open = 'true';
+      trigger.setAttribute('aria-expanded', 'true');
+      dropdown.dataset.open = 'true';
+      syncDropdownCardLayer(dropdown, true);
+
+      if (focusMode === 'first' || focusMode === 'last') {
+        var items = getDropdownItems(dropdown);
+        if (items.length) {
+          items[focusMode === 'last' ? items.length - 1 : 0].focus();
+        }
+      }
+      return;
+    }
+
+    menu.hidden = true;
+    menu.dataset.open = 'false';
+    trigger.setAttribute('aria-expanded', 'false');
+    dropdown.dataset.open = 'false';
+    syncDropdownCardLayer(dropdown, false);
+    if (focusMode === 'trigger') trigger.focus();
+  }
+
+  function closeDropdown(dropdown, options) {
+    var restoreFocus = !options || options.restoreFocus !== false;
+    setDropdownOpen(dropdown, false, restoreFocus ? 'trigger' : null);
+  }
+
+  function toggleDropdown(dropdown) {
+    if (!dropdown) return;
+    var menu = getDropdownMenu(dropdown);
+    if (!menu) return;
+    if (menu.hidden) {
+      setDropdownOpen(dropdown, true);
+    } else {
+      closeDropdown(dropdown, { restoreFocus: true });
+    }
+  }
+
+  function selectDropdownItem(item, dropdown) {
+    if (!item || !dropdown) return;
+    var label = dropdown.querySelector('[data-dropdown-label]');
+    var text = item.textContent.trim();
+    if (label) label.textContent = text;
+    updateDropdownSelected(dropdown, item);
+    closeDropdown(dropdown, { restoreFocus: true });
+    // Demo feedback only; no business operation is performed.
+    showToast('已选择：' + text + '（静态示例）');
+  }
+
+  function focusDropdownItem(dropdown, index) {
+    var items = getDropdownItems(dropdown);
+    if (!items.length) return;
+    var wrapped = ((index % items.length) + items.length) % items.length;
+    items[wrapped].focus();
+  }
+
+  function handleDropdownKeydown(event) {
+    var targetEl = event.target;
+    if (!targetEl || targetEl.nodeType !== 1) return false;
+    var dropdown = targetEl.closest('[data-dropdown]');
+    if (!dropdown) return false;
+
+    var trigger = getDropdownTrigger(dropdown);
+    var menu = getDropdownMenu(dropdown);
+    if (!trigger || !menu) return false;
+
+    var items = getDropdownItems(dropdown);
+    var key = event.key;
+
+    if (targetEl === trigger) {
+      if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End') {
+        event.preventDefault();
+        if (menu.hidden) setDropdownOpen(dropdown, true);
+        var triggerTarget = key === 'ArrowUp' || key === 'End' ? items.length - 1 : 0;
+        if (items[triggerTarget]) items[triggerTarget].focus();
+        return true;
+      }
+      if (key === 'Escape' && !menu.hidden) {
+        event.preventDefault();
+        closeDropdown(dropdown, { restoreFocus: true });
+        return true;
+      }
+      return false;
+    }
+
+    if (!menu.contains(targetEl)) return false;
+
+    var focusedItem = targetEl.closest('[data-dropdown-item]');
+    var currentIndex = items.indexOf(focusedItem);
+
+    if (key === 'ArrowDown') {
+      event.preventDefault();
+      if (items.length) focusDropdownItem(dropdown, currentIndex < 0 ? 0 : currentIndex + 1);
+      return true;
+    }
+    if (key === 'ArrowUp') {
+      event.preventDefault();
+      if (items.length) focusDropdownItem(dropdown, currentIndex < 0 ? items.length - 1 : currentIndex - 1);
+      return true;
+    }
+    if (key === 'Home') {
+      event.preventDefault();
+      if (items.length) focusDropdownItem(dropdown, 0);
+      return true;
+    }
+    if (key === 'End') {
+      event.preventDefault();
+      if (items.length) focusDropdownItem(dropdown, items.length - 1);
+      return true;
+    }
+    if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+      event.preventDefault();
+      if (focusedItem) selectDropdownItem(focusedItem, dropdown);
+      return true;
+    }
+    if (key === 'Escape') {
+      event.preventDefault();
+      closeDropdown(dropdown, { restoreFocus: true });
+      return true;
+    }
+    if (key === 'Tab') {
+      closeDropdown(dropdown, { restoreFocus: false });
+      return false;
+    }
+    return false;
   }
 
   /* ------------------------------------------------------------------------
@@ -348,6 +563,24 @@
     if (targetEl.nodeType !== 1) targetEl = targetEl.parentElement;
     if (!targetEl || typeof targetEl.closest !== 'function') return;
 
+    var insideDropdown = targetEl.closest('[data-dropdown]');
+    if (!insideDropdown) {
+      // Click outside any open dropdown closes it without stealing focus.
+      getOpenDropdowns().forEach(function (dropdown) {
+        closeDropdown(dropdown, { restoreFocus: false });
+      });
+    }
+
+    var dropdownItem = targetEl.closest('[data-dropdown-item]');
+    if (dropdownItem) {
+      var itemDropdown = dropdownItem.closest('[data-dropdown]');
+      if (itemDropdown) {
+        event.preventDefault();
+        selectDropdownItem(dropdownItem, itemDropdown);
+        return;
+      }
+    }
+
     var navItem = targetEl.closest('[data-nav]');
     if (navItem) {
       event.preventDefault();
@@ -359,7 +592,11 @@
     if (!trigger) return;
 
     var action = trigger.dataset.action;
-    if (action === 'toggle-sidebar') {
+    if (action === 'toggle-dropdown') {
+      event.preventDefault();
+      var dropdown = trigger.closest('[data-dropdown]');
+      if (dropdown) toggleDropdown(dropdown);
+    } else if (action === 'toggle-sidebar') {
       event.preventDefault();
       toggleSidebar();
     } else if (action === 'close-sidebar') {
@@ -381,6 +618,8 @@
   }
 
   function handleDocumentKeydown(event) {
+    if (handleDropdownKeydown(event)) return;
+
     if (event.key === 'Tab') {
       trapModalFocus(event);
       return;
@@ -391,6 +630,12 @@
       if (modal) {
         event.preventDefault();
         closeModal(null);
+        return;
+      }
+      var openDropdowns = getOpenDropdowns();
+      if (openDropdowns.length) {
+        event.preventDefault();
+        closeDropdown(openDropdowns[openDropdowns.length - 1], { restoreFocus: true });
         return;
       }
       if (shell && shell.classList.contains('is-sidebar-open')) {
@@ -417,6 +662,19 @@
       var targetId = btn.dataset.modalTarget || 'demo-modal';
       btn.setAttribute('aria-controls', targetId);
       btn.setAttribute('aria-expanded', 'false');
+    });
+
+    document.querySelectorAll('[data-dropdown]').forEach(function (dropdown) {
+      var trigger = getDropdownTrigger(dropdown);
+      var menu = getDropdownMenu(dropdown);
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      if (menu) {
+        menu.hidden = true;
+        menu.dataset.open = 'false';
+      }
+      dropdown.dataset.open = 'false';
+      syncDropdownCardLayer(dropdown, false);
+      syncDropdownSelectionFromLabel(dropdown);
     });
 
     document.addEventListener('click', handleDocumentClick);

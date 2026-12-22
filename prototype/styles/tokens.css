@@ -159,6 +159,45 @@
   --z-backdrop: 30;
   --z-sidebar: 40;
   --z-header: 20;
+  --z-dropdown: 15;
   --z-modal: 50;
   --z-toast: 60;
+
+  /* ------------------------------------------------------------------------
+     8. Glassmorphism · PROPOSED (Phase 1 · lightweight glass enhancement)
+     ------------------------------------------------------------------------
+     All glass values are PROPOSED, not approved final spec.
+     Constraints:
+       - Header blur 12–18px; content card / dropdown blur 8–14px.
+       - Modal overlay blur 6–8px; no high-strength blur on body or main.
+       - Sidebar remains opaque deep navy (no transparent glass sidebar).
+       - Text contrast and focus-visible states are preserved.
+     ------------------------------------------------------------------------ */
+  --glass-background: rgba(255, 255, 255, 0.72);
+  --glass-background-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(211, 221, 234, 0.68);
+  --glass-blur: 12px;
+  --glass-blur-card: 10px;
+  --glass-blur-header: 16px;
+  --glass-overlay-blur: 7px;
+  --glass-shadow: 0 1px 2px rgba(20, 45, 73, 0.05), 0 12px 32px rgba(20, 45, 73, 0.09);
+  --glass-highlight: rgba(255, 255, 255, 0.78);
+
+  --glass-overlay-background: rgba(16, 38, 60, 0.38);
+  --glass-toast-background: rgba(23, 57, 87, 0.86);
+  --glass-field-background: rgba(255, 255, 255, 0.84);
+  --glass-field-border: rgba(190, 204, 221, 0.82);
+
+  /* Ambient brand-colour washes behind the translucent surfaces · PROPOSED */
+  --glass-ambient-primary: rgba(40, 120, 237, 0.10);
+  --glass-ambient-navy: rgba(20, 45, 73, 0.07);
+  --glass-ambient-success: rgba(21, 155, 114, 0.05);
+
+  /* Opaque fallback backgrounds when backdrop-filter is unsupported · PROPOSED */
+  --glass-fallback-background: rgba(255, 255, 255, 0.96);
+  --glass-fallback-background-strong: rgba(255, 255, 255, 0.985);
+
+  /* Sidebar edge / glow (sidebar stays opaque deep navy) · PROPOSED */
+  --glass-sidebar-glow: rgba(40, 120, 237, 0.14);
+  --glass-sidebar-edge: rgba(255, 255, 255, 0.08);
 }

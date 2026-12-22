@@ -151,7 +151,7 @@
 | Toast | 默认隐藏 / 显示态 | 单一样式容器 `#toast`，顶部右侧（≤760px 移至底部），深海军蓝底白字，2.4s 自动隐藏；用于轻量反馈，不使用原生 alert |
 | Pagination | 上一页 / 当前页 / 页码 / 下一页 | 28px 高、4px 圆角；当前页使用 Primary；禁用箭头降低对比度；数据未接入前显示 `共 -- 条` 占位 |
 
-### 8. 本地静态原型的 Hook 约定（供 Prototyper 接入）
+### 8. 本地静态原型的 Hook 约定（已由 app.js 接入）
 
 - 视图：`data-view="foundation"` 与 `data-view="placeholder"` 为视图面板；导航项使用 `data-nav`、`data-view-target`、`data-nav-id`、`data-nav-group`；`data-action="set-view"` + `data-view-target` 用于按钮切视图。
 - 动作：`data-action="toggle-sidebar"`、`data-action="close-sidebar"`、`data-action="open-modal"`（可带 `data-modal-target="demo-modal"`）、`data-action="close-modal"`、`data-action="show-toast"`（可带 `data-toast-message`）。
@@ -163,3 +163,57 @@
 - 本文件“品牌资产”条款与既有 BASELINE Token 数值未改动；所有新增结构/语义/组件细化均为 PROPOSED，待 owner 确认后再视为正式规范。
 - 本地静态原型不调用真实 API、无外部 CDN/字体依赖、不包含真实业务数据；根目录 `index.html` 继续保留为旧版 BASELINE，不改动 `assets/`、`design/srm-dashboard-prototype.svg` 与 `design/PAGE_INVENTORY_TEMPLATE.md`。
 - 真实 SRM 的页面、菜单、字段、状态与流程仍为 `UNVERIFIED`，后续以 `design/PAGE_INVENTORY_TEMPLATE.md` 的真实只读采集结果为准，禁止按旧原型或本提案补全业务内容。
+
+## 轻量 Glassmorphism 视觉增强（PROPOSED · 2026-12-22 · 未正式批准）
+
+> 本节所有新增参数均为 **PROPOSED** 视觉提案，未正式批准；不修改既有品牌资产条款、10 个 BASELINE 品牌色数值、排版/间距/组件基线及真实业务 UNVERIFIED 边界。实现位于 `prototype/styles/tokens.css`、`prototype/styles/foundation.css` 与 `prototype/index.html`，离线可用、无外部资源。
+
+### 1. Glass Tokens（PROPOSED）
+
+| Token | 值 | 用途 |
+|---|---|---|
+| `--glass-background` | `rgba(255, 255, 255, 0.72)` | 轻量半透明表面（Ghost hover、Modal 底部操作区、Header 状态胶囊） |
+| `--glass-background-strong` | `rgba(255, 255, 255, 0.86)` | 主要玻璃表面（Header、卡片、Modal 弹窗、Dropdown 菜单、次要按钮） |
+| `--glass-border` | `rgba(211, 221, 234, 0.68)` | 低透明度冷灰边框（Header/卡片/弹窗/下拉/Modal 底栏） |
+| `--glass-blur` | `12px` | 默认局部模糊（Modal 弹窗、Toast） |
+| `--glass-blur-card` | `10px` | 内容卡片 / 依据条 / Dropdown 菜单模糊（范围 8–14px） |
+| `--glass-blur-header` | `16px` | 吸顶 Header 模糊（范围 12–18px） |
+| `--glass-overlay-blur` | `7px` | Modal 遮罩模糊（范围 6–8px，勿过度） |
+| `--glass-shadow` | `0 1px 2px rgba(20,45,73,.05), 0 12px 32px rgba(20,45,73,.09)` | 玻璃表面柔和投影（薄荷/海军蓝基调） |
+| `--glass-highlight` | `rgba(255, 255, 255, 0.78)` | 表面顶部 1px 内高光（inset） |
+| `--glass-overlay-background` | `rgba(16, 38, 60, 0.38)` | Modal 半透明遮罩 |
+| `--glass-toast-background` | `rgba(23, 57, 87, 0.86)` | Toast 深海军蓝玻璃底（保持白字高对比） |
+| `--glass-field-background` | `rgba(255, 255, 255, 0.84)` | Input / Select 轻玻璃底 |
+| `--glass-field-border` | `rgba(190, 204, 221, 0.82)` | Input / Select 边框 |
+| `--glass-ambient-primary` / `--glass-ambient-navy` / `--glass-ambient-success` | `rgba(40,120,237,.10)` / `rgba(20,45,73,.07)` / `rgba(21,155,114,.05)` | 页面背景固定环境光晕，让玻璃材质可感知，不影响阅读 |
+| `--glass-fallback-background` / `--glass-fallback-background-strong` | `rgba(255,255,255,.96)` / `rgba(255,255,255,.985)` | 不支持 backdrop-filter 时的近实色降级 |
+| `--glass-sidebar-glow` / `--glass-sidebar-edge` | `rgba(40,120,237,.14)` / `rgba(255,255,255,.08)` | Sidebar 顶部微弱品牌光与边缘高光 |
+| `--z-dropdown` | `15` | Dropdown 菜单层级（低于 Header 20） |
+
+### 2. 适用范围与限制
+
+- **Header**：`--glass-background-strong` + `--glass-blur-header`（16px）+ 低透明度边框 + 柔和阴影，保持 sticky 吸顶；内容滚过时呈现背景模糊与层次。
+- **内容卡片 / 依据条（`.card` / `.provenance`）**：`--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight` + `--glass-blur-card`（10px）；保证卡片内正文、表格与标签可读。
+- **页面环境**：`.app-shell::before` 使用固定定位的低透明度品牌色径向渐变（Primary / Navy / Success），不阻挡交互、不参与滚动内容；主内容区与 `body` 不使用大面积高强度 blur。
+- **Sidebar**：保持不透明深海军蓝基底与品牌色数值，仅叠加顶部微弱 Primary 光晕、右侧边缘高光与柔和投影；不改为透明毛玻璃，不改变 Logo 170×24 显示比例与原始文件。
+- **Modal**：遮罩 `--glass-overlay-background` + 7px 适度背景模糊；弹窗表面使用 `--glass-background-strong` + 12px 局部模糊 + 顶部高光 + `--shadow-lg`，保持宽度上限 520px、关闭/焦点管理可读性。
+- **Toast**：`--glass-toast-background` + 12px 模糊 + 细亮边/内高光，白字对比度保持。
+- **Button / Input / Select**：仅增加适度半透明背景、边框与 hover 层次；Primary/Danger 主操作保持实色，不把所有按钮改为透明玻璃；原有 hover / active / focus-visible / disabled 状态不被削弱。
+- **性能**：blur 仅用于 Header、卡片/依据条、Modal/遮罩、Toast、Dropdown；不用于 body、主内容大容器或表格行；遵守卡片 8–14px、Header 12–18px、遮罩 6–8px 范围。
+
+### 3. 兼容与降级（PROPOSED）
+
+- 所有 `backdrop-filter` 声明同时输出标准属性与 `-webkit-backdrop-filter`。
+- 使用 `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))` 提供降级：Header、卡片、依据条、Modal 弹窗、Dropdown 菜单、次要按钮改用 `--glass-fallback-background-strong` 近实色；Modal 底部/Header 胶囊/Input 使用 `--glass-fallback-background`；Toast 回退为 `#173957` 实色；Modal 遮罩回退为 `rgba(16,38,60,.56)`。
+
+### 4. Dropdown 新增组件（PROPOSED）
+
+- 新增于 `prototype/index.html` “基础组件”区，作为最小静态示例（默认隐藏，选项文字均为中性“示例选项 A/B/C”，不代表真实业务选项）。
+- 外观：触发器复用 `btn btn-secondary dropdown-trigger`；菜单 `.dropdown-menu` 使用 `--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight` 与 `--glass-blur-card`（10px），圆角 8px，最大宽度受视口约束，窄屏不溢出。
+- Hook 契约（已由 app.js 接入开关/键盘/点击外部关闭）：
+  - 根节点：`[data-dropdown]`（示例 `#demo-dropdown`）
+  - 触发器：`data-action="toggle-dropdown"`、`aria-haspopup="menu"`、`aria-expanded="false|true"`、`aria-controls="demo-dropdown-menu"`；当前值挂载点 `[data-dropdown-label]`
+  - 菜单：`#demo-dropdown-menu`、`role="menu"`、`aria-labelledby="demo-dropdown-trigger"`、`data-dropdown-menu`、`data-open="false|true"`、`hidden`
+  - 菜单项：`.dropdown-item`、`role="menuitem"`、`data-dropdown-item`（按钮）
+  - 打开时移除 `hidden` 并设 `data-open="true"`、`aria-expanded="true"`；菜单项的 hover / focus-visible 已定义为浅蓝底与信息文字色，方向键/Home/End/Enter/Space、Esc/点击外部关闭与选中态已由 app.js 实现。
+- 边界：Dropdown 开合、键盘（方向键/Home/End/Enter/Space）、Esc/外部点击关闭、选中更新 label 与示例 Toast 已由 app.js 实现为静态演示；其余 glass 参数仍为 PROPOSED 待 owner 确认。

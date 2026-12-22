@@ -112,13 +112,30 @@ button {
    2. Application shell
    -------------------------------------------------------------------------- */
 .app-shell {
+  position: relative;
   display: grid;
   grid-template-columns: var(--layout-sidebar-w) minmax(0, 1fr);
   min-height: 100vh;
   background: var(--color-page);
 }
 
+/* PROPOSED: restrained brand-colour ambient washes behind the glass surfaces.
+   Fixed to the viewport, non-interactive, and well below text contrast needs. */
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 12% 0%, var(--glass-ambient-primary) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 45% at 96% 4%, var(--glass-ambient-navy) 0%, transparent 72%),
+    radial-gradient(ellipse 45% 40% at 86% 96%, var(--glass-ambient-success) 0%, transparent 70%);
+}
+
 .app-frame {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -137,7 +154,14 @@ button {
   height: 100dvh;
   overflow: hidden;
   color: var(--color-sidebar-text);
-  background: linear-gradient(180deg, var(--color-sidebar-bg) 0%, var(--color-sidebar-bg-deep) 100%);
+  /* PROPOSED glass polish: sidebar stays opaque deep navy, with a faint primary
+     glow at the top, crisp edge highlight and soft elevation. */
+  background:
+    radial-gradient(ellipse 95% 42% at 18% 0%, var(--glass-sidebar-glow) 0%, transparent 70%),
+    linear-gradient(180deg, var(--color-sidebar-bg) 0%, var(--color-sidebar-bg-deep) 100%);
+  border-right: 1px solid var(--glass-sidebar-edge);
+  box-shadow: 8px 0 28px rgba(16, 38, 60, 0.16), inset -1px 0 0 var(--glass-sidebar-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .sidebar-brand {
@@ -380,9 +404,11 @@ button {
   gap: 16px;
   height: var(--layout-header-h);
   padding: 0 28px;
-  border-bottom: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--glass-background-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur-header)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur-header)) saturate(140%);
+  box-shadow: 0 1px 0 var(--glass-highlight), 0 8px 24px rgba(20, 45, 73, 0.06);
 }
 
 .header-left,
@@ -464,9 +490,9 @@ button {
   align-items: center;
   gap: 6px;
   padding: 5px 9px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
-  background: var(--color-page);
+  background: var(--glass-background);
   color: var(--color-text-secondary);
   font-family: var(--font-numeric);
   font-size: 10px;
@@ -613,10 +639,12 @@ button {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 18px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-xs);
+  background: var(--glass-background-strong);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(130%);
+  backdrop-filter: blur(var(--glass-blur-card)) saturate(130%);
 }
 
 .provenance-card {
@@ -781,10 +809,12 @@ button {
 
 .card {
   padding: var(--layout-card-pad);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-xs);
+  background: var(--glass-background-strong);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(130%);
+  backdrop-filter: blur(var(--glass-blur-card)) saturate(130%);
 }
 
 .card + .card {
@@ -1271,13 +1301,15 @@ button {
 
 .btn-secondary {
   border-color: var(--color-border-strong);
-  background: var(--color-surface);
+  background: var(--glass-background-strong);
   color: var(--color-text);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
 .btn-secondary:hover {
   border-color: #c4cfdd;
-  background: var(--color-page);
+  background: var(--color-surface);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 4px 12px rgba(20, 45, 73, 0.06);
 }
 
 .btn-ghost {
@@ -1287,7 +1319,7 @@ button {
 }
 
 .btn-ghost:hover {
-  background: var(--color-page);
+  background: var(--glass-background);
   color: var(--color-text);
 }
 
@@ -1374,13 +1406,14 @@ button {
   width: 100%;
   height: var(--layout-control-h);
   padding: 0 11px;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--glass-field-border);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--glass-field-background);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--font-size-sm);
   line-height: 1.4;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   transition: border-color var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard);
 }
@@ -1454,6 +1487,104 @@ button {
   color: var(--color-muted);
   pointer-events: none;
   transform: translateY(-50%);
+}
+
+/* --------------------------------------------------------------------------
+   12.1 Dropdown (new component · PROPOSED glass surface)
+   Hooks: [data-dropdown], [data-action="toggle-dropdown"],
+          [aria-haspopup="menu"][aria-expanded][aria-controls],
+          role="menu"[hidden][data-open], role="menuitem"[data-dropdown-item].
+   -------------------------------------------------------------------------- */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-trigger {
+  gap: 8px;
+}
+
+.dropdown-trigger .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--color-muted);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.dropdown-trigger[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: var(--z-dropdown);
+  min-width: 220px;
+  max-width: min(280px, calc(100vw - 32px));
+  padding: 6px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--glass-background-strong);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(130%);
+  backdrop-filter: blur(var(--glass-blur-card)) saturate(130%);
+}
+
+.dropdown-menu[hidden] {
+  display: none;
+}
+
+.dropdown-menu[data-open="true"] {
+  animation: dropdown-in var(--duration-fast) var(--ease-standard);
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus-visible {
+  outline: none;
+  background: var(--color-primary-soft);
+  color: var(--color-info-text);
+}
+
+.dropdown-item + .dropdown-item {
+  margin-top: 2px;
+}
+
+.dropdown-divider {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--color-border);
 }
 
 /* --------------------------------------------------------------------------
@@ -1718,8 +1849,9 @@ button {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(16, 38, 60, 0.48);
-  backdrop-filter: blur(2px);
+  background: var(--glass-overlay-background);
+  -webkit-backdrop-filter: blur(var(--glass-overlay-blur));
+  backdrop-filter: blur(var(--glass-overlay-blur));
 }
 
 .modal-dialog {
@@ -1728,10 +1860,12 @@ button {
   width: min(520px, 100%);
   max-height: calc(100dvh - 40px);
   overflow: auto;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
+  background: var(--glass-background-strong);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(130%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(130%);
   animation: modal-in var(--duration-normal) var(--ease-standard);
 }
 
@@ -1791,9 +1925,9 @@ button {
   gap: 10px;
   margin-top: 8px;
   padding: 16px 22px 20px;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--glass-border);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: #fbfcfe;
+  background: var(--glass-background);
 }
 
 /* --------------------------------------------------------------------------
@@ -1806,10 +1940,13 @@ button {
   z-index: var(--z-toast);
   max-width: min(360px, calc(100vw - 32px));
   padding: 11px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-md);
-  background: #173957;
+  background: var(--glass-toast-background);
   color: #ffffff;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(130%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(130%);
   font-size: var(--font-size-sm);
   line-height: 1.5;
   opacity: 0;
@@ -1854,6 +1991,40 @@ button {
 .placeholder-title {
   color: var(--color-text);
   font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   18.1 Glassmorphism fallback · PROPOSED
+   When backdrop-filter is unsupported, raise surface opacity to near-solid
+   so text contrast and layer hierarchy remain intact.
+   -------------------------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-header,
+  .provenance,
+  .card,
+  .modal-dialog,
+  .dropdown-menu,
+  .btn-secondary {
+    background: var(--glass-fallback-background-strong);
+  }
+
+  .modal-foot,
+  .header-chip,
+  .btn-ghost:hover {
+    background: var(--glass-fallback-background);
+  }
+
+  .toast {
+    background: #173957;
+  }
+
+  .modal-backdrop {
+    background: rgba(16, 38, 60, 0.56);
+  }
+
+  .input {
+    background: var(--glass-fallback-background);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -2006,6 +2177,10 @@ button {
 
   .filter-actions {
     padding-bottom: 0;
+  }
+
+  .dropdown-menu {
+    min-width: 200px;
   }
 
   .modal {
