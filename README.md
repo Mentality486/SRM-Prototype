@@ -24,6 +24,7 @@
 - [assets/ming-logo.svg](./assets/ming-logo.svg) — 用户提供的 MING 品牌 Logo
 - [design/STYLE_GUIDE.md](./design/STYLE_GUIDE.md) — 品牌色、布局、组件规范
 - [旧版首页视觉稿](./design/srm-dashboard-prototype.svg) — 初版首页视觉稿
+- [design/PAGE_INVENTORY_TEMPLATE.md](./design/PAGE_INVENTORY_TEMPLATE.md) — 真实系统只读采集的页面清单模板（当前采集状态：BLOCKED，全部页面默认 UNVERIFIED）
 
 ## 重要说明
 1. 所有业务记录、指标、供应商名称、金额、审批节点均为演示数据。
