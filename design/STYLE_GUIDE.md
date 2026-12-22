@@ -827,3 +827,8 @@ window.SRM_DEMO_DATA = Object.freeze({
 - A/B 节新增的通用细则（如移动端输入字号 ≥16px、触控 44px、加载中按钮等）为 PROPOSED 建议，落地时需实测可读性/可用性并记录调整。
 - 7 类页面模式需 Prototyper 以通用组件和纯 DEMO 数据先行验证；真实页面制作须待 D.1 第 1–2 步完成并获 PM 批准。
 - 不修改任何既有品牌资产、10 个 BASELINE 品牌色、证据规则、Glass/Wave 1/Wave 2/BLOCKED 条款；后续修订以追加 PROPOSED 说明或独立章节进行。
+
+## 真实功能映射矩阵（R3 索引）
+
+- 真实系统 46 个叶子页面的逐页功能映射、全局总览、新 UI 信息架构建议、设计差异/待 owner 确认清单与未验证清单，见 [design/FUNCTION_MAPPING_MATRIX.md](./FUNCTION_MAPPING_MATRIX.md)（R3 · V2 增量更新，已并入 Researcher 第二轮只读补采证据：详情 20/20、新增/配置弹窗 35 页 + 1 配置抽屉、更多菜单 11/11、筛选下拉选项 36 页；新 UI 均为 PROPOSED，未验证项标 UNVERIFIED/TBD）。
+- 该矩阵是本文件 B 节页面模式与页面级交付（`design/PAGE_INVENTORY_TEMPLATE.md` §9）的真实证据输入；在 owner 确认 §1.4 待确认项之前，不因该矩阵修改本文件既有品牌/BASELINE/Glass/Wave 1/Wave 2/BLOCKED/设计准备条款。
