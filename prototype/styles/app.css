@@ -58,6 +58,13 @@ body.is-scroll-locked {
   pointer-events: none;
 }
 
+/* Form feedback nodes are toggled with the hidden attribute; the component
+   classes set display:flex, which would otherwise override UA [hidden]. */
+.field-error[hidden],
+.field-success[hidden] {
+  display: none;
+}
+
 /* Desktop toast: keep clear of the page action row (ends at y ≈ 148px). */
 @media (min-width: 1081px) {
   .toast {

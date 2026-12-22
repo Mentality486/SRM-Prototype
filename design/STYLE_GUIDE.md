@@ -156,7 +156,7 @@
 - 视图：`data-view="foundation"` 与 `data-view="placeholder"` 为视图面板；导航项使用 `data-nav`、`data-view-target`、`data-nav-id`、`data-nav-group`；`data-action="set-view"` + `data-view-target` 用于按钮切视图。
 - 动作：`data-action="toggle-sidebar"`、`data-action="close-sidebar"`、`data-action="open-modal"`（可带 `data-modal-target="demo-modal"`）、`data-action="close-modal"`、`data-action="show-toast"`（可带 `data-toast-message`）。
 - 节点：`#app-shell`、`#sidebar`、`#sidebar-backdrop`、`#app-header`、`#main-content`、`#demo-modal`、`#toast`；状态类 `is-active`、`is-collapsed`、`is-sidebar-open`、`is-open`、`is-visible`。
-- 原型内仅包含一个最小离线 demo 脚本（`data-demo-script`）用于本地预览；无网络请求、无本地存储、无凭据/Cookie/Token。Prototyper 可替换或扩展该脚本，但应保持上述 hook 稳定。
+- 原型内仅包含一个最小离线 demo 脚本（`data-demo-script`）用于本地预览；无网络请求、无本地存储、无凭据/Cookie/Token。当前交互脚本已由 app.js 实现；应保持上述 hook 稳定。
 
 ### 9. 边界与待确认事项
 
@@ -217,3 +217,45 @@
   - 菜单项：`.dropdown-item`、`role="menuitem"`、`data-dropdown-item`（按钮）
   - 打开时移除 `hidden` 并设 `data-open="true"`、`aria-expanded="true"`；菜单项的 hover / focus-visible 已定义为浅蓝底与信息文字色，方向键/Home/End/Enter/Space、Esc/点击外部关闭与选中态已由 app.js 实现。
 - 边界：Dropdown 开合、键盘（方向键/Home/End/Enter/Space）、Esc/外部点击关闭、选中更新 label 与示例 Toast 已由 app.js 实现为静态演示；其余 glass 参数仍为 PROPOSED 待 owner 确认。
+
+## Wave 1 基础组件补充（PROPOSED · 2026-12-22 · 未正式批准）
+
+> 本节新增的 Drawer、Loading/Skeleton、No-result、表单校验样式与相关 Tokens 均为 **PROPOSED**，未正式批准；不修改既有品牌资产条款、10 个 BASELINE 品牌色数值、既有排版/间距/组件规范与 Glassmorphism 条款。实现位于 `prototype/styles/tokens.css`、`prototype/styles/foundation.css` 与 `prototype/index.html`；交互逻辑已由 app.js 接入（静态演示）。
+
+### 1. 新增 Tokens（PROPOSED）
+
+| Token | 值 | 用途 |
+|---|---|---|
+| `--z-drawer` | `45` | 抽屉层级：高于 Sidebar(40) / Header(20)，低于 Modal(50) / Toast(60) |
+| `--layout-drawer-w` | `420px` | 桌面端右侧抽屉宽度；≤760px 使用 `100vw` |
+| `--glass-blur-drawer` | `13px` | 抽屉面板局部模糊（12–14px 范围） |
+| `--glass-drawer-shadow` | `-18px 0 48px rgba(20,45,73,.18), inset 0 1px 0 var(--glass-highlight)` | 抽屉左侧投影与顶部内高光 |
+| `--skeleton-base` / `--skeleton-highlight` / `--skeleton-duration` | `rgba(20,45,73,.07)` / `rgba(255,255,255,.60)` / `1.8s` | 骨架屏底色 / 高光 / 周期 |
+| `--focus-ring-success` | `0 0 0 3px rgba(21,155,114,.20)` | 成功态输入聚焦环 |
+
+### 2. Drawer（右侧抽屉）规范
+
+- **尺寸与布局**：固定右侧；桌面宽度 420px（`--layout-drawer-w`），≤760px 全宽 `100vw`、无圆角、无左边框，不溢出视口；高度 `100dvh`；内部 `.drawer-body` 独立纵向滚动，头部/底部固定。
+- **表面**：复用 `--glass-background-strong`、`--glass-border`、`--glass-highlight` 与 `--glass-blur-drawer`（13px）局部模糊 + `--glass-drawer-shadow`；左侧圆角 16px（移动端 0）。遮罩复用 `--glass-overlay-background` + `--glass-overlay-blur`（7px），同时输出 `-webkit-backdrop-filter` 并在 `@supports not` 下降级为近实色。
+- **层级**：`--z-drawer: 45`，位于 Sidebar/Header 之上、Modal 与 Toast 之下；打开时需锁定 body 滚动（复用 `is-scroll-locked`）。
+- **焦点**：打开时焦点进入关闭按钮或首个可聚焦元素；焦点陷阱限制在 `.drawer` 内；Esc、遮罩点击、关闭/取消按钮可关闭；关闭后焦点回到触发按钮。
+- **状态契约**：触发按钮 `[data-action="open-drawer"][data-drawer-target="demo-drawer"][aria-haspopup="dialog"][aria-controls="demo-drawer"][aria-expanded="false|true"]`；根 `#demo-drawer.drawer[role="dialog"][aria-modal="true"][aria-labelledby="demo-drawer-title"][aria-describedby="demo-drawer-desc"][hidden][data-open="false|true"]`；遮罩 `.drawer-backdrop[data-action="close-drawer"][data-drawer-backdrop]`；关闭按钮与底部取消/确认均 `data-action="close-drawer"`（确认可带 `data-toast-message`）。打开：移除 `hidden`、添加 `.is-open`、设 `data-open="true"`、同步 `aria-expanded="true"`；关闭反向执行。CSS 同时兼容 `.is-open` 或 `data-open="true"` 任一状态显示面板。
+- **内容边界**：内容仅中性示例字段/选择/文本域；底部操作标注“静态演示，不执行真实操作”，不编造真实业务。
+
+### 3. Loading / Skeleton 与 No-result 规范
+
+- **Loading（`[data-demo="loading"]` 表格骨架、`[data-demo="loading-inline"]` 小型 spinner）**：仅用于数据加载中占位；骨架条采用低对比 `--skeleton-base` / `--skeleton-highlight` 柔和 shimmer（`--skeleton-duration: 1.8s`），克制不闪动；容器使用 `role="status"` + `aria-label` / `aria-busy="true"`，装饰骨架 `aria-hidden="true"`；`prefers-reduced-motion: reduce` 下关闭动画并保留静态底色。
+- **No-result（`[data-demo="no-result"]`）**：用于“已有筛选条件但无匹配结果”，区别于通用 Empty State（首次无数据）；标题与说明使用中性“（示例）”文案，重置按钮 `[data-demo-action="reset-no-result"]` 当前仅触发示例 Toast（`data-action="show-toast"`），不代表真实查询或真实业务结果。
+- 两个状态在基础组件区静态同时展示，供验收参考；当前为静态同时展示，未执行真实业务数据切换。
+
+### 4. 表单校验（Form validation）规范
+
+- **结构**：`form[data-form="demo-validation"][novalidate]`；字段 `name` 为 `demoName` / `demoType` / `demoCode` / `demoNote`；必填标签使用 `.required-mark` 星号（装饰性 `aria-hidden="true"`），控件保留 `required` / `aria-required="true"`。
+- **状态**：默认（neutral）→ 错误 `.field.is-error`（`--color-danger` 边框 + `.field-error` `--color-danger-text` 文案）→ 成功 `.field.is-success`（`--color-success` 边框 + `--focus-ring-success` 聚焦环 + `.field-success` `--color-success-text` 文案）；帮助文案 `.field-hint` 位于输入框下方。示例同时展示错误态（示例名称）与成功态（示例类型），均为 UI 演示。
+- **可访问性**：错误容器 `[data-error-for="demoName"]` 使用 `role="alert"`，成功容器 `[data-success-for="demoType"]`，控件通过 `aria-describedby` 关联帮助与错误/成功文案；错误控件设置 `aria-invalid="true"`；键盘 focus-visible 保持既有 `--focus-ring` 或状态色焦点环；提交/重置按钮 `[data-form-submit]` / `[data-form-reset]` 保持可聚焦。实际校验与提交阻止已由 app.js 接入（静态演示，不提交真实数据）。
+- **文案边界**：所有标签、选项与提示均为中性示例，不连接真实接口，不使用真实供应商/合同等业务数据。
+
+### 5. 边界
+
+- 所有新增 Token 与组件均为 PROPOSED，未正式批准；不改既有品牌/BASELINE/Glass 条款；不改 README、assets、根目录 `index.html`、`design/PAGE_INVENTORY_TEMPLATE.md` 与 `design/srm-dashboard-prototype.svg`。
+- Drawer 开合/焦点陷阱/滚动锁、表单校验与提交阻止、No-result reset 已由 app.js 接入；Loading 与 No-result 为静态同时展示（不执行真实业务数据切换）。

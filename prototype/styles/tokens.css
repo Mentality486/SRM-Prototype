@@ -200,4 +200,22 @@
   /* Sidebar edge / glow (sidebar stays opaque deep navy) · PROPOSED */
   --glass-sidebar-glow: rgba(40, 120, 237, 0.14);
   --glass-sidebar-edge: rgba(255, 255, 255, 0.08);
+
+  /* ------------------------------------------------------------------------
+     9. Wave 1 supplements · PROPOSED (Drawer / Loading / Form validation)
+     ------------------------------------------------------------------------
+     All values are PROPOSED, not approved final spec.
+       - Drawer panel blur stays in the 12–14px local-blur range.
+       - Skeleton shimmer is deliberately soft and respects reduced motion.
+     ------------------------------------------------------------------------ */
+  --z-drawer: 45;
+  --layout-drawer-w: 420px;
+  --glass-blur-drawer: 13px;
+  --glass-drawer-shadow: -18px 0 48px rgba(20, 45, 73, 0.18), inset 0 1px 0 var(--glass-highlight);
+
+  --skeleton-base: rgba(20, 45, 73, 0.07);
+  --skeleton-highlight: rgba(255, 255, 255, 0.60);
+  --skeleton-duration: 1.8s;
+
+  --focus-ring-success: 0 0 0 3px rgba(21, 155, 114, 0.20);
 }

@@ -670,6 +670,59 @@
                 <p class="hint">轻量玻璃菜单面板，默认隐藏；触发器使用 aria-haspopup="menu" / aria-expanded / aria-controls，菜单 #demo-dropdown-menu 使用 role="menu" 与 hidden / data-open；菜单项为 role="menuitem" 按钮。开合、键盘导航、点击外部/Esc 关闭与选中态已由 app.js 接入（静态示例），选项文字均为中性 UI 示例。</p>
               </div>
 
+              <!-- Form · validation demo (PROPOSED) -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Form · 表单校验</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <p class="hint" style="margin-top: 0;">仅 UI 演示，不连接真实接口；同时展示必填、帮助文案、错误态与成功态样式，实际校验逻辑与提交阻止已由 app.js 接入（静态演示，不提交真实数据）。</p>
+                <form class="form-demo" data-form="demo-validation" novalidate>
+                  <div class="form-demo-grid">
+                    <div class="field is-error">
+                      <label for="demo-form-name">示例名称 <span class="required-mark" aria-hidden="true">*</span></label>
+                      <input class="input" id="demo-form-name" name="demoName" type="text" placeholder="请输入示例名称" required aria-required="true" aria-invalid="true" aria-describedby="demo-form-name-help demo-form-name-error">
+                      <p class="field-hint" id="demo-form-name-help">必填：示例帮助文案，说明字段用途。</p>
+                      <p class="field-error" id="demo-form-name-error" data-error-for="demoName" role="alert">
+                        <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+                        <span>请输入示例名称（示例错误提示）</span>
+                      </p>
+                    </div>
+                    <div class="field is-success">
+                      <label for="demo-form-type">示例类型 <span class="required-mark" aria-hidden="true">*</span></label>
+                      <div class="select-shell">
+                        <select class="input select" id="demo-form-type" name="demoType" required aria-required="true" aria-describedby="demo-form-type-success">
+                          <option value="">请选择示例类型</option>
+                          <option value="a" selected>示例类型 A</option>
+                          <option value="b">示例类型 B</option>
+                          <option value="c">示例类型 C</option>
+                        </select>
+                        <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                      </div>
+                      <p class="field-success" id="demo-form-type-success" data-success-for="demoType">
+                        <svg class="icon" aria-hidden="true"><use href="#i-check-square"></use></svg>
+                        <span>示例类型已选择（示例成功提示）</span>
+                      </p>
+                    </div>
+                    <div class="field">
+                      <label for="demo-form-code">示例编码</label>
+                      <input class="input" id="demo-form-code" name="demoCode" type="text" placeholder="选填，请输入示例编码" aria-describedby="demo-form-code-help">
+                      <p class="field-hint" id="demo-form-code-help">选填字段：帮助文案示例，不影响提交演示。</p>
+                    </div>
+                    <div class="field">
+                      <label for="demo-form-note">补充说明</label>
+                      <textarea class="input textarea" id="demo-form-note" name="demoNote" rows="3" placeholder="选填，请输入示例说明" aria-describedby="demo-form-note-help"></textarea>
+                      <p class="field-hint" id="demo-form-note-help">选填字段：可输入多行示例文本。</p>
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button class="btn btn-primary" type="submit" data-form-submit>提交示例</button>
+                    <button class="btn btn-secondary" type="reset" data-form-reset>重置</button>
+                    <span class="form-demo-note">仅 UI 演示，不连接真实接口</span>
+                  </div>
+                </form>
+              </div>
+
               <!-- Tag & Alerts -->
               <div class="spec-grid spec-grid--2">
                 <div class="card">
@@ -776,6 +829,68 @@
                 <p class="hint">表格列与内容均为中性占位；真实 SRM 字段、列宽与操作需在真实采集后另行确认（UNVERIFIED）。</p>
               </div>
 
+              <!-- Loading & No-result states (PROPOSED) -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Loading &amp; No-result · 加载与无结果</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <div class="state-demo-grid">
+                  <div class="state-demo">
+                    <div class="state-demo-head">
+                      <h4>加载态示例（演示）</h4>
+                      <span class="tag tag-neutral"><span class="tag-dot" aria-hidden="true"></span>Loading</span>
+                    </div>
+                    <div class="skeleton-table" data-demo="loading" role="status" aria-label="加载态示例（演示）" aria-busy="true">
+                      <div class="skeleton-row skeleton-row--head" aria-hidden="true">
+                        <span class="skeleton" style="--skeleton-w: 72%"></span>
+                        <span class="skeleton" style="--skeleton-w: 60%"></span>
+                        <span class="skeleton" style="--skeleton-w: 82%"></span>
+                        <span class="skeleton" style="--skeleton-w: 54%"></span>
+                      </div>
+                      <div class="skeleton-row" aria-hidden="true">
+                        <span class="skeleton" style="--skeleton-w: 86%"></span>
+                        <span class="skeleton" style="--skeleton-w: 70%"></span>
+                        <span class="skeleton" style="--skeleton-w: 64%"></span>
+                        <span class="skeleton" style="--skeleton-w: 42%"></span>
+                      </div>
+                      <div class="skeleton-row" aria-hidden="true">
+                        <span class="skeleton" style="--skeleton-w: 78%"></span>
+                        <span class="skeleton" style="--skeleton-w: 58%"></span>
+                        <span class="skeleton" style="--skeleton-w: 72%"></span>
+                        <span class="skeleton" style="--skeleton-w: 50%"></span>
+                      </div>
+                      <div class="skeleton-row" aria-hidden="true">
+                        <span class="skeleton" style="--skeleton-w: 68%"></span>
+                        <span class="skeleton" style="--skeleton-w: 76%"></span>
+                        <span class="skeleton" style="--skeleton-w: 56%"></span>
+                        <span class="skeleton" style="--skeleton-w: 46%"></span>
+                      </div>
+                    </div>
+                    <div class="loading-inline" data-demo="loading-inline" role="status" aria-live="polite">
+                      <span class="spinner" aria-hidden="true"></span>
+                      <span>加载中…（演示）</span>
+                    </div>
+                    <p class="hint">表格骨架与小型 spinner 仅作加载占位；动效克制并支持 prefers-reduced-motion。</p>
+                  </div>
+                  <div class="state-demo">
+                    <div class="state-demo-head">
+                      <h4>无结果示例（演示）</h4>
+                      <span class="tag tag-neutral"><span class="tag-dot" aria-hidden="true"></span>No-result</span>
+                    </div>
+                    <div class="empty-state no-result" data-demo="no-result" role="status">
+                      <div class="empty-icon" aria-hidden="true">
+                        <svg class="icon"><use href="#i-search"></use></svg>
+                      </div>
+                      <h3>未找到匹配结果（示例）</h3>
+                      <p>没有符合当前示例条件的记录。请调整或重置示例筛选条件后重试；此状态区别于通用空态。</p>
+                      <button class="btn btn-secondary btn-sm" type="button" data-action="show-toast" data-toast-message="示例反馈：重置示例筛选（静态演示，不执行真实查询）" data-demo-action="reset-no-result">重置示例筛选</button>
+                    </div>
+                    <p class="hint">No-result 用于有筛选条件但无匹配结果的场景；通用空态用于首次无数据。</p>
+                  </div>
+                </div>
+              </div>
+
               <!-- Empty state & modal trigger -->
               <div class="spec-grid spec-grid--2">
                 <div class="card">
@@ -811,6 +926,22 @@
                   </div>
                   <p class="hint">弹窗内仅包含示例字段与示例选择，不含真实业务内容。</p>
                 </div>
+              </div>
+
+              <!-- Drawer trigger (PROPOSED) -->
+              <div class="card">
+                <div class="card-head">
+                  <h3>Drawer · 右侧抽屉</h3>
+                  <span class="badge badge-proposed">PROPOSED</span>
+                </div>
+                <p class="hint" style="margin-top: 0;">右侧滑入的通用抽屉示例，根节点 <code>#demo-drawer</code> 默认隐藏；由 <code>data-action="open-drawer"</code> / <code>data-action="close-drawer"</code> 接入开合，遮罩点击与 Esc 可关闭。</p>
+                <div class="sample-grid" style="margin-top: 14px;">
+                  <div class="sample">
+                    <button class="btn btn-primary" type="button" data-action="open-drawer" data-drawer-target="demo-drawer" aria-haspopup="dialog" aria-controls="demo-drawer" aria-expanded="false">打开演示抽屉</button>
+                    <span class="sample-caption">data-action="open-drawer"</span>
+                  </div>
+                </div>
+                <p class="hint">抽屉内仅包含示例字段与示例选择，不含真实业务内容；按钮为静态演示，不执行真实操作。</p>
               </div>
             </section>
 
@@ -955,7 +1086,7 @@
         </button>
       </header>
       <div class="modal-body">
-        <p class="modal-desc" id="demo-modal-desc">静态结构示例，默认隐藏；打开、关闭与遮罩点击通过 data-action hook 接入，供 Prototyper 后续扩展。</p>
+        <p class="modal-desc" id="demo-modal-desc">静态结构示例，默认隐藏；打开、关闭、焦点陷阱与遮罩点击已由 app.js 接入，仅作 UI 演示。</p>
         <div class="field">
           <label for="demo-modal-field">示例字段</label>
           <input class="input" id="demo-modal-field" type="text" placeholder="请输入示例内容">
@@ -974,6 +1105,58 @@
       <footer class="modal-foot">
         <button class="btn btn-secondary" type="button" data-action="close-modal">取消</button>
         <button class="btn btn-primary" type="button" data-action="close-modal" data-toast-message="示例反馈：弹窗确认已触发（静态原型）">确认</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================ DEMO DRAWER ============================ -->
+  <div class="drawer" id="demo-drawer" data-open="false" role="dialog" aria-modal="true" aria-labelledby="demo-drawer-title" aria-describedby="demo-drawer-desc" hidden>
+    <div class="drawer-backdrop" data-action="close-drawer" data-drawer-backdrop aria-hidden="true"></div>
+    <div class="drawer-panel">
+      <header class="drawer-head">
+        <div>
+          <p class="drawer-kicker">DRAWER · DEMO</p>
+          <h2 id="demo-drawer-title">演示抽屉</h2>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-drawer" aria-label="关闭抽屉">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="drawer-body">
+        <p class="drawer-desc" id="demo-drawer-desc">右侧滑入的通用抽屉示例，默认隐藏；用于展示抽屉层级、内部滚动与毛玻璃表面，不包含真实业务数据。</p>
+        <div class="notice notice-info">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div class="notice-body">
+            <strong>静态演示</strong>
+            <span>抽屉内字段与按钮仅用于视觉验收；开合、焦点陷阱、Esc/遮罩关闭与滚动锁已由 app.js 接入。</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="demo-drawer-field">示例字段</label>
+          <input class="input" id="demo-drawer-field" type="text" placeholder="请输入示例内容">
+        </div>
+        <div class="field">
+          <label for="demo-drawer-type">示例类型</label>
+          <div class="select-shell">
+            <select class="input select" id="demo-drawer-type">
+              <option>示例选项 A</option>
+              <option>示例选项 B</option>
+              <option>示例选项 C</option>
+            </select>
+            <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </div>
+        </div>
+        <div class="field">
+          <label for="demo-drawer-note">补充说明</label>
+          <textarea class="input textarea" id="demo-drawer-note" rows="4" placeholder="选填，请输入示例说明"></textarea>
+        </div>
+      </div>
+      <footer class="drawer-foot">
+        <span class="drawer-foot-note">静态演示，不执行真实操作</span>
+        <div class="drawer-actions">
+          <button class="btn btn-secondary" type="button" data-action="close-drawer">取消</button>
+          <button class="btn btn-primary" type="button" data-action="close-drawer" data-toast-message="示例反馈：抽屉确认已触发（静态演示，不执行真实操作）">确认示例</button>
+        </div>
       </footer>
     </div>
   </div>

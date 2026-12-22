@@ -5,7 +5,10 @@
      - desktop sidebar collapse / mobile drawer (backdrop, close button, Esc)
      - design-foundation view <-> generic UNVERIFIED placeholder view
      - demo modal (focus management, focus trap, scroll lock)
+     - right-side drawer (open/close, focus trap, shared scroll lock)
      - dropdown menu (click/keyboard, outside/Esc close, selection label)
+     - demo form validation (required/format, error/success, reset)
+     - loading / no-result demo actions
      - demo toast (auto-hide, hidden while mobile drawer is open)
    Offline only: no network, storage, cookies, tokens or real data writes.
    ========================================================================== */
@@ -24,6 +27,34 @@
   var toastTimer = null;
   var modalOpeners = typeof WeakMap === 'function' ? new WeakMap() : null;
   var fallbackModalOpener = null;
+  var drawerOpeners = typeof WeakMap === 'function' ? new WeakMap() : null;
+  var fallbackDrawerOpener = null;
+  var formBaseDescribedBy = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+  var DEMO_FORM_FIELDS = ['demoName', 'demoType', 'demoCode', 'demoNote'];
+  var DEMO_FORM_MESSAGES = {
+    demoName: {
+      error: '请输入示例名称（示例错误提示）',
+      success: '示例名称已填写（示例成功提示）'
+    },
+    demoType: {
+      error: '请选择示例类型（示例错误提示）',
+      success: '示例类型已选择（示例成功提示）'
+    },
+    demoCode: {
+      error: '示例编码格式不正确：需为 3–20 位字母、数字或连字符（示例提示）',
+      success: '示例编码格式正确（示例成功提示）'
+    },
+    demoNote: {
+      success: '补充说明已填写（示例成功提示）'
+    }
+  };
+  var DEMO_FORM_FEEDBACK_IDS = {
+    demoName: { error: 'demo-form-name-error', success: 'demo-form-name-success' },
+    demoType: { error: 'demo-form-type-error', success: 'demo-form-type-success' },
+    demoCode: { error: 'demo-form-code-error', success: 'demo-form-code-success' },
+    demoNote: { success: 'demo-form-note-success' }
+  };
 
   function isMobile() {
     return !!(mobileQuery && mobileQuery.matches);
@@ -65,8 +96,9 @@
   function syncScrollLock() {
     if (!document.body) return;
     var modalOpen = !!document.querySelector('.modal.is-open');
-    var drawerOpen = isMobile() && !!shell && shell.classList.contains('is-sidebar-open');
-    document.body.classList.toggle('is-scroll-locked', modalOpen || drawerOpen);
+    var sideDrawerOpen = !!document.querySelector('.drawer.is-open');
+    var mobileSidebarOpen = isMobile() && !!shell && shell.classList.contains('is-sidebar-open');
+    document.body.classList.toggle('is-scroll-locked', modalOpen || sideDrawerOpen || mobileSidebarOpen);
   }
 
   function syncSidebarA11y() {
@@ -96,6 +128,13 @@
 
   function openMobileDrawer() {
     if (!shell) return;
+    // Mutual exclusion: close other overlays before opening the mobile sidebar.
+    getOpenDrawers().forEach(function (drawer) {
+      closeDrawer(null, { restoreFocus: false });
+    });
+    if (document.querySelector('.modal.is-open')) {
+      closeModal(null, { restoreFocus: false });
+    }
     // The toast layer sits above the drawer; hide it so it never covers the
     // drawer footer/status card on narrow screens.
     hideToast();
@@ -173,6 +212,10 @@
     if (!target || !target.classList.contains('modal')) return;
 
     if (!target.classList.contains('is-open')) {
+      // Mutual exclusion: close the right-side drawer before opening the modal.
+      getOpenDrawers().forEach(function (drawer) {
+        closeDrawer(null, { restoreFocus: false });
+      });
       var opener = trigger || document.activeElement;
       if (modalOpeners && opener && opener !== document.body) {
         modalOpeners.set(target, opener);
@@ -197,7 +240,7 @@
     focusTarget.focus();
   }
 
-  function closeModal(trigger) {
+  function closeModal(trigger, options) {
     var openModals = document.querySelectorAll('.modal.is-open');
     if (!openModals.length) return;
 
@@ -214,7 +257,8 @@
     target.hidden = true;
     syncModalTriggerState(target);
 
-    if (opener && typeof opener.focus === 'function' && isConnected(opener)) {
+    var restoreFocus = !options || options.restoreFocus !== false;
+    if (restoreFocus && opener && typeof opener.focus === 'function' && isConnected(opener)) {
       opener.focus();
     }
 
@@ -250,6 +294,128 @@
     } else if (!event.shiftKey && active === last) {
       event.preventDefault();
       first.focus();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Right-side Drawer · open / close, focus management, focus trap
+     Shares the body scroll lock with Modal / mobile sidebar via syncScrollLock.
+     ------------------------------------------------------------------------ */
+  function getOpenDrawers() {
+    return Array.prototype.slice.call(document.querySelectorAll('.drawer.is-open'));
+  }
+
+  function syncDrawerTriggerState(drawer) {
+    if (!drawer) return;
+    var drawerId = drawer.id;
+    var isOpen = drawer.classList.contains('is-open');
+    document.querySelectorAll('[data-action="open-drawer"]').forEach(function (btn) {
+      var targetId = btn.dataset.drawerTarget || 'demo-drawer';
+      if (targetId === drawerId) {
+        btn.setAttribute('aria-expanded', String(isOpen));
+      }
+    });
+  }
+
+  function openDrawer(targetId, trigger) {
+    var target = document.getElementById(targetId || 'demo-drawer');
+    if (!target || !target.classList.contains('drawer')) return;
+
+    if (!target.classList.contains('is-open')) {
+      // Mutual exclusion: close Modal / mobile sidebar before opening Drawer.
+      if (document.querySelector('.modal.is-open')) {
+        closeModal(null, { restoreFocus: false });
+      }
+      if (isMobile() && shell && shell.classList.contains('is-sidebar-open')) {
+        closeSidebar({ restoreFocus: false });
+      }
+      var opener = trigger || document.activeElement;
+      if (drawerOpeners && opener && opener !== document.body) {
+        drawerOpeners.set(target, opener);
+      } else if (!drawerOpeners && opener && opener !== document.body) {
+        fallbackDrawerOpener = opener;
+      }
+
+      target.hidden = false;
+      target.dataset.open = 'true';
+      target.classList.add('is-open');
+      syncDrawerTriggerState(target);
+      syncScrollLock();
+    }
+
+    var focusables = getFocusable(target);
+    var focusTarget = target.querySelector('[data-autofocus]') || focusables[0];
+    if (!focusTarget) {
+      var panel = target.querySelector('.drawer-panel') || target;
+      if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '-1');
+      focusTarget = panel;
+    }
+    focusTarget.focus();
+  }
+
+  function closeDrawer(trigger, options) {
+    var openDrawers = getOpenDrawers();
+    if (!openDrawers.length) return;
+
+    var target = openDrawers[openDrawers.length - 1];
+    var opener = drawerOpeners ? drawerOpeners.get(target) : fallbackDrawerOpener;
+    if (drawerOpeners) {
+      drawerOpeners.delete(target);
+    } else {
+      fallbackDrawerOpener = null;
+    }
+
+    target.classList.remove('is-open');
+    target.dataset.open = 'false';
+    target.hidden = true;
+    syncDrawerTriggerState(target);
+
+    var restoreFocus = !options || options.restoreFocus !== false;
+    if (restoreFocus && opener && typeof opener.focus === 'function' && isConnected(opener)) {
+      opener.focus();
+    }
+
+    syncScrollLock();
+
+    var message = trigger && trigger.dataset ? trigger.dataset.toastMessage : '';
+    if (message) showToast(message);
+  }
+
+  function trapDrawerFocus(event) {
+    var drawer = getOpenDrawers().pop();
+    if (!drawer) return;
+
+    var focusables = getFocusable(drawer);
+    if (!focusables.length) {
+      event.preventDefault();
+      return;
+    }
+
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    var active = document.activeElement;
+
+    if (!drawer.contains(active)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+      return;
+    }
+
+    if (event.shiftKey && active === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function trapActiveOverlayFocus(event) {
+    // Topmost overlay wins: Modal (50) > Drawer (45) > mobile sidebar.
+    if (document.querySelector('.modal.is-open')) {
+      trapModalFocus(event);
+    } else if (getOpenDrawers().length) {
+      trapDrawerFocus(event);
     }
   }
 
@@ -483,6 +649,243 @@
   }
 
   /* ------------------------------------------------------------------------
+     Form validation demo · static only (no network, no storage, no writes)
+     Rules:
+       demoName : required (trimmed value must be non-empty)
+       demoType : required (must select a non-empty option)
+       demoCode : optional; if filled must match /^[A-Za-z0-9-]{3,20}$/
+       demoNote : optional (no format restriction)
+     ------------------------------------------------------------------------ */
+  function getDemoForm(form) {
+    if (!form) return null;
+    return form.matches && form.matches('form[data-form="demo-validation"]') ? form : null;
+  }
+
+  function getDemoFeedbackId(name, type) {
+    var map = DEMO_FORM_FEEDBACK_IDS[name];
+    return map ? map[type] || '' : '';
+  }
+
+  function ensureDemoFeedback(form, name, type) {
+    var existing = form.querySelector('[data-' + type + '-for="' + name + '"]');
+    if (existing) return existing;
+
+    var control = form.elements[name];
+    var wrapper = control && control.closest ? control.closest('.field') : null;
+    if (!wrapper) return null;
+
+    var node = document.createElement('p');
+    node.className = type === 'error' ? 'field-error' : 'field-success';
+    var id = getDemoFeedbackId(name, type);
+    if (id) node.id = id;
+    node.setAttribute('data-' + type + '-for', name);
+    if (type === 'error') node.setAttribute('role', 'alert');
+
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', type === 'error' ? '#i-alert' : '#i-check-square');
+    svg.appendChild(use);
+
+    var span = document.createElement('span');
+    node.appendChild(svg);
+    node.appendChild(span);
+    wrapper.appendChild(node);
+    return node;
+  }
+
+  function setDemoFeedback(form, name, type, message) {
+    var node = ensureDemoFeedback(form, name, type);
+    if (!node) return;
+    var textNode = node.querySelector('span');
+    if (textNode) {
+      textNode.textContent = message;
+    } else {
+      node.textContent = message;
+    }
+    node.hidden = false;
+  }
+
+  function hideDemoFeedback(form, name, type) {
+    var node = form.querySelector('[data-' + type + '-for="' + name + '"]');
+    if (node) node.hidden = true;
+  }
+
+  function rememberBaseDescribedBy(control) {
+    if (!control || !formBaseDescribedBy || formBaseDescribedBy.has(control)) return;
+    var raw = control.getAttribute('aria-describedby') || '';
+    var feedbackIds = [];
+    Object.keys(DEMO_FORM_FEEDBACK_IDS).forEach(function (key) {
+      var map = DEMO_FORM_FEEDBACK_IDS[key];
+      if (map.error) feedbackIds.push(map.error);
+      if (map.success) feedbackIds.push(map.success);
+    });
+    var base = raw.split(/\s+/).filter(function (id) {
+      return id && feedbackIds.indexOf(id) === -1;
+    });
+    formBaseDescribedBy.set(control, base.join(' '));
+  }
+
+  function syncDemoDescribedBy(form, control, name) {
+    if (!control) return;
+    rememberBaseDescribedBy(control);
+    var base = formBaseDescribedBy ? (formBaseDescribedBy.get(control) || '') : (control.getAttribute('aria-describedby') || '');
+    var ids = base ? base.split(/\s+/).filter(Boolean) : [];
+    var errorNode = form.querySelector('[data-error-for="' + name + '"]');
+    var successNode = form.querySelector('[data-success-for="' + name + '"]');
+    if (errorNode && !errorNode.hidden && errorNode.id && ids.indexOf(errorNode.id) === -1) ids.push(errorNode.id);
+    if (successNode && !successNode.hidden && successNode.id && ids.indexOf(successNode.id) === -1) ids.push(successNode.id);
+    if (ids.length) {
+      control.setAttribute('aria-describedby', ids.join(' '));
+    } else {
+      control.removeAttribute('aria-describedby');
+    }
+  }
+
+  function evaluateDemoField(name, value) {
+    var raw = value == null ? '' : String(value);
+    var trimmed = raw.trim();
+    var messages = DEMO_FORM_MESSAGES[name] || {};
+
+    if (name === 'demoName') {
+      if (!trimmed) return { status: 'error', message: messages.error };
+      return { status: 'success', message: messages.success };
+    }
+    if (name === 'demoType') {
+      if (!trimmed) return { status: 'error', message: messages.error };
+      return { status: 'success', message: messages.success };
+    }
+    if (name === 'demoCode') {
+      if (!trimmed) return { status: 'neutral', message: '' };
+      if (!/^[A-Za-z0-9-]{3,20}$/.test(trimmed)) return { status: 'error', message: messages.error };
+      return { status: 'success', message: messages.success };
+    }
+    if (name === 'demoNote') {
+      if (!trimmed) return { status: 'neutral', message: '' };
+      return { status: 'success', message: messages.success };
+    }
+    return { status: 'neutral', message: '' };
+  }
+
+  function applyDemoFieldState(form, name, state) {
+    var control = form.elements[name];
+    if (!control) return;
+    var wrapper = control.closest ? control.closest('.field') : null;
+    if (wrapper) {
+      wrapper.classList.toggle('is-error', state.status === 'error');
+      wrapper.classList.toggle('is-success', state.status === 'success');
+    }
+
+    if (state.status === 'error') {
+      control.setAttribute('aria-invalid', 'true');
+      hideDemoFeedback(form, name, 'success');
+      setDemoFeedback(form, name, 'error', state.message);
+    } else if (state.status === 'success') {
+      control.removeAttribute('aria-invalid');
+      hideDemoFeedback(form, name, 'error');
+      setDemoFeedback(form, name, 'success', state.message);
+    } else {
+      control.removeAttribute('aria-invalid');
+      hideDemoFeedback(form, name, 'error');
+      hideDemoFeedback(form, name, 'success');
+    }
+    syncDemoDescribedBy(form, control, name);
+  }
+
+  function clearDemoFieldState(form, name) {
+    var control = form.elements[name];
+    if (!control) return;
+    var wrapper = control.closest ? control.closest('.field') : null;
+    if (wrapper) {
+      wrapper.classList.remove('is-error');
+      wrapper.classList.remove('is-success');
+    }
+    control.removeAttribute('aria-invalid');
+    hideDemoFeedback(form, name, 'error');
+    hideDemoFeedback(form, name, 'success');
+    syncDemoDescribedBy(form, control, name);
+  }
+
+  function validateDemoForm(form) {
+    var firstInvalid = null;
+    DEMO_FORM_FIELDS.forEach(function (name) {
+      var control = form.elements[name];
+      if (!control) return;
+      var state = evaluateDemoField(name, control.value);
+      applyDemoFieldState(form, name, state);
+      if (state.status === 'error' && !firstInvalid) firstInvalid = control;
+    });
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function handleDemoFormSubmit(form) {
+    if (!validateDemoForm(form)) return;
+    // Static demo only: never submit, save, or call a network endpoint.
+    showToast('示例表单校验通过（静态演示，未提交真实数据）');
+  }
+
+  function resetDemoForm(form) {
+    DEMO_FORM_FIELDS.forEach(function (name) {
+      clearDemoFieldState(form, name);
+    });
+  }
+
+  function handleDemoFormFieldEvent(event) {
+    var target = event.target;
+    if (!target || target.nodeType !== 1) return;
+    var form = getDemoForm(target.form);
+    if (!form) return;
+    var name = target.name;
+    if (DEMO_FORM_FIELDS.indexOf(name) === -1) return;
+    var state = evaluateDemoField(name, target.value);
+    applyDemoFieldState(form, name, state);
+  }
+
+  function bindDemoForms() {
+    document.querySelectorAll('form[data-form="demo-validation"]').forEach(function (form) {
+      DEMO_FORM_FIELDS.forEach(function (name) {
+        var control = form.elements[name];
+        if (!control) return;
+        rememberBaseDescribedBy(control);
+        syncDemoDescribedBy(form, control, name);
+      });
+      form.addEventListener('input', handleDemoFormFieldEvent);
+      form.addEventListener('change', handleDemoFormFieldEvent);
+      form.addEventListener('reset', function () {
+        // Native reset restores default values after this event; clear demo
+        // validation state now and re-sync once defaults are applied.
+        resetDemoForm(form);
+        hideToast();
+        window.setTimeout(function () {
+          resetDemoForm(form);
+        }, 0);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Loading / No-result demo actions (static only)
+     ------------------------------------------------------------------------ */
+  function handleDemoAction(trigger) {
+    var action = trigger.dataset.demoAction;
+    if (action === 'reset-no-result') {
+      var noResult = document.querySelector('[data-demo="no-result"]');
+      if (noResult) {
+        noResult.hidden = false;
+        noResult.removeAttribute('hidden');
+      }
+      showToast(trigger.dataset.toastMessage || '示例反馈：重置示例筛选（静态演示，不执行真实查询）');
+      return true;
+    }
+    return false;
+  }
+
+  /* ------------------------------------------------------------------------
      Views & navigation · foundation <-> generic UNVERIFIED placeholder
      ------------------------------------------------------------------------ */
   function setView(viewName) {
@@ -588,6 +991,14 @@
       return;
     }
 
+    var demoActionTrigger = targetEl.closest('[data-demo-action]');
+    if (demoActionTrigger) {
+      if (handleDemoAction(demoActionTrigger)) {
+        event.preventDefault();
+        return;
+      }
+    }
+
     var trigger = targetEl.closest('[data-action]');
     if (!trigger) return;
 
@@ -608,6 +1019,12 @@
     } else if (action === 'close-modal') {
       event.preventDefault();
       closeModal(trigger);
+    } else if (action === 'open-drawer') {
+      event.preventDefault();
+      openDrawer(trigger.dataset.drawerTarget || 'demo-drawer', trigger);
+    } else if (action === 'close-drawer') {
+      event.preventDefault();
+      closeDrawer(trigger);
     } else if (action === 'show-toast') {
       event.preventDefault();
       showToast(trigger.dataset.toastMessage || '示例反馈（静态原型）');
@@ -621,7 +1038,7 @@
     if (handleDropdownKeydown(event)) return;
 
     if (event.key === 'Tab') {
-      trapModalFocus(event);
+      trapActiveOverlayFocus(event);
       return;
     }
 
@@ -630,6 +1047,12 @@
       if (modal) {
         event.preventDefault();
         closeModal(null);
+        return;
+      }
+      var openDrawers = getOpenDrawers();
+      if (openDrawers.length) {
+        event.preventDefault();
+        closeDrawer(null);
         return;
       }
       var openDropdowns = getOpenDropdowns();
@@ -647,10 +1070,15 @@
 
   function handleDocumentSubmit(event) {
     // Demo only: never perform a real submission / network request.
-    if (event.target && event.target.tagName === 'FORM') {
-      event.preventDefault();
-      showToast('示例反馈：静态原型不提交真实数据');
+    var form = event.target;
+    if (!form || form.tagName !== 'FORM') return;
+    event.preventDefault();
+    var demoForm = getDemoForm(form);
+    if (demoForm) {
+      handleDemoFormSubmit(demoForm);
+      return;
     }
+    showToast('示例反馈：静态原型不提交真实数据');
   }
 
   function init() {
@@ -662,6 +1090,19 @@
       var targetId = btn.dataset.modalTarget || 'demo-modal';
       btn.setAttribute('aria-controls', targetId);
       btn.setAttribute('aria-expanded', 'false');
+    });
+
+    document.querySelectorAll('[data-action="open-drawer"]').forEach(function (btn) {
+      var targetId = btn.dataset.drawerTarget || 'demo-drawer';
+      btn.setAttribute('aria-controls', targetId);
+      btn.setAttribute('aria-expanded', 'false');
+    });
+
+    document.querySelectorAll('.drawer').forEach(function (drawer) {
+      drawer.hidden = true;
+      drawer.dataset.open = 'false';
+      drawer.classList.remove('is-open');
+      syncDrawerTriggerState(drawer);
     });
 
     document.querySelectorAll('[data-dropdown]').forEach(function (dropdown) {
@@ -676,6 +1117,8 @@
       syncDropdownCardLayer(dropdown, false);
       syncDropdownSelectionFromLabel(dropdown);
     });
+
+    bindDemoForms();
 
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('keydown', handleDocumentKeydown);

@@ -817,7 +817,8 @@ button {
   backdrop-filter: blur(var(--glass-blur-card)) saturate(130%);
 }
 
-.card + .card {
+.card + .card,
+.spec-grid + .card {
   margin-top: 16px;
 }
 
@@ -1458,10 +1459,29 @@ button {
 }
 
 .field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
   margin: 0;
   color: var(--color-danger-text);
   font-size: 11px;
   line-height: 1.45;
+}
+
+.field-error .icon,
+.field-success .icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.textarea {
+  height: auto;
+  min-height: 96px;
+  padding: 9px 11px;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 .select-shell {
@@ -1585,6 +1605,62 @@ button {
   height: 1px;
   margin: 5px 4px;
   background: var(--color-border);
+}
+
+/* --------------------------------------------------------------------------
+   12.2 Form validation demo · PROPOSED
+   Hooks: [data-form="demo-validation"], field [name], [data-error-for],
+          [data-success-for], [data-form-submit], [data-form-reset].
+   -------------------------------------------------------------------------- */
+.field.is-success .input {
+  border-color: var(--color-success);
+}
+
+.field.is-success .input:focus {
+  box-shadow: var(--focus-ring-success);
+}
+
+.field-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  color: var(--color-success-text);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.required-mark {
+  margin-left: 2px;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.form-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.form-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.form-demo-note {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 /* --------------------------------------------------------------------------
@@ -1830,6 +1906,132 @@ button {
 }
 
 /* --------------------------------------------------------------------------
+   15.1 Loading & No-result states · PROPOSED
+   Hooks: [data-demo="loading"], [data-demo="loading-inline"],
+          [data-demo="no-result"], [data-demo-action="reset-no-result"].
+   -------------------------------------------------------------------------- */
+.state-demo-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+}
+
+.state-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.state-demo + .state-demo {
+  padding-left: 24px;
+  border-left: 1px solid var(--color-border);
+}
+
+.state-demo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.state-demo-head h4 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.no-result {
+  flex: 1 1 auto;
+  padding: 18px 14px 16px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.no-result .empty-icon {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.skeleton-table {
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.9fr 0.7fr;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.skeleton-row:last-child {
+  border-bottom: 0;
+}
+
+.skeleton-row--head {
+  background: #f7f9fc;
+}
+
+.skeleton {
+  display: block;
+  width: var(--skeleton-w, 100%);
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 20%,
+    var(--skeleton-highlight) 40%,
+    var(--skeleton-base) 60%
+  );
+  background-size: 240% 100%;
+  animation: skeleton-shimmer var(--skeleton-duration) ease-in-out infinite;
+}
+
+.skeleton-row--head .skeleton {
+  height: 8px;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.loading-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
    16. Modal
    -------------------------------------------------------------------------- */
 .modal {
@@ -1931,6 +2133,139 @@ button {
 }
 
 /* --------------------------------------------------------------------------
+   16.1 Drawer · PROPOSED (right-side glass panel)
+   Hooks: [data-action="open-drawer"][data-drawer-target],
+          [data-action="close-drawer"], [data-drawer-backdrop],
+          #demo-drawer.drawer[role="dialog"][hidden][data-open].
+   -------------------------------------------------------------------------- */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawer[hidden] {
+  display: none;
+}
+
+.drawer:not(.is-open):not([data-open="true"]) {
+  display: none;
+}
+
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--glass-overlay-background);
+  -webkit-backdrop-filter: blur(var(--glass-overlay-blur));
+  backdrop-filter: blur(var(--glass-overlay-blur));
+}
+
+.drawer-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--layout-drawer-w), 100vw);
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  border-left: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  background: var(--glass-background-strong);
+  box-shadow: var(--glass-drawer-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur-drawer)) saturate(130%);
+  backdrop-filter: blur(var(--glass-blur-drawer)) saturate(130%);
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0.72;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.drawer.is-open .drawer-panel,
+.drawer[data-open="true"] .drawer-panel {
+  animation: drawer-in var(--duration-slow) var(--ease-standard);
+}
+
+.drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex: none;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.drawer-kicker {
+  margin: 0 0 4px;
+  color: var(--color-muted);
+  font-family: var(--font-numeric);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wider);
+}
+
+.drawer-head h2 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-snug);
+}
+
+.drawer-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 24px 20px;
+}
+
+.drawer-desc {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-normal);
+}
+
+.drawer-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--glass-border);
+  border-radius: 0 0 0 var(--radius-xl);
+  background: var(--glass-background);
+}
+
+.drawer-foot-note {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.drawer-actions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------------------------
    17. Toast
    -------------------------------------------------------------------------- */
 .toast {
@@ -2003,12 +2338,14 @@ button {
   .provenance,
   .card,
   .modal-dialog,
+  .drawer-panel,
   .dropdown-menu,
   .btn-secondary {
     background: var(--glass-fallback-background-strong);
   }
 
   .modal-foot,
+  .drawer-foot,
   .header-chip,
   .btn-ghost:hover {
     background: var(--glass-fallback-background);
@@ -2018,7 +2355,8 @@ button {
     background: #173957;
   }
 
-  .modal-backdrop {
+  .modal-backdrop,
+  .drawer-backdrop {
     background: rgba(16, 38, 60, 0.56);
   }
 
@@ -2183,6 +2521,40 @@ button {
     min-width: 200px;
   }
 
+  .state-demo-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .state-demo + .state-demo {
+    padding-top: 18px;
+    padding-left: 0;
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+
+  .form-demo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .drawer-panel {
+    width: 100vw;
+    max-width: 100vw;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .drawer-head,
+  .drawer-body,
+  .drawer-foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .drawer-foot {
+    border-radius: 0;
+  }
+
   .modal {
     padding: 12px;
   }
@@ -2211,5 +2583,14 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .skeleton,
+  .spinner {
+    animation: none !important;
+  }
+
+  .skeleton {
+    background: var(--skeleton-base);
   }
 }
