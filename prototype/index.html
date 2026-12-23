@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="styles/r5-batch2a.css">
   <link rel="stylesheet" href="styles/r5-batch2b.css">
   <link rel="stylesheet" href="styles/r5-batch3.css">
+  <link rel="stylesheet" href="styles/r5-batch4.css">
   <script src="./data/dashboard-demo.js" defer></script>
   <script src="./data/component-demo.js" defer></script>
   <script src="./data/navigation-real.js" defer></script>
@@ -69,6 +70,17 @@
   <script src="./pages/base-category.js" defer></script>
   <script src="./pages/base-project.js" defer></script>
   <script src="./pages/base-price.js" defer></script>
+  <!-- R5 Batch 4A supplier per-page demo data and page modules (shared r5-list-engine.js above) -->
+  <script src="./data/r5-batch4/supplier-profile-demo.js" defer></script>
+  <script src="./data/r5-batch4/supplier-contact-demo.js" defer></script>
+  <script src="./data/r5-batch4/supplier-qualification-demo.js" defer></script>
+  <script src="./data/r5-batch4/supplier-admission-demo.js" defer></script>
+  <script src="./data/r5-batch4/supplier-cooperation-demo.js" defer></script>
+  <script src="./pages/supplier-profile.js" defer></script>
+  <script src="./pages/supplier-contact.js" defer></script>
+  <script src="./pages/supplier-qualification.js" defer></script>
+  <script src="./pages/supplier-admission.js" defer></script>
+  <script src="./pages/supplier-cooperation.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -1525,6 +1537,13 @@
           <div class="view" data-view="base-category" id="view-base-category" data-page-key="base-category" data-demo-view="true" hidden></div>
           <div class="view" data-view="base-project" id="view-base-project" data-page-key="base-project" data-demo-view="true" hidden></div>
           <div class="view" data-view="base-price" id="view-base-price" data-page-key="base-price" data-demo-view="true" hidden></div>
+
+          <!-- ====================== VIEW: R5 BATCH 4A (5 supplier pages · DEMO containers) ====================== -->
+          <div class="view" data-view="supplier-profile" id="view-supplier-profile" data-page-key="supplier-profile" data-demo-view="true" hidden></div>
+          <div class="view" data-view="supplier-contact" id="view-supplier-contact" data-page-key="supplier-contact" data-demo-view="true" hidden></div>
+          <div class="view" data-view="supplier-qualification" id="view-supplier-qualification" data-page-key="supplier-qualification" data-demo-view="true" hidden></div>
+          <div class="view" data-view="supplier-admission" id="view-supplier-admission" data-page-key="supplier-admission" data-demo-view="true" hidden></div>
+          <div class="view" data-view="supplier-cooperation" id="view-supplier-cooperation" data-page-key="supplier-cooperation" data-demo-view="true" hidden></div>
 
           <!-- ====================== VIEW: REAL PLACEHOLDER ====================== -->
           <div class="view" data-view="real-placeholder" id="view-real-placeholder" data-page-key="real-placeholder" hidden>

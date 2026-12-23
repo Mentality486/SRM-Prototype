@@ -229,15 +229,19 @@
     });
   }
 
-  function openModal(targetId, trigger) {
+  function openModal(targetId, trigger, options) {
     var target = document.getElementById(targetId || 'demo-modal');
     if (!target || !target.classList.contains('modal')) return;
 
     if (!target.classList.contains('is-open')) {
       // Mutual exclusion: close the right-side drawer before opening the modal.
-      getOpenDrawers().forEach(function (drawer) {
-        closeDrawer(null, { restoreFocus: false });
-      });
+      // Batch 4A: read-only notes opened from inside a detail drawer pass
+      // { keepDrawer: true } so the parent Drawer stays underneath.
+      if (!(options && options.keepDrawer)) {
+        getOpenDrawers().forEach(function (drawer) {
+          closeDrawer(null, { restoreFocus: false });
+        });
+      }
       var opener = trigger || document.activeElement;
       if (modalOpeners && opener && opener !== document.body) {
         modalOpeners.set(target, opener);

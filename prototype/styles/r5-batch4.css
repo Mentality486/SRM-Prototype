@@ -1,0 +1,356 @@
+/* ==========================================================================
+   MING SRM · R5 Batch 4A page styles (PROPOSED · DEMO only)
+   --------------------------------------------------------------------------
+   Additive styles for the Batch 4A engine extensions:
+   multi-tab detail drawer + blocks (fields/table/timeline/notice/actions),
+   noteLink cell, numTone cell, read-only upload placeholder.
+   Reuses tokens.css / foundation.css / patterns.css / r5-batch2a.css /
+   r5-batch2b.css / r5-batch3.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   E6 · Read-only note link button (list column / detail field / sub table)
+   -------------------------------------------------------------------------- */
+.r5a-note-link {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  text-align: left;
+}
+
+.r5a-note-link.r5a-mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.r5a-note-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+/* --------------------------------------------------------------------------
+   E9 · Number cell with tone text color only (remaining days sample)
+   -------------------------------------------------------------------------- */
+.r5a-numtone {
+  font-variant-numeric: tabular-nums;
+}
+
+.r5a-numtone--ok {
+  color: var(--color-text);
+}
+
+.r5a-numtone--warn {
+  color: var(--color-warning-text);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-numtone--danger {
+  color: var(--color-danger-text);
+  font-weight: var(--weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   E5 · Read-only upload placeholder (qualification attachment)
+   -------------------------------------------------------------------------- */
+.r5a-upload-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.r5a-upload-status {
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* --------------------------------------------------------------------------
+   E2 · Multi-tab detail drawer
+   -------------------------------------------------------------------------- */
+.r5a-tabbed-drawer .drawer-body {
+  padding-top: 12px;
+}
+
+/* .drawer-body is a flex column; keep tabs/panels at natural height while it scrolls. */
+.r5a-tabbed-drawer .drawer-body > * {
+  flex: 0 0 auto;
+}
+
+.r5a-tabpanel-inner > * {
+  flex: 0 0 auto;
+}
+
+.r5a-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  margin: 2px 0 16px;
+  padding: 0;
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.r5a-tab {
+  flex: none;
+  margin-bottom: -1px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard);
+}
+
+.r5a-tab:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.r5a-tab[aria-selected="true"] {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  font-weight: var(--weight-medium);
+  background: transparent;
+}
+
+.r5a-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-xs);
+}
+
+.r5a-tabpanel {
+  min-width: 0;
+}
+
+.r5a-tabpanel[hidden] {
+  display: none;
+}
+
+.r5a-tabpanel-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   E2/E3 · Detail blocks (fields / table / timeline / notice / actions)
+   -------------------------------------------------------------------------- */
+.r5a-detail-block {
+  min-width: 0;
+}
+
+.r5a-detail-block-title {
+  margin: 0 0 8px;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+}
+
+.r5a-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.r5a-block-head .r5a-detail-block-title {
+  margin: 0;
+}
+
+.r5a-block-count {
+  flex: none;
+  color: var(--color-muted);
+  font-size: var(--font-size-2xs);
+  white-space: nowrap;
+}
+
+.r5a-detail-block--notice {
+  margin-bottom: 12px;
+}
+
+.r5a-detail-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.r5a-subtable-scroll {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+}
+
+.r5a-subtable {
+  margin: 0;
+  font-size: var(--font-size-xs);
+}
+
+.r5a-subtable th,
+.r5a-subtable td {
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+.r5a-subtable th {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-subtable .r5a-ellipsis {
+  max-width: 180px;
+}
+
+.r5a-subtable-empty {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #fafbfd;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   E3 · Timeline (approval history / supplier profile tab 7)
+   -------------------------------------------------------------------------- */
+.r5a-timeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.r5a-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 16px;
+}
+
+.r5a-timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.r5a-timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 16px;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-border);
+}
+
+.r5a-timeline-marker {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.r5a-timeline-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.r5a-timeline-time {
+  margin: 0 0 2px;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  line-height: 1.4;
+}
+
+.r5a-timeline-node {
+  margin: 0 0 3px;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+}
+
+.r5a-timeline-meta {
+  margin: 0 0 3px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+.r5a-timeline-opinion {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.r5a-timeline-empty {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #fafbfd;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive + reduced motion
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .r5a-tab {
+    padding: 7px 10px;
+    font-size: var(--font-size-xs);
+  }
+
+  .r5a-subtable th,
+  .r5a-subtable td {
+    padding: 6px 8px;
+  }
+
+  .r5a-tabbed-drawer .drawer-body {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r5a-tab {
+    transition: none;
+  }
+}

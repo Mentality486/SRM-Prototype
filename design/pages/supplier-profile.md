@@ -1,7 +1,7 @@
 # 页面级交付记录 · `supplier-profile`（供应商管理 / 供应商档案）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 4A（供应商管理第一批）· 记录人：Designer（2026-12-23）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实供应商名称/统一社会信用代码/人员/电话/邮箱/银行账号/金额等数据值；不调用真实 API、不执行真实写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写，独立 QA PASS）**；新 UI/本地静态 DEMO 原型仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/supplier/profile` · `supplier/profile/index` · `sup:supplier:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「供应商管理 > 供应商档案」→ `data-view="supplier-profile"` / `#view-supplier-profile` / `data-page-key="supplier-profile"`；导航 leaf id `supplier-profile` 的 `data-view-target` 由 `real-placeholder` 映射为 `supplier-profile`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | B2 标准列表页（5 字段筛选 + 10 列 + `10条/页` 分页）+ **宽详情 Drawer 7 Tab**（基础档案/联系人与组织/银行账户/开票信息/资质证照/合作关系与绩效/风险及操作记录）+ 行内 详情/编辑/停用/删除（无「更多」）+ B4 新增供应商长表单（**宽 Drawer 760px**，D-16 >10 字段规则，16 字段） |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-23）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-23）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收 PASS，2026-12-24） / `QA_PASSED`（本地静态 DEMO 原型，未提交；新 UI/DEMO 仍 `PROPOSED`，不代表真实业务 `VERIFIED`；§9.0–§9.9 已填写，§9.8 独立 QA PASS） |
 | 当前证据等级 | 原系统 5 字段筛选、10 列、行内 详情/编辑/停用/删除、7 Tab 详情（Tab 名/字段/列/空态/按钮/提示，`raw/v2/detail-supplier-profile-tabs.txt`）、新增弹窗 16 字段/帮助/默认值 `VERIFIED`（文本）；**`detail-supplier-profile.png` 实际为列表截图（未显示 7-Tab 抽屉）→ 详情视觉布局 `UNVERIFIED`**；Tab 内「新增银行账户/新增开票信息」弹窗、各写入/查询/分页/提交结果、其他角色权限 `UNVERIFIED`；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-23（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7/§9.9 更新；QA 独立验收并填写 §9.8/§9.9） |
 
 ## 9.1 原系统页面证据
 
@@ -139,23 +139,38 @@ window.SRM_R5_BATCH4_DEMO['supplier-profile'] = Object.freeze({
 | `F-19` | 未观察 Loading/No-result/Error | 状态（设计机会） | `.skeleton-table`/`.empty-state`/`.no-result`/`.state-error` | 只替换数据区 | 设计补充（PROPOSED） | 覆盖（补充） | 旧 `UNVERIFIED` / 新 `PROPOSED` |
 | `F-20` | 顶部多页签「供应商档案」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 7 Tab 各态/新增 Drawer/确认/状态 | `design/pages/screenshots/r5-batch4/supplier-profile-*.png` | `#view-supplier-profile`、`#supplier-drawer` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目；需补拍 7-Tab 抽屉 |
+| 默认态（桌面） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-profile-1440x1000.png` | `#view-supplier-profile` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动） | 390×844 | `design/pages/screenshots/r5-batch4/supplier-profile-390x844.png` | `#view-supplier-profile` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 7-Tab 详情：基础档案 | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-profile-detail-base-1440x1000.png` | `#view-supplier-profile` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 7-Tab 详情：联系人与组织（子表） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-profile-detail-contacts-1440x1000.png` | `#view-supplier-profile` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 7-Tab 详情：空态演示（示例供应商 12） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-profile-detail-empty-1440x1000.png` | `#view-supplier-profile` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 新增供应商宽 Drawer（16 字段） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-profile-add-supplier-1440x1000.png` | `#view-supplier-profile` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 4A 五页验收 **408/408 PASS**（每视口 136 项：1440×1000 / 1024×900 / 390×844；其中 supplier-profile 41、supplier-contact 21、supplier-qualification 25、supplier-admission 19、supplier-cooperation 30）；同轮回归 **336/336 PASS**（每视口 112 项：Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + 消息页确认（含 `#confirm-modal` 隔离）+ Batch 1 首页/消息 + foundation/design-demo + 剩余真实占位（supplier-classify）+ Batch 3 7 页（含 base-price 空态重进重置、system-file「打开」标签））；Batch 3 原 556 项套件重跑 **556/556 PASS**（184/186/186）。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：5 字段筛选/重置、10 列可达、7 Tab 切换（点击 + ←→/Home/End）与各 Tab 空态/表格/时间线、银行/开票/附件只读提示、16 字段宽 Drawer 校验、编辑提示、停用启用删除确认、分页、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：7 Tab `aria-selected`/面板切换、银行账号恒掩码、无 file input、10 列全可达 |
+| `T-01` | 导航/筛选/列可达/状态 Tag/行操作/详情 Drawer 或 Tab/弹窗或 Drawer 校验/确认/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅本地 DEMO 或只读安全占位；三视口无溢出 | 5 字段筛选（编码/名称/准入 4/合作 3/档案 2，选项与原样文案一致）；10 列（无 ID）全部可达（容器横向滚动 + 操作列 sticky）；12 条 DEMO 10 条/页 2 页（10 条/页下拉仅 10）；三组状态 Tag（档案 正常/停用、准入 未准入/准入中/已准入/已驳回、合作 正常合作/暂停合作/已退出）+ 来源 Tag（手工录入）；行内 4 动作 详情/编辑/停用(启用)/删除（无「更多」）；停用/启用按行状态渲染（D-18），确认后仅本地 DEMO 切换 + Toast；删除确认 + 本地移除（12→11）；编辑只读提示；**详情宽 Drawer 960px 7 Tab**（role=tablist/tab/aria-selected/aria-controls/aria-labelledby，默认基础档案，←→/Home/End + tabindex 管理，切换重置滚动）：基础档案 28 字段严格按 §2 顺序、联系人与组织 8 列 + 空态「该供应商尚未登记联系人」、银行账户提示原文 +「新增银行账户」只读提示 + 8 列 + 账号恒掩码 `**** **** **** 0001` + 空态「暂无数据」、开票信息提示原文 +「新增开票信息」只读提示 + 8 列 + 空态「暂无数据」、资质证照 10 列含附件只读链接（→ `#attachment-note-modal`）+ 空态「该供应商尚未登记资质证照」、合作关系 5 列 + 绩效评价 7 列 + 两条空态原文、风险记录 7 列 + 准入审批轨迹时间线（ol role=list、标记 aria-hidden、2 节点）+ 两条空态原文；Drawer 内无 input/textarea/select、无底部按钮，仅 X/Esc/遮罩（点 Drawer 内只读提示后 Drawer 仍保留，通过 app.js 可选 `keepDrawer` 参数实现）；示例供应商 12 全部 8 条空态原文可达；新增供应商 Drawer 760px 16 字段 4 组 1 必填（编码占位、信用代码帮助、企业简介 0/1000、备注 0/500 计数），空提交报 `supplierName` 并聚焦、有效提交仅关闭 + Toast 不新增 DEMO 行。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Drawer/Modal 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：7 Tab 键盘/aria、28 字段顺序、银行账号恒掩码、3 条提示/8 条空态原文、无底部按钮/无 file input、16 字段 Drawer 760、D-18 停用/启用、12 条 2 页 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：10 列全部可达（4 列不得丢失、空值 `-`）、5 字段筛选、三组状态 Tag 区分、**7-Tab Drawer**（tablist 键盘/aria、7 组字段/子表/时间线/6 条空态原文、3 条提示原文、无底部按钮）、16 字段宽 Drawer 760px、行内 详情/编辑/停用(启用)/删除（无更多）、无真实供应商/信用代码/人员/电话/邮箱/账号 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1/`data-perm="sup:supplier:list"`/`.page-head`；5 字段筛选（供应商编码/供应商名称/准入状态 4 项/合作状态 3 项/档案状态 2 项）+ 查询/重置/Enter/No-result＋重置；10 列（无 ID）全部可达（容器滚动 + 操作列 sticky）、三组状态 Tag（档案 正常/停用；准入 未准入/准入中/已准入/已驳回；合作 正常合作/暂停合作/已退出）+ 来源 Tag 手工录入；12 条 DEMO、10 条/页 2 页、仅 10 条/页下拉、无「更多」；行内 详情/编辑/停用(启用)/删除（D-18：停用行显示「启用」、无模板源码泄漏；停用/启用确认 + 本地 DEMO 切换；编辑只读提示；删除确认 + 本地移除 12→11）；详情 960px 宽 Drawer 7 Tab（`role=tablist/tab/tabpanel`、`aria-selected`/`controls`/`labelledby`、←→/Home/End、默认基础档案、窄屏 tablist 横向滚动）；Tab1 基础档案 28 字段严格按序、Tab2 联系人 8 列、Tab3 银行账户 3 条提示/按钮/8 列/账号恒掩码 `**** **** **** 0001`、Tab4 开票信息提示/按钮/8 列、Tab5 资质证照 10 列含附件只读链接、Tab6 合作关系 5 列 + 绩效评价 7 列、Tab7 风险记录 7 列 + 准入审批轨迹时间线（`ol[role=list]` 2 节点）；示例供应商 12 展示全部 8 条空态原文；Drawer 无 input/textarea/select、无底部按钮，仅 X/Esc/遮罩；新增供应商 760px 宽 Drawer 16 字段 4 分组 1 必填（编码留空自动生成 placeholder、信用代码 18 位提示、企业简介 0/1000、备注 0/500、企业类型/规模/来源 select），空提交错误摘要/`aria-invalid`/首错聚焦、有效提交仅关闭 + Toast 不写表格、取消/Esc/遮罩/焦点陷阱/焦点返回/滚动锁正常 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列/筛选项/字段/选项文案与 R2 V2 证据及 §9.4 一致；`data-perm` 仅作元数据保留、不隐藏入口（D-14）；列表 Tag 与筛选两套已采集文案并存且在用例中核对；停用/启用按行状态（D-18）；写入类仅只读提示/确认/本地 DEMO；未验证项保持 `UNVERIFIED`，未冒充真实规则 |
+| 交互与可访问性 | `PASS` | 筛选/查询/重置/Enter/No-result 与重置；7 Tab 键盘 ←→/Home/End 与 `aria-*`；Drawer/Modal 焦点陷阱/Esc/遮罩/焦点返回/滚动锁；Drawer 内只读提示（银行/开票/附件）通过 `openModal keepDrawer` 保持父 Drawer，关闭提示后焦点回到触发按钮，再 Esc 才关闭 Drawer；独立 `#r5a-confirm-modal` 默认焦点「取消」/关闭复位，与消息页 `#confirm-modal`、用户页互不串文案/动作；键盘 focus-visible 环、计数 `aria-live`、表格 `caption`、状态不单靠颜色（Tag 文本 + `aria-hidden` 圆点）、`prefers-reduced-motion` 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；宽表仅在容器内滚动、操作列 sticky；960px 详情 Drawer / 760px 新增 Drawer 在桌面按设定宽度、在 390 全宽，打开时页面无溢出；Logo 170×24；本地 75 个 `file://` 资源（Batch 4A 新增 11：`r5-batch4.css` + 5 data + 5 page），无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 已确认基线 + R5 Batch 4A 设计；本页 §9.6 引用的 6 张 `r5-batch4/supplier-profile-*.png` 全部存在且为 DEMO 数据；24 张 r5-batch4 截图均为 DEMO，本轮独立 QA 无视觉变更未重拍；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实供应商/信用代码/法人/人员/真实电话/邮箱/银行账号；电话掩码 `138****0001`、邮箱 `demo@example.invalid`、官网 `https://example.invalid/...`、银行账号恒为 `**** **** **** 0001`；本页 data 模块为 IIFE 深度冻结、全部 `demo:true` 中性、与 Batch1/2.1/2A/2B/3 分离；无 fetch/XHR/WebSocket/localStorage/sessionStorage/document.cookie/innerHTML/eval；无外部 URL/CDN/字体/库；无真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 189/189 通过（主套件 177 + 专项补充 12，三视口）；Batch 4A 五页独立验收合计 768/768 通过（1440×1000 257、1024×900 256、390×844 255），0 失败；同轮回归 105/105 通过（Batch 2A 8 页、Batch 2B 8 页、Batch 3 7 页含 system-file「打开」与 base-price 重进空态、Batch 2.1 用户页、消息确认、foundation/design-demo、剩余真实占位）；工具 Python Playwright + Microsoft Edge headless（`channel=msedge`，`file://`）；日期 2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 首轮与复验均 0 缺陷；无未关闭问题（QA 自测脚本口径修正不计产品缺陷） |
 
 ## 9.9 当前证据等级与签核
 
@@ -163,6 +178,7 @@ window.SRM_R5_BATCH4_DEMO['supplier-profile'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表/7 Tab 结构/新增弹窗 16 字段；详情截图未呈现抽屉） | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-23） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`（文本）；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
-| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/supplier-profile.js` + `prototype/data/r5-batch4/supplier-profile-demo.js` + 共享 `r5-list-engine.js`（Batch 4A E1–E9 扩展）/ `r5-batch4.css`；自测 408/408 PASS（见 §9.7）；独立 QA 768/768 通过（本页 189/189），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（文本）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；7-Tab 真实视觉布局/切换、新增银行账户/开票信息弹窗、附件打开、企业类型/规模/来源完整选项、信用代码/注册资本/官网真实校验、编码生成/唯一性、编辑回填、停用/启用/删除与提交结果、状态文案映射、银行掩码权限真实实现、其他角色权限等未验证项保持 `UNVERIFIED` |
+| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | PM 审核 `TBD`（QA 已独立 PASS，待 PM 本地提交；不越权代签） |

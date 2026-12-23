@@ -1,7 +1,7 @@
 # 页面级交付记录 · `supplier-cooperation`（供应商管理 / 合作关系）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 4A（供应商管理第一批）· 记录人：Designer（2026-12-23）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实供应商名称/准入单号/人员等数据值（DEMO 全中性）；不调用真实 API、不执行真实暂停/终止/删除/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写，独立 QA PASS）**；新 UI/本地静态 DEMO 原型仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/supplier/cooperation` · `supplier/cooperation/index` · `sup:cooperation:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「供应商管理 > 合作关系」→ `data-view="supplier-cooperation"` / `#view-supplier-cooperation` / `data-page-key="supplier-cooperation"`；导航 leaf id `supplier-cooperation` 的 `data-view-target` 由 `real-placeholder` 映射为 `supplier-cooperation`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | B2 标准列表页（4 字段筛选 + **9 列** + `10条/页` 分页）+ 行内 **5 动作**（详情/编辑/暂停/终止/删除，单行并排，无「更多」）+ 只读详情 Drawer（10 字段）+ B4 新增合作关系表单（宽 Modal 720px，D-16 7 字段中等表单） |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-23）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-23）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收 PASS，2026-12-24） / `QA_PASSED`（本地静态 DEMO 原型，未提交；新 UI/DEMO 仍 `PROPOSED`，不代表真实业务 `VERIFIED`；§9.0–§9.9 已填写，§9.8 独立 QA PASS） |
 | 当前证据等级 | 原系统 4 字段筛选（采购品类 8/工厂 2/合作状态 3 已采集）、9 列、10 行、分页 共 25 条、行内 5 动作（详情/编辑/暂停/终止/删除）、详情 Drawer 10 字段、新增弹窗 7 字段 `VERIFIED`（详情行标注 PARTIAL）；暂停/终止/删除/编辑/查询/分页/提交结果、其他角色权限 `UNVERIFIED`；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-23（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7/§9.9 更新；QA 独立验收并填写 §9.8/§9.9） |
 
 ## 9.1 原系统页面证据
 
@@ -124,23 +124,37 @@ window.SRM_R5_BATCH4_DEMO['supplier-cooperation'] = Object.freeze({
 | `F-16` | 未观察 Loading/Empty/Error | 状态（设计机会） | `.skeleton-table`/`.empty-state`/`.no-result`/`.state-error` | 只替换数据区 | 设计补充（PROPOSED） | 覆盖（补充） | 旧 `UNVERIFIED` / 新 `PROPOSED` |
 | `F-17` | 顶部多页签「合作关系」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + Drawer/弹窗/暂停·终止·删除确认/状态 | `design/pages/screenshots/r5-batch4/supplier-cooperation-*.png` | `#view-supplier-cooperation`、`#cooperation-drawer` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认态（桌面） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-cooperation-1440x1000.png` | `#view-supplier-cooperation` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动） | 390×844 | `design/pages/screenshots/r5-batch4/supplier-cooperation-390x844.png` | `#view-supplier-cooperation` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 详情 Drawer（10 字段 / 正常合作 Tag） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-cooperation-detail-1440x1000.png` | `#view-supplier-cooperation` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 暂停合作确认（默认焦点取消） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-cooperation-pause-confirm-1440x1000.png` | `#view-supplier-cooperation` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 新增合作关系 Modal（7 字段 / 720px） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-cooperation-add-1440x1000.png` | `#view-supplier-cooperation` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 4A 五页验收 **408/408 PASS**（每视口 136 项：1440×1000 / 1024×900 / 390×844；其中 supplier-profile 41、supplier-contact 21、supplier-qualification 25、supplier-admission 19、supplier-cooperation 30）；同轮回归 **336/336 PASS**（每视口 112 项：Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + 消息页确认（含 `#confirm-modal` 隔离）+ Batch 1 首页/消息 + foundation/design-demo + 剩余真实占位（supplier-classify）+ Batch 3 7 页（含 base-price 空态重进重置、system-file「打开」标签））；Batch 3 原 556 项套件重跑 **556/556 PASS**（184/186/186）。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：4 字段筛选/重置、9 列可达、行内 5 动作（详情 Drawer 10 字段、编辑提示、暂停/终止确认 + 本地状态、删除确认 + 本地移除）、来源准入单只读提示、新增 3 必填校验、分页、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：暂停/终止/删除三确认文案区分、默认焦点取消、9 列全可达、来源单不跳转 |
+| `T-01` | 导航/筛选/列可达/状态 Tag/行操作/详情 Drawer 或 Tab/弹窗或 Drawer 校验/确认/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅本地 DEMO 或只读安全占位；三视口无溢出 | 4 字段筛选（供应商 / 采购品类 8 项原样 / 工厂 / 合作状态 有效·暂停·终止）；9 列全部可达（含 失效日期/来源准入单/创建时间）；12 条 DEMO 2 页；行内 5 动作单行：详情/编辑/暂停(warning)/终止(danger)/删除(danger)，无「更多」；来源准入单列表列为只读链接样式按钮 `[data-r5a-row-action="sourceAdmission"]`（mono）→ `#source-admission-note-modal`「来源准入单（未采集）」，不跳转；详情 Drawer 520px 10 字段，合作状态为详情 Tag「正常合作」（detailTagMaps，列表仍 有效/暂停/终止），无底部说明/按钮；暂停确认（标题「暂停合作（演示）」、默认焦点取消、UNVERIFIED 描述）→ 本地 DEMO 有效→暂停，记录保留；终止确认（danger、含记录保留说明）→ 有效/暂停→终止；已是目标状态再点「暂停/终止」仅 Toast 不变更；删除确认 + 本地移除（12→11）；详情来源准入单同样为只读 noteLink；新增 Modal 720px 7 字段 3 组 3 必填（供应商/采购品类/合作工厂），合作状态默认 有效，备注 0/500。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Drawer/Modal 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：5 动作顺序与措辞区分、暂停/终止/删除三确认、详情 Tag 正常合作、来源准入单不跳转、9 列全可达 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：**9 列**全部可达（失效日期/来源准入单/创建时间不得丢失）、4 字段筛选（8/3 项原样、供应商/工厂中性 DEMO 选项）、行内 **5 动作**（详情/编辑/暂停/终止/删除，无更多）、Drawer 10 字段（合作状态 正常合作 Tag、无虚构说明）、新增 7 字段 720px（3 必填）、暂停/终止仅本地 DEMO 状态变化、来源准入单不跳转、无真实供应商/单号 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1/`data-perm="sup:cooperation:list"`/`.page-head`（原无 H1，设计补齐）；4 字段筛选（供应商 全部+3 示例、采购品类 8 项原样、工厂 全部+示例 A/B、合作状态 有效/暂停/终止）+ 查询/重置/Enter/No-result＋重置；9 列（无 ID）全部可达（容器滚动 + 操作列 sticky），失效日期/来源准入单/创建时间不丢失；12 条 DEMO、10 条/页 2 页、仅 10 条/页下拉；行内 5 动作 详情/编辑/暂停(warning)/终止(danger)/删除(danger) 桌面单行并排（无更多）；列表 Tag 有效/暂停/终止；来源准入单列表与详情均为只读 noteLink →「来源准入单（未采集）」只读提示，不跳转/不请求；详情 Drawer 520px 10 字段按序、合作状态详情 Tag「正常合作」、无底部说明/按钮、无输入控件，仅 X+Esc/遮罩；编辑只读提示；暂停确认（alertdialog、默认焦点「取消」、UNVERIFIED 描述）→ 本地 DEMO 有效→暂停；已暂停再点仅 Toast；终止确认（danger、记录保留说明）→ 暂停→终止、记录保留（12 条不删除）；已终止再点仅 Toast；删除确认（默认焦点「取消」）→ 本地移除 12→11；新增合作关系 720px 宽 Modal 7 字段 3 分组 3 必填（供应商/采购品类/合作工厂；合作状态默认 有效；生效日期/失效日期 date；备注 0/500），空提交错误摘要/3 项 `aria-invalid`/首错聚焦、有效提交仅关闭 + Toast 不写表格、取消/Esc/遮罩/焦点陷阱/焦点返回/滚动锁正常 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列/筛选项/字段/选项文案与 R2 V2 证据及 §9.4 一致；`data-perm` 仅作元数据保留、不隐藏入口（D-14）；列表 Tag 与详情 Tag 两套文案按设计分离；暂停/终止/删除均为确认 + 本地 DEMO，且终止保留记录与删除区分；写入类仅只读提示/确认/本地 DEMO；未验证项保持 `UNVERIFIED` |
+| 交互与可访问性 | `PASS` | 筛选/查询/重置/Enter/No-result、分页/页码/`aria-current`；Drawer/Modal 焦点陷阱/Esc/遮罩/焦点返回/滚动锁；详情内来源准入单提示关闭后父 Drawer 保持、焦点回 noteLink，再关闭 Drawer 焦点回详情按钮；独立 `#r5a-confirm-modal` 默认焦点「取消」/关闭复位，与消息页 `#confirm-modal`、用户页互不串文案/动作；键盘 focus-visible 环、计数 `aria-live`、表格 `caption`、状态不单靠颜色（Tag 文本）、`prefers-reduced-motion` 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；9 列宽表仅在容器内滚动、操作列 sticky；520px 详情 Drawer 与 720px Modal 在桌面按设定宽度、在 390 全宽/366px 居中且无溢出；Logo 170×24；本地 75 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 已确认基线 + R5 Batch 4A 设计；本页 §9.6 引用的 5 张 `r5-batch4/supplier-cooperation-*.png` 全部存在且为 DEMO 数据；24 张 r5-batch4 截图均为 DEMO，本轮无视觉变更未重拍；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实供应商/采购品类/工厂/准入单号/人员/电话/邮箱；示例供应商、示例工厂 A/B、`DEMO_SA_000x` 均为中性 DEMO；本页 data 模块为 IIFE 深度冻结、全部 `demo:true` 中性、与 Batch1/2.1/2A/2B/3 分离；无 fetch/XHR/WebSocket/localStorage/sessionStorage/document.cookie/innerHTML/eval；无外部 URL/CDN/字体/库；无真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 128/128 通过（主套件 119 + 专项补充 9，三视口）；Batch 4A 五页独立验收合计 768/768 通过（1440×1000 257、1024×900 256、390×844 255），0 失败；同轮回归 105/105 通过（Batch 2A 8 页、Batch 2B 8 页、Batch 3 7 页、Batch 2.1 用户页、消息确认、foundation/design-demo、剩余真实占位）；工具 Python Playwright + Microsoft Edge headless（`channel=msedge`，`file://`）；日期 2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 首轮与复验均 0 缺陷；无未关闭问题 |
 
 ## 9.9 当前证据等级与签核
 
@@ -148,6 +162,7 @@ window.SRM_R5_BATCH4_DEMO['supplier-cooperation'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表/详情 Drawer/新增弹窗结构；暂停/终止/删除/提交交互 `UNVERIFIED`） | 见 §9.1；详情行标注 PARTIAL |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-23） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
-| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/supplier-cooperation.js` + `prototype/data/r5-batch4/supplier-cooperation-demo.js` + 共享 `r5-list-engine.js`（Batch 4A E1–E9 扩展）/ `r5-batch4.css`；自测 408/408 PASS（见 §9.7）；独立 QA 768/768 通过（本页 128/128），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；暂停/终止确认与结果及对下游影响、删除结果、编辑表单/回填、查询/分页/提交结果、来源准入单真实跳转、日期先后规则、供应商 91/工厂 2 真实选项、暂停/终止 Tag 配色与详情文案、其他角色权限等未验证项保持 `UNVERIFIED` |
+| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | PM 审核 `TBD`（QA 已独立 PASS，待 PM 本地提交；不越权代签） |

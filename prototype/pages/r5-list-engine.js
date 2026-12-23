@@ -27,6 +27,7 @@
     detail: '详情',
     view: '查看',
     open: '打开',
+    attachment: '附件',
     testNumber: '试取号',
     more: '更多'
   };
@@ -69,7 +70,10 @@
   function hostPage(node) {
     if (!node || typeof node.closest !== 'function') return null;
     var host = node.closest('.view[data-r5a-page]');
-    return host ? (pages[host.getAttribute('data-r5a-page')] || null) : null;
+    if (host) return pages[host.getAttribute('data-r5a-page')] || null;
+    // E2: detail drawers are appended to body and carry their own page key.
+    var keyed = node.closest('[data-r5a-page-key]');
+    return keyed ? (pages[keyed.getAttribute('data-r5a-page-key')] || null) : null;
   }
 
   function toast(message) {
@@ -79,9 +83,9 @@
     }
   }
 
-  function openModal(id, trigger) {
+  function openModal(id, trigger, options) {
     var api = ui();
-    if (api && typeof api.openModal === 'function') api.openModal(id, trigger);
+    if (api && typeof api.openModal === 'function') api.openModal(id, trigger, options);
   }
 
   function closeModal(trigger) {
@@ -103,14 +107,16 @@
      Data & page registry
      ------------------------------------------------------------------------ */
   function getData(pageKey, storeKey) {
-    // E1: page modules may live in Batch 2A / 2B / 3 stores.
+    // E1: page modules may live in Batch 2A / 2B / 3 / 4A stores.
     var stores;
-    if (storeKey === 'r5-batch3') {
-      stores = [global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO];
+    if (storeKey === 'r5-batch4') {
+      stores = [global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO];
+    } else if (storeKey === 'r5-batch3') {
+      stores = [global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH4_DEMO];
     } else if (storeKey === 'r5-batch2b') {
-      stores = [global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH3_DEMO];
+      stores = [global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH4_DEMO];
     } else {
-      stores = [global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH3_DEMO];
+      stores = [global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH4_DEMO];
     }
     for (var i = 0; i < stores.length; i++) {
       var store = stores[i];
@@ -672,6 +678,14 @@
     return { label: String(value === undefined || value === null ? '-' : value), cls: 'tag-neutral' };
   }
 
+  /* E8: detail/sub-table tags may differ from list tagMaps (detailTagMaps wins). */
+  function detailTagInfo(cfg, mapName, value) {
+    var detailMaps = cfg.detailTagMaps || {};
+    var info = detailMaps[mapName] ? detailMaps[mapName][value] : null;
+    if (!info) info = tagInfo(cfg, mapName, value);
+    return info;
+  }
+
   function buildTag(info) {
     var tag = el('span', 'tag ' + (info.cls || 'tag-neutral'));
     var dot = el('span', 'tag-dot');
@@ -706,6 +720,7 @@
       if (key === 'delete') cls += ' link-btn--danger';
       if (key === 'more') cls += ' r5a-more-btn';
       if (action.tone === 'warning') cls += ' link-btn--warn';
+      if (action.tone === 'danger' && key !== 'delete') cls += ' link-btn--danger';
       if (action.tone === 'info') cls += ' r5a-link-info';
       var label = action.label || (key === 'more' ? '更多 ▾' : (ACTION_LABELS[key] || key));
       if (key === 'toggleStatus' && !action.label) label = row.status === '0' ? '停用' : '启用';
@@ -842,6 +857,24 @@
         case 'linkPrimary':
           td.appendChild(buildRowLink(p, row, col, 'r5a-link-title'));
           break;
+        case 'numTone': {
+          var ntv = val === undefined || val === null || val === '' ? '-' : String(val);
+          var toneVal = col.toneKey ? String(row[col.toneKey] || 'ok') : 'ok';
+          if (['ok', 'warn', 'danger'].indexOf(toneVal) === -1) toneVal = 'ok';
+          td.className = 'r5a-num r5a-numtone r5a-numtone--' + toneVal;
+          td.textContent = ntv;
+          td.title = col.title || '示例数值（DEMO，不代表业务规则）';
+          break;
+        }
+        case 'noteLink': {
+          var nlv = val === undefined || val === null || val === '' ? '-' : String(val);
+          var nlb = el('button', 'link-btn r5a-note-link' + (col.mono ? ' r5a-mono' : ''), nlv);
+          nlb.type = 'button';
+          nlb.setAttribute('data-r5a-row-action', col.action || col.key);
+          nlb.setAttribute('data-row-id', String(row.id));
+          td.appendChild(nlb);
+          break;
+        }
         default:
           td.textContent = val === undefined || val === null ? '' : String(val);
       }
@@ -1270,7 +1303,7 @@
   function openConfirm(opts) {
     ensureShared();
     resetConfirm();
-    confirmState = { pageKey: opts.pageKey, kind: opts.kind, rowId: String(opts.rowId), bulkKey: opts.bulkKey || '' };
+    confirmState = { pageKey: opts.pageKey, kind: opts.kind, rowId: String(opts.rowId), bulkKey: opts.bulkKey || '', statusOpKey: opts.statusOpKey || '' };
     shared.confirmTitle.textContent = opts.title;
     shared.confirmDesc.textContent = opts.desc;
     shared.confirmOk.textContent = opts.okLabel || '确认（演示）';
@@ -1345,6 +1378,7 @@
     });
     if (cfg.valueDialog) buildValueDialog(cfg.valueDialog);
     if (cfg.detail && cfg.detail.container === 'dialog') buildDetailDialog(p);
+    else if (cfg.detail && cfg.detail.tabs) buildTabbedDetailDrawer(p);
     else if (cfg.detail && cfg.detail.drawerId) buildDetailDrawer(p);
   }
 
@@ -1502,7 +1536,14 @@
       if (f.type === 'status') {
         value.appendChild(buildTag(statusInfo(cfg, raw)));
       } else if (f.type === 'tagMap') {
-        value.appendChild(buildTag(tagInfo(cfg, f.map, raw)));
+        value.appendChild(buildTag(detailTagInfo(cfg, f.map, raw)));
+      } else if (f.type === 'noteLink') {
+        var nlText = raw === undefined || raw === null || raw === '' ? '-' : String(raw);
+        var nlBtn = el('button', 'link-btn r5a-note-link' + (f.mono ? ' r5a-mono' : ''), nlText);
+        nlBtn.type = 'button';
+        nlBtn.setAttribute('data-r5a-row-action', f.action || f.key);
+        nlBtn.setAttribute('data-row-id', String(row.id === undefined ? '' : row.id));
+        value.appendChild(nlBtn);
       } else if (f.type === 'members') {
         value.textContent = Array.isArray(raw) && raw.length ? raw.join('、') : '-';
       } else {
@@ -1524,6 +1565,288 @@
     openModal(d.dialogId, trigger);
   }
 
+  /* ------------------------------------------------------------------------
+     E2/E3: multi-tab detail drawer + blocks (fields / table / timeline /
+     notice / actions) for R5 Batch 4A supplier pages.
+     ------------------------------------------------------------------------ */
+  function appendDetailTimeline(host, block, ctx) {
+    var sec = el('section', 'r5a-detail-block');
+    sec.setAttribute('data-r5a-detail-block', 'timeline');
+    sec.setAttribute('data-r5a-block', block.key || 'timeline');
+    if (block.title) sec.appendChild(el('h3', 'r5a-detail-block-title', block.title));
+    var items = Array.isArray(block.items) ? block.items : (ctx && Array.isArray(ctx[block.key]) ? ctx[block.key] : []);
+    if (!items.length) {
+      var emp = el('p', 'r5a-timeline-empty', block.emptyText || '暂无审批历史');
+      emp.setAttribute('data-r5a-timeline-empty', block.key || 'timeline');
+      sec.appendChild(emp);
+    } else {
+      var ol = el('ol', 'r5a-timeline');
+      ol.setAttribute('role', 'list');
+      ol.setAttribute('data-r5a-timeline', block.key || 'timeline');
+      items.forEach(function (it) {
+        var li = el('li', 'r5a-timeline-item');
+        li.setAttribute('data-r5a-timeline-item', '');
+        var marker = el('span', 'r5a-timeline-marker');
+        marker.setAttribute('aria-hidden', 'true');
+        li.appendChild(marker);
+        var content = el('div', 'r5a-timeline-content');
+        content.appendChild(el('p', 'r5a-timeline-time', it.time || '-'));
+        content.appendChild(el('p', 'r5a-timeline-node', it.node || '-'));
+        content.appendChild(el('p', 'r5a-timeline-meta', '处理人：' + (it.handler || '-') + ' · 动作：' + (it.action || '-')));
+        content.appendChild(el('p', 'r5a-timeline-opinion', '意见：' + (it.opinion || '-')));
+        li.appendChild(content);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+    }
+    host.appendChild(sec);
+  }
+
+  function appendDetailTable(host, block, ctx, cfg, rowId) {
+    var key = block.rowsKey || block.key || 'table';
+    var rows = Array.isArray(ctx[key]) ? ctx[key] : [];
+    var sec = el('section', 'r5a-detail-block');
+    sec.setAttribute('data-r5a-detail-block', 'table');
+    sec.setAttribute('data-r5a-block', block.key || key);
+    var head = el('div', 'r5a-block-head');
+    if (block.title) head.appendChild(el('h3', 'r5a-detail-block-title', block.title));
+    if (block.count !== false) {
+      var cnt = el('span', 'r5a-block-count', '共 ' + rows.length + ' 条（DEMO）');
+      cnt.setAttribute('data-r5a-block-count', block.key || key);
+      head.appendChild(cnt);
+    }
+    sec.appendChild(head);
+    if (!rows.length) {
+      var emp = el('p', 'r5a-subtable-empty', block.emptyText || '暂无数据');
+      emp.setAttribute('data-r5a-empty-text', block.key || key);
+      sec.appendChild(emp);
+      host.appendChild(sec);
+      return;
+    }
+    var wrap = el('div', 'table-scroll r5a-subtable-scroll');
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('tabindex', '0');
+    wrap.setAttribute('aria-label', (block.title || '子表') + '（DEMO 演示数据）');
+    var table = el('table', 'data-table r5a-table r5a-subtable');
+    table.setAttribute('data-r5a-subtable', block.key || key);
+    if (block.minWidth) table.style.minWidth = Number(block.minWidth) + 'px';
+    table.appendChild(el('caption', 'sr-only', (block.title || '子表') + '（DEMO 演示数据）'));
+    var thead = el('thead');
+    var htr = el('tr');
+    (block.columns || []).forEach(function (c) {
+      var th = el('th', c.type === 'actions' ? 'is-actions' : '');
+      th.setAttribute('scope', 'col');
+      th.textContent = c.label;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    rows.forEach(function (sr, sIdx) {
+      var tr = el('tr');
+      tr.setAttribute('data-r5a-subrow', String(sr.id === undefined ? sIdx : sr.id));
+      tr.setAttribute('data-row-id', String(rowId === undefined ? '' : rowId));
+      (block.columns || []).forEach(function (c) {
+        var td = el('td');
+        var v = sr[c.key];
+        var text = v === undefined || v === null || v === '' ? '-' : String(v);
+        switch (c.type) {
+          case 'mono':
+            td.className = 'r5a-mono';
+            td.textContent = text;
+            break;
+          case 'nowrap':
+            td.className = 'r5a-nowrap';
+            td.textContent = text;
+            break;
+          case 'num':
+            td.className = 'r5a-num';
+            td.textContent = text;
+            break;
+          case 'numTone': {
+            var tv = c.toneKey ? String(sr[c.toneKey] || 'ok') : 'ok';
+            if (['ok', 'warn', 'danger'].indexOf(tv) === -1) tv = 'ok';
+            td.className = 'r5a-num r5a-numtone r5a-numtone--' + tv;
+            td.textContent = text;
+            td.title = c.title || '示例数值（DEMO，不代表业务规则）';
+            break;
+          }
+          case 'ellipsis':
+            td.className = 'r5a-ellipsis';
+            td.textContent = text;
+            td.title = text;
+            break;
+          case 'primary':
+            td.className = 'cell-primary r5a-ellipsis';
+            td.textContent = text;
+            td.title = text;
+            break;
+          case 'tagMap':
+            td.appendChild(buildTag(detailTagInfo(cfg, c.map, v)));
+            break;
+          case 'noteLink': {
+            var nlb = el('button', 'link-btn r5a-note-link' + (c.mono ? ' r5a-mono' : ''), text);
+            nlb.type = 'button';
+            nlb.setAttribute('data-r5a-row-action', c.action || c.key);
+            nlb.setAttribute('data-row-id', String(rowId === undefined ? '' : rowId));
+            td.appendChild(nlb);
+            break;
+          }
+          default:
+            td.textContent = text;
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    sec.appendChild(wrap);
+    host.appendChild(sec);
+  }
+
+  function appendDetailBlocks(p, host, blocks, ctx, row) {
+    var cfg = p.config;
+    (blocks || []).forEach(function (b) {
+      if (!b) return;
+      if (b.kind === 'notice') {
+        var n = el('div', 'notice notice-info r5a-detail-block r5a-detail-block--notice');
+        n.setAttribute('data-r5a-detail-block', 'notice');
+        n.setAttribute('role', 'note');
+        n.appendChild(svgIcon('i-info'));
+        var nb = el('div', 'notice-body');
+        nb.appendChild(el('span', '', b.text));
+        n.appendChild(nb);
+        host.appendChild(n);
+      } else if (b.kind === 'actions') {
+        var acts = el('div', 'r5a-detail-actions r5a-detail-block');
+        acts.setAttribute('data-r5a-detail-block', 'actions');
+        (b.buttons || []).forEach(function (btn) {
+          var node = el('button', 'btn btn-secondary btn-sm', btn.label || '操作');
+          node.type = 'button';
+          node.setAttribute('data-r5a-action', btn.action || btn.key);
+          acts.appendChild(node);
+        });
+        host.appendChild(acts);
+      } else if (b.kind === 'fields') {
+        var sec = el('section', 'r5a-detail-block');
+        sec.setAttribute('data-r5a-detail-block', 'fields');
+        sec.setAttribute('data-r5a-block', b.key || 'fields');
+        if (b.title) sec.appendChild(el('h3', 'r5a-detail-block-title', b.title));
+        var grid = el('div', 'r5a-detail-grid');
+        grid.setAttribute('data-r5a-detail-fields', cfg.pageKey);
+        fillDetailFields(grid, b.fields || [], ctx, cfg);
+        sec.appendChild(grid);
+        host.appendChild(sec);
+      } else if (b.kind === 'table') {
+        appendDetailTable(host, b, ctx, cfg, row ? row.id : '');
+      } else if (b.kind === 'timeline') {
+        appendDetailTimeline(host, b, ctx);
+      }
+    });
+  }
+
+  function buildTabbedDetailDrawer(p) {
+    var d = p.config.detail;
+    var drawerId = d.drawerId;
+    if (document.getElementById(drawerId)) return;
+    var drawer = el('div', 'drawer r5a-drawer r5a-tabbed-drawer');
+    drawer.id = drawerId;
+    drawer.dataset.open = 'false';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-labelledby', drawerId + '-title');
+    drawer.setAttribute('data-r5a-drawer', p.config.pageKey);
+    drawer.setAttribute('data-r5a-page-key', p.config.pageKey);
+    drawer.hidden = true;
+    var back = el('div', 'drawer-backdrop');
+    back.setAttribute('data-action', 'close-drawer');
+    back.setAttribute('data-drawer-backdrop', '');
+    back.setAttribute('aria-hidden', 'true');
+    drawer.appendChild(back);
+    var panel = el('div', 'drawer-panel');
+    panel.style.width = 'min(' + Number(d.width || 960) + 'px, 100vw)';
+    var head = el('header', 'drawer-head');
+    var hd = el('div');
+    hd.appendChild(el('p', 'drawer-kicker', 'DETAIL · DEMO'));
+    var h2 = el('h2', '', d.title || '详情');
+    h2.id = drawerId + '-title';
+    hd.appendChild(h2);
+    head.appendChild(hd);
+    var x = el('button', 'icon-btn');
+    x.type = 'button';
+    x.setAttribute('data-action', 'close-drawer');
+    x.setAttribute('aria-label', '关闭' + (d.title || '详情'));
+    x.appendChild(svgIcon('i-x'));
+    head.appendChild(x);
+    panel.appendChild(head);
+    var body = el('div', 'drawer-body');
+    body.appendChild(el('p', 'modal-desc', d.desc || '只读详情（DEMO）；字段结构已采集（VERIFIED 文本），数据为中性示例。'));
+    var tablist = el('div', 'r5a-tabs');
+    tablist.setAttribute('role', 'tablist');
+    tablist.setAttribute('aria-label', d.tabsLabel || ((d.title || '详情') + '分组'));
+    var panelsHost = el('div', 'r5a-tabpanels');
+    (d.tabs || []).forEach(function (tab, idx) {
+      var tbtn = el('button', 'r5a-tab', tab.label);
+      tbtn.type = 'button';
+      tbtn.id = drawerId + '-tab-' + tab.key;
+      tbtn.setAttribute('role', 'tab');
+      tbtn.setAttribute('data-r5a-tab', tab.key);
+      tbtn.setAttribute('aria-controls', drawerId + '-panel-' + tab.key);
+      tbtn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+      tbtn.tabIndex = idx === 0 ? 0 : -1;
+      tablist.appendChild(tbtn);
+      var pnl = el('div', 'r5a-tabpanel');
+      pnl.id = drawerId + '-panel-' + tab.key;
+      pnl.setAttribute('role', 'tabpanel');
+      pnl.setAttribute('aria-labelledby', tbtn.id);
+      pnl.setAttribute('data-r5a-tabpanel', tab.key);
+      pnl.hidden = idx !== 0;
+      panelsHost.appendChild(pnl);
+    });
+    body.appendChild(tablist);
+    body.appendChild(panelsHost);
+    panel.appendChild(body);
+    drawer.appendChild(panel);
+    document.body.appendChild(drawer);
+  }
+
+  function activateDetailTab(p, key, focusTab) {
+    var d = p.config.detail;
+    if (!d || !d.tabs || !d.tabs.length) return;
+    var drawer = document.getElementById(d.drawerId);
+    if (!drawer) return;
+    if (!key) key = d.tabs[0].key;
+    Array.prototype.forEach.call(drawer.querySelectorAll('[data-r5a-tab]'), function (btn) {
+      var on = btn.getAttribute('data-r5a-tab') === key;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      if (on && focusTab) btn.focus();
+    });
+    Array.prototype.forEach.call(drawer.querySelectorAll('[data-r5a-tabpanel]'), function (pnl) {
+      pnl.hidden = pnl.getAttribute('data-r5a-tabpanel') !== key;
+    });
+    var body = drawer.querySelector('.drawer-body');
+    if (body) body.scrollTop = 0;
+  }
+
+  function openTabbedDetailDrawer(p, row, trigger) {
+    var d = p.config.detail;
+    var drawer = document.getElementById(d.drawerId);
+    if (!drawer) return;
+    var ctx = (row && row.detail && typeof row.detail === 'object') ? row.detail : row;
+    (d.tabs || []).forEach(function (tab) {
+      var pnl = drawer.querySelector('[data-r5a-tabpanel="' + tab.key + '"]');
+      if (!pnl) return;
+      var host = el('div', 'r5a-tabpanel-inner');
+      appendDetailBlocks(p, host, tab.blocks || [], ctx, row);
+      clear(pnl);
+      pnl.appendChild(host);
+    });
+    activateDetailTab(p, d.tabs && d.tabs.length ? d.tabs[0].key : '', false);
+    openDrawer(d.drawerId, trigger);
+  }
+
   function buildDetailDrawer(p) {
     var d = p.config.detail;
     if (document.getElementById(d.drawerId)) return;
@@ -1533,6 +1856,8 @@
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'true');
     drawer.setAttribute('aria-labelledby', d.drawerId + '-title');
+    drawer.setAttribute('data-r5a-drawer', p.config.pageKey);
+    drawer.setAttribute('data-r5a-page-key', p.config.pageKey);
     drawer.hidden = true;
 
     var back = el('div', 'drawer-backdrop');
@@ -1586,6 +1911,11 @@
       var grid = el('div', 'r5a-detail-grid');
       grid.setAttribute('data-r5a-detail-fields', p.config.pageKey);
       body.appendChild(grid);
+    }
+    if (d.timeline) {
+      var tlHost = el('div', 'r5a-timeline-host');
+      tlHost.setAttribute('data-r5a-timeline-host', d.timeline.key || 'timeline');
+      body.appendChild(tlHost);
     }
     if (noticeText && noticePosition !== 'top') body.appendChild(buildNotice());
     if (d.width) panel.style.width = 'min(' + Number(d.width) + 'px, 100vw)';
@@ -1714,6 +2044,24 @@
       swText.setAttribute('data-r5a-switch-text', '');
       swBox.appendChild(swText);
       wrap.appendChild(swBox);
+      addHelp();
+      addError();
+      return wrap;
+    }
+
+    if (f.type === 'upload') {
+      // E5: read-only upload placeholder — no input[type=file], no picker, no upload.
+      wrap.appendChild(el('span', 'r5a-upload-label', fieldLabelText(f)));
+      var upRow = el('div', 'r5a-upload-row');
+      var upBtn = el('button', 'btn btn-secondary btn-sm', f.buttonLabel || '上传附件');
+      upBtn.type = 'button';
+      upBtn.setAttribute('data-r5a-action', 'upload-attachment');
+      upBtn.setAttribute('aria-describedby', described);
+      upRow.appendChild(upBtn);
+      var upStatus = el('span', 'r5a-upload-status', f.statusText || '未选择附件（DEMO 占位）');
+      upStatus.setAttribute('data-r5a-upload-status', '');
+      upRow.appendChild(upStatus);
+      wrap.appendChild(upRow);
       addHelp();
       addError();
       return wrap;
@@ -2501,6 +2849,33 @@
     return cfg.entity || { name: '记录', labelKey: 'name', codeKey: 'code' };
   }
 
+  /* E7: find an object rowAction definition (confirm/statusOp metadata). */
+  function rowActionDef(cfg, key) {
+    var list = cfg.rowActions || [];
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (a && typeof a === 'object' && (a.key === key || a.action === key)) return a;
+    }
+    return null;
+  }
+
+  function openStatusOpConfirm(p, row, def, trigger) {
+    var so = def.statusOp || {};
+    var cfgConfirm = def.confirm || {};
+    var label = so.label || def.label || '更新';
+    openConfirm({
+      pageKey: p.config.pageKey,
+      kind: 'statusOp',
+      rowId: row.id,
+      statusOpKey: def.key,
+      title: cfgConfirm.title || (label + '（演示）'),
+      desc: cfgConfirm.desc || ('将更新本地 DEMO 状态为「' + label + '」（真实规则未采集 UNVERIFIED；不执行真实操作）。'),
+      okLabel: cfgConfirm.okLabel || ('确认' + label + '（演示）'),
+      okClass: cfgConfirm.okClass || (def.tone === 'danger' ? 'btn btn-danger' : 'btn btn-primary'),
+      trigger: trigger
+    });
+  }
+
   function openDeleteConfirm(p, row, trigger) {
     var ent = entityOf(p.config);
     var name = row[ent.labelKey];
@@ -2572,9 +2947,23 @@
         var turningOff = r.status === '0';
         r.status = turningOff ? '1' : '0';
         r.statusLabel = turningOff ? '停用' : '正常';
+        if (r.archiveStatus !== undefined) r.archiveStatus = r.status;
+        if (r.archiveLabel !== undefined) r.archiveLabel = r.statusLabel;
       });
       renderPage(p);
       toast('示例反馈：已更新本地 DEMO 状态（不执行真实操作）');
+    } else if (st.kind === 'statusOp') {
+      var opDef = rowActionDef(p.config, st.statusOpKey);
+      var op = opDef && opDef.statusOp;
+      if (op) {
+        p.state.rows.forEach(function (r) {
+          if (String(r.id) !== String(st.rowId)) return;
+          r[op.field] = op.to;
+          if (op.labelField) r[op.labelField] = op.label;
+        });
+        renderPage(p);
+        toast('示例反馈：已更新本地 DEMO 状态（不执行真实操作）');
+      }
     } else if (st.kind === 'bulk') {
       // E4: dangerous bulk placeholder — Toast only, DEMO data untouched.
       var bulkDef = null;
@@ -2594,7 +2983,9 @@
     if (title) title.textContent = note.title;
     var desc = modal.querySelector('[data-r5a-note-desc]');
     if (desc) desc.textContent = note.desc;
-    openModal(note.id, trigger);
+    // Notes launched from inside a detail drawer keep the parent drawer open.
+    var inDrawer = !!(trigger && typeof trigger.closest === 'function' && trigger.closest('.drawer.is-open'));
+    openModal(note.id, trigger, inDrawer ? { keepDrawer: true } : null);
   }
 
   function openValueDialog(p, row, trigger) {
@@ -2615,6 +3006,7 @@
     if (!d || !d.drawerId) return;
     var drawer = document.getElementById(d.drawerId);
     if (!drawer) return;
+    if (d.tabs) { openTabbedDetailDrawer(p, row, trigger); return; }
     if (d.groups && d.groups.length) {
       d.groups.forEach(function (group, idx) {
         var key = group.key || ('group-' + (idx + 1));
@@ -2626,6 +3018,13 @@
       if (!host) return;
       fillDetailFields(host, d.fields || [], row, p.config);
     }
+    if (d.timeline) {
+      var tlHost = drawer.querySelector('[data-r5a-timeline-host]');
+      if (tlHost) {
+        clear(tlHost);
+        appendDetailTimeline(tlHost, d.timeline, row);
+      }
+    }
     openDrawer(d.drawerId, trigger);
   }
 
@@ -2636,7 +3035,8 @@
     if (action === 'delete') { openDeleteConfirm(p, row, trigger); return; }
     if (action === 'detail') {
       if (p.config.detail && p.config.detail.container === 'dialog') openDetailDialog(p, row, trigger);
-      else openDetailDrawer(p, row, trigger);
+      else if (p.config.detail && (p.config.detail.drawerId || p.config.detail.tabs)) openDetailDrawer(p, row, trigger);
+      else if (p.config.notes && p.config.notes.detail) openNote(p, 'detail', trigger);
       return;
     }
     if (action === 'more') { openMoreMenu(p, row, trigger); return; }
@@ -2644,7 +3044,18 @@
     if (action === 'toggleStatus') { openToggleConfirm(p, row, trigger); return; }
     if (action === 'addChild') { openCreateModal(p, trigger, { parentRow: row }); return; }
     if (action === 'openCreate') { openCreateModal(p, trigger); return; }
-    // E2: any configured read-only note action (open / upload / etc.)
+    // E7: status-write confirm action (pause / terminate) — local DEMO state only.
+    var sDef = rowActionDef(p.config, action);
+    if (sDef && sDef.statusOp) {
+      var so = sDef.statusOp;
+      if (String(row[so.field]) === String(so.to)) {
+        toast('示例反馈：当前已是该状态（DEMO，不执行真实操作）');
+        return;
+      }
+      openStatusOpConfirm(p, row, sDef, trigger);
+      return;
+    }
+    // E2/E6: any configured read-only note action (open / attachment / audit / etc.)
     if (p.config.notes && p.config.notes[action]) {
       openNote(p, action, trigger);
     }
@@ -2756,9 +3167,13 @@
       }
       return true;
     }
-    var p = hostPage(trigger);
+    var p = hostPage(trigger) || formHostPage(trigger);
     if (!p) return false;
 
+    if (action === 'upload-attachment') {
+      if (p.config.notes && p.config.notes.upload) openNote(p, 'upload', trigger);
+      return true;
+    }
     if (action === 'parse-tax') {
       var tp = p.config.topPanel || {};
       var dateId = tp.dateId || ((tp.id || 'parse') + '-date');
@@ -2775,6 +3190,11 @@
     if (action === 'open-create') { openCreateModal(p, trigger); return true; }
     if (p.config.primaryAction && action === p.config.primaryAction.key) {
       if (p.config.primaryAction.note) openNote(p, p.config.primaryAction.note, trigger);
+      return true;
+    }
+    // E6: generic read-only note action (drawer/tab buttons, noteLink etc.)
+    if (p.config.notes && p.config.notes[action]) {
+      openNote(p, action, trigger);
       return true;
     }
     // E4: bulk dangerous actions (confirm → Toast only, DEMO data unchanged)
@@ -3020,6 +3440,17 @@
       }
     }
 
+    // E2: multi-tab detail drawer tab switch
+    var tabBtn = t.closest('[data-r5a-tab]');
+    if (tabBtn) {
+      var tabPage = hostPage(tabBtn);
+      if (tabPage && tabPage.config.detail && tabPage.config.detail.tabs) {
+        event.preventDefault();
+        activateDetailTab(tabPage, tabBtn.getAttribute('data-r5a-tab'), true);
+        return;
+      }
+    }
+
     // row actions (edit/delete/detail/more/view/testNumber/dictType/noticeTitle)
     var rowAct = t.closest('[data-r5a-row-action]');
     if (rowAct) {
@@ -3160,6 +3591,25 @@
   }
 
   function onKeydown(event) {
+    var tabKeyTarget = event.target && event.target.closest ? event.target.closest('[data-r5a-tab]') : null;
+    if (tabKeyTarget && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(event.key) !== -1) {
+      var tkPage = hostPage(tabKeyTarget);
+      if (tkPage && tkPage.config.detail && tkPage.config.detail.tabs) {
+        var tkDrawer = document.getElementById(tkPage.config.detail.drawerId);
+        var tkTabs = tkDrawer ? Array.prototype.slice.call(tkDrawer.querySelectorAll('[data-r5a-tab]')) : [];
+        var tkIdx = tkTabs.indexOf(tabKeyTarget);
+        if (tkIdx !== -1) {
+          event.preventDefault();
+          var tkNext = tkIdx;
+          if (event.key === 'ArrowLeft') tkNext = (tkIdx - 1 + tkTabs.length) % tkTabs.length;
+          else if (event.key === 'ArrowRight') tkNext = (tkIdx + 1) % tkTabs.length;
+          else if (event.key === 'Home') tkNext = 0;
+          else if (event.key === 'End') tkNext = tkTabs.length - 1;
+          activateDetailTab(tkPage, tkTabs[tkNext].getAttribute('data-r5a-tab'), true);
+        }
+      }
+      return;
+    }
     var leftTarget = event.target && event.target.closest ? event.target.closest('[data-r5a-left-node]') : null;
     if (leftTarget && event.key !== 'Escape' && event.key !== 'Esc') {
       var lkPage = hostPage(leftTarget);

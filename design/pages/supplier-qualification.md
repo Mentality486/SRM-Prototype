@@ -1,7 +1,7 @@
 # 页面级交付记录 · `supplier-qualification`（供应商管理 / 供应商资质）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 4A（供应商管理第一批）· 记录人：Designer（2026-12-23）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实供应商/资质编号/发证机构等数据值（DEMO 全中性）；不调用真实 API、不创建真实 file input/不上传附件、不执行真实写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写，独立 QA PASS）**；新 UI/本地静态 DEMO 原型仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/supplier/qualification` · `supplier/qualification/index` · `sup:qualification:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「供应商管理 > 供应商资质」→ `data-view="supplier-qualification"` / `#view-supplier-qualification` / `data-page-key="supplier-qualification"`；导航 leaf id `supplier-qualification` 的 `data-view-target` 由 `real-placeholder` 映射为 `supplier-qualification`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | B2 标准列表页（5 字段筛选 + **11 列** + `10条/页` 分页；**默认 0 行空态「暂无数据」**）+ 行内 5 动作（截图观察：详情/附件/编辑/审核/删除，安全占位）+ B4 新增资质表单（宽 Modal 800px，D-16 9 字段含「资质附件」只读上传占位） |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-23）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-23）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收 PASS，2026-12-24） / `QA_PASSED`（本地静态 DEMO 原型，未提交；新 UI/DEMO 仍 `PROPOSED`，不代表真实业务 `VERIFIED`；§9.0–§9.9 已填写，§9.8 独立 QA PASS） |
 | 当前证据等级 | 原系统 5 字段筛选（资质类型 5/资质状态 3/审核状态 3 已采集）、按钮 搜索/重置/新增资质、11 列、新增资质弹窗 9 字段与「上传附件」按钮 `VERIFIED`；**清单/raw 记首屏 0 行 + 空态「暂无数据」，但截图显示 3 行（共 3 条）与行内 5 动作 → 数据态来自截图观察、交互未验证**；查询/分页/提交/审核/上传/删除结果、其他角色权限 `UNVERIFIED`；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-23（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7/§9.9 更新；QA 独立验收并填写 §9.8/§9.9） |
 
 ## 9.1 原系统页面证据
 
@@ -120,23 +120,37 @@ window.SRM_R5_BATCH4_DEMO['supplier-qualification'] = Object.freeze({
 | `F-16` | 已观察空态/数据态；未观察 Loading/No-result/Error | 状态 | 定制空态 + `.skeleton-table`/`.no-result`/`.state-error` | 只替换数据区 | 保留空态 + 设计补充 | 覆盖 | 观察 `VERIFIED` / 其余 `UNVERIFIED` |
 | `F-17` | 顶部多页签「供应商资质」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 空态/示例行切换/新增弹窗（含附件占位）/状态 | `design/pages/screenshots/r5-batch4/supplier-qualification-*.png` | `#view-supplier-qualification` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认态（桌面 · 0 行空态） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-qualification-1440x1000.png` | `#view-supplier-qualification` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动 · 0 行空态） | 390×844 | `design/pages/screenshots/r5-batch4/supplier-qualification-390x844.png` | `#view-supplier-qualification` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · DEMO 示例行切换（12 条 2 页 / 11 列） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-qualification-demo-rows-1440x1000.png` | `#view-supplier-qualification` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 新增资质 Modal（9 字段 / 含附件只读占位） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-qualification-add-attachment-1440x1000.png` | `#view-supplier-qualification` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 上传附件只读提示（无 file input） | 1440×1000 | `design/pages/screenshots/r5-batch4/supplier-qualification-upload-note-1440x1000.png` | `#view-supplier-qualification` 详情/弹窗见文件名 | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 4A 五页验收 **408/408 PASS**（每视口 136 项：1440×1000 / 1024×900 / 390×844；其中 supplier-profile 41、supplier-contact 21、supplier-qualification 25、supplier-admission 19、supplier-cooperation 30）；同轮回归 **336/336 PASS**（每视口 112 项：Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + 消息页确认（含 `#confirm-modal` 隔离）+ Batch 1 首页/消息 + foundation/design-demo + 剩余真实占位（supplier-classify）+ Batch 3 7 页（含 base-price 空态重进重置、system-file「打开」标签））；Batch 3 原 556 项套件重跑 **556/556 PASS**（184/186/186）。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：默认空态「暂无数据」+ 新增资质、DEMO 切换 12 条示例行、5 字段筛选/重置、11 列可达、新增 4 必填 + 上传附件只读提示（无 file input）、示例行 5 动作安全占位、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：无 `input[type=file]`、审核不改变状态、11 列全可达、状态词仅证据内 |
+| `T-01` | 导航/筛选/列可达/状态 Tag/行操作/详情 Drawer 或 Tab/弹窗或 Drawer 校验/确认/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅本地 DEMO 或只读安全占位；三视口无溢出 | 5 字段筛选（供应商 / 资质名称 / 资质类型 5 项原样 / 资质状态 3 项 / 审核状态 3 项）；**默认 0 行空态**：11 列表头保留 + 表内「暂无数据」+ 说明 +「新增资质」+ 共 0 条 + 第 1/1 页禁用；DEMO 切换 12 条示例行 2 页（第 1 页 10 行），11 列全部可达；资质类型 Tag 5 项（营业执照 info / ISO9001 success / 生产许可 warning / 代理授权 / 其他资质）、资质状态仅 有效/即将到期/已过期、审核状态仅 待审核/通过/不通过；剩余天数 `numTone` 365（ok）/45（warn）/-15（danger）仅文字色 + title 说明 DEMO 示例；行内 5 动作 详情/附件/编辑/审核(warning)/删除(danger)：前 4 个均为只读提示（审核不改变审核状态、附件/上传不打开文件）、删除确认 + 本地移除（12→11）；新增资质 Modal 800px 9 字段 3 组 4 必填（供应商/资质名称/资质类型/到期日期）、资质附件为只读上传占位（`[data-r5a-action="upload-attachment"]` +「未选择附件（DEMO 占位）」，点击仅 `#qualification-upload-note-modal`，DOM 无 `input[type=file]`）；离开重进恢复空态。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Drawer/Modal 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：无 input[type=file]、审核不改变状态、11 列全可达、状态词仅证据内、剩余天数 numTone、重进恢复空态 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：**默认 0 行空态 +「暂无数据」+「新增资质」+ 共 0 条分页**、DEMO 示例行后 **11 列**全部可达、5 字段筛选（5/3/3 项原样）、新增 9 字段 Modal 800px（4 必填 + 资质附件只读占位且 **DOM 无 `input[type=file]`**）、示例行 5 动作（详情/附件/编辑/审核/删除，仅只读提示 + 删除本地移除）、状态词仅 有效/即将到期/已过期 与 待审核/通过/不通过、无真实供应商/资质数据 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1/`data-perm="sup:qualification:list"`/`.page-head`；5 字段筛选（供应商 全部+3 示例、资质名称、资质类型 5 项、资质状态 3 项、审核状态 3 项）+ 查询/重置/Enter/No-result＋重置；11 列（无 ID）全部可达（容器滚动 + 操作列 sticky）；**默认 0 行空态**：11 列表头保留 + 图标 +「暂无数据」+ 说明 +「新增资质」+ 共 0 条 + 第 1/1 页禁用；工具栏「查看示例行（DEMO）/返回空态（DEMO）」本地切换 12 条示例行（2 页）；状态词仅证据内（有效/即将到期/已过期；待审核/通过/不通过）；剩余天数 `numTone` 仅文字色 + `title`（365 ok / 45 warn / -15 danger），不新增状态词；行内 5 动作 详情/附件/编辑/审核(warning)/删除(danger)：前 4 个为只读提示（审核不改变审核状态、附件不打开/不上传、DOM 无 `input[type=file]`），删除确认 + 本地移除 12→11；新增资质 800px 宽 Modal 9 字段 3 分组 4 必填（供应商/资质名称/资质类型/到期日期；发证日期/到期日期 date；附件 `type=upload` 只读占位：按钮「上传附件」+「未选择附件（DEMO 占位）」+ 点击只读提示「上传附件（未采集）」，DOM 无 `input[type=file]`；备注 0/500）；空提交错误摘要/4 项 `aria-invalid`/首错聚焦、有效提交仅关闭 + Toast 不写表格、取消/Esc/遮罩/焦点陷阱/焦点返回/滚动锁正常；离开重进恢复 0 行空态；空态「新增资质」打开同一 Modal |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列/筛选项/字段/选项文案与 R2 V2 证据及 §9.4 一致；`data-perm` 仅作元数据保留、不隐藏入口（D-14）；状态词仅使用证据内词汇，剩余天数颜色仅作辅助且带 `title`；写入类仅只读提示/确认/本地 DEMO；未验证项保持 `UNVERIFIED` |
+| 交互与可访问性 | `PASS` | 筛选/查询/重置/Enter/No-result、分页/页码/`aria-current`；空态↔示例行切换；Modal 焦点陷阱/Esc/遮罩/焦点返回/滚动锁；上传占位按钮键盘可聚焦、点击只读提示且不创建文件选择框；独立 `#r5a-confirm-modal` 默认焦点「取消」/关闭复位，与消息页 `#confirm-modal`、用户页互不串文案/动作；键盘 focus-visible 环、计数 `aria-live`、表格 `caption`、状态不单靠颜色（Tag 文本）、`prefers-reduced-motion` 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；11 列宽表仅在容器内滚动、操作列 sticky；800px Modal 在桌面按设定宽度、在 390 为 366px 居中且无溢出；Logo 170×24；本地 75 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 已确认基线 + R5 Batch 4A 设计；本页 §9.6 引用的 5 张 `r5-batch4/supplier-qualification-*.png` 全部存在且为 DEMO 数据；24 张 r5-batch4 截图均为 DEMO，本轮无视觉变更未重拍；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实供应商/资质编号/机构/人员/电话/邮箱；附件为只读占位，无真实文件选择/上传/下载；本页 data 模块为 IIFE 深度冻结、全部 `demo:true` 中性、与 Batch1/2.1/2A/2B/3 分离；无 fetch/XHR/WebSocket/localStorage/sessionStorage/document.cookie/innerHTML/eval；无外部 URL/CDN/字体/库；无真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 108/108 通过（主套件 102 + 专项补充 6，三视口）；Batch 4A 五页独立验收合计 768/768 通过（1440×1000 257、1024×900 256、390×844 255），0 失败；同轮回归 105/105 通过（Batch 2A 8 页、Batch 2B 8 页、Batch 3 7 页、Batch 2.1 用户页、消息确认、foundation/design-demo、剩余真实占位）；工具 Python Playwright + Microsoft Edge headless（`channel=msedge`，`file://`）；日期 2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 首轮与复验均 0 缺陷；无未关闭问题 |
 
 ## 9.9 当前证据等级与签核
 
@@ -144,6 +158,7 @@ window.SRM_R5_BATCH4_DEMO['supplier-qualification'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表列/筛选/新增弹窗；清单 0 行 vs 截图 3 行口径差异已记录） | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-23） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`（数据态来自截图）；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
-| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/supplier-qualification.js` + `prototype/data/r5-batch4/supplier-qualification-demo.js` + 共享 `r5-list-engine.js`（Batch 4A E1–E9 扩展）/ `r5-batch4.css`；自测 408/408 PASS（见 §9.7）；独立 QA 768/768 通过（本页 108/108），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（数据态来自截图）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；0 行 vs 3 行真实口径、行内 5 动作真实行为/详情/审核流程/附件查看、上传交互、日期先后规则、剩余天数计算/格式/颜色、类型与状态配色、供应商 91 项真实选项、查询/分页/提交/删除结果、其他角色权限等未验证项保持 `UNVERIFIED` |
+| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | PM 审核 `TBD`（QA 已独立 PASS，待 PM 本地提交；不越权代签） |
