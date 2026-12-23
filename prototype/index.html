@@ -15,6 +15,7 @@
   <script src="./data/component-demo.js" defer></script>
   <script src="./data/navigation-real.js" defer></script>
   <script src="./data/r5-batch1-demo.js" defer></script>
+  <script src="./data/r5-batch2-demo.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -71,8 +72,8 @@
         <div class="sidebar-status">
           <span class="status-dot" aria-hidden="true"></span>
           <div>
-            <strong>真实采集：BLOCKED</strong>
-            <span>仅首页/消息已原型化，其余 UNVERIFIED</span>
+            <strong>真实采集：46 页已采集（R2 V2）</strong>
+            <span>已原型化：首页/消息/用户管理；其余 UNVERIFIED</span>
           </div>
         </div>
         <p class="sidebar-foot-meta">MING SRM · LOCAL PROTOTYPE</p>
@@ -143,15 +144,15 @@
               <article class="provenance-card">
                 <span class="provenance-badge provenance-badge--unverified">UNVERIFIED</span>
                 <h2>真实业务未核验</h2>
-                <p>真实 SRM 菜单、字段、状态与流程尚未采集；禁止依据旧原型或猜测补全。</p>
+                <p>真实 SRM 46 页结构/部分交互已采集（R2 V2）；写入、权限等未验证项保持 UNVERIFIED，禁止依据旧原型或猜测补全。</p>
               </article>
             </section>
 
             <div class="notice notice-info notice--blocked" role="note">
               <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
               <div class="notice-body">
-                <strong>采集状态：BLOCKED</strong>
-                <span>真实 SRM 采集被 /api/auth/login 502 阻断，全部业务页面保持 UNVERIFIED。本页仅展示设计基础与组件样式，不代表真实系统页面。</span>
+                <strong>采集状态：46 页已采集（R2 V2）</strong>
+                <span>真实 SRM 46 页的菜单/路由/列表结构及部分交互已采集；写入、权限等未验证项保持 UNVERIFIED。本页仅展示设计基础与组件样式，不代表真实系统页面。</span>
               </div>
             </div>
 
@@ -1001,7 +1002,7 @@
               <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
               <div class="notice-body">
                 <strong>未验证占位</strong>
-                <span>真实 SRM 采集被 /api/auth/login 502 阻断；本页不会推测或补全真实菜单、字段、状态与流程。</span>
+                <span>真实 SRM 46 页结构/部分交互已采集（R2 V2）；本页仍为占位示例，不会推测或补全未采集的字段、状态与流程。</span>
               </div>
             </div>
 
@@ -1290,6 +1291,158 @@
             </div>
           </div>
 
+          <!-- ====================== VIEW: SYSTEM USER (DEMO DATA) ====================== -->
+          <div class="view" data-view="system-user" id="view-system-user" data-page-key="system-user" data-demo-view="true" hidden>
+            <header class="page-head">
+              <div class="page-head-copy">
+                <p class="eyebrow">SYSTEM · USERS</p>
+                <h1>用户管理</h1>
+                <p class="page-lede">系统账号与组织归属管理（本地静态原型，全部为 DEMO 演示数据）。</p>
+                <div class="dashboard-meta">
+                  <span class="badge badge-demo">DEMO 演示数据</span>
+                  <span class="dashboard-asof">数据截至：示例日期 2026-12-23（DEMO）</span>
+                </div>
+              </div>
+              <div class="page-actions">
+                <button class="btn btn-primary" type="button" data-r5-action="open-user-modal" data-action="open-modal" data-modal-target="user-modal" aria-haspopup="dialog" aria-controls="user-modal" aria-expanded="false">新增用户</button>
+              </div>
+            </header>
+
+            <div class="notice notice-warning dashboard-banner" role="note">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <div class="notice-body">
+                <strong>DEMO 演示数据</strong>
+                <span>本页为 /system/user 的本地原型（DEMO 数据）；编辑/重置密码/删除真实流程、部门树增删与提交结果未采集（UNVERIFIED），原型仅做安全演示。</span>
+              </div>
+            </div>
+
+            <div class="user-page-grid" data-user-layout>
+              <aside class="card dept-tree-card" id="user-dept-panel" data-user-dept-tree aria-labelledby="dept-tree-title">
+                <div class="card-head dept-tree-head">
+                  <h3 id="dept-tree-title">部门</h3>
+                  <div class="dept-tree-head-actions">
+                    <button class="icon-btn" type="button" data-r5-action="dept-add-demo" aria-label="新增部门（演示）" title="新增部门（演示）">
+                      <span aria-hidden="true">+</span>
+                    </button>
+                    <button class="icon-btn dept-close" type="button" data-r5-action="close-dept-tree" aria-label="收起部门面板">收起</button>
+                  </div>
+                </div>
+                <p class="hint dept-tree-note">部门树交互未采集（UNVERIFIED），此处为本地演示；点击节点过滤 DEMO 用户。</p>
+                <div data-dept-tree-host></div>
+              </aside>
+
+              <div class="user-main">
+                <div class="card">
+                  <div class="card-head">
+                    <h3>筛选（DEMO）</h3>
+                    <span class="badge badge-proposed">PROPOSED</span>
+                  </div>
+                  <form class="filter-form pattern-filter" data-r5-filter="system-user" novalidate>
+                    <div class="pattern-filter-grid user-filter-grid">
+                      <div class="field">
+                        <label for="su-filter-account">账号</label>
+                        <input class="input" id="su-filter-account" name="account" type="text" placeholder="登录账号">
+                      </div>
+                      <div class="field">
+                        <label for="su-filter-name">姓名</label>
+                        <input class="input" id="su-filter-name" name="name" type="text" placeholder="姓名">
+                      </div>
+                      <div class="field">
+                        <label for="su-filter-status">状态</label>
+                        <div class="select-shell">
+                          <select class="input select" id="su-filter-status" name="status"></select>
+                          <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                        </div>
+                      </div>
+                      <div class="pattern-filter-actions">
+                        <button class="btn btn-primary" type="submit" data-r5-action="query-system-user">查询</button>
+                        <button class="btn btn-secondary" type="reset" data-r5-action="reset-system-user">重置</button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="card user-table-card" data-widget="system-user-list">
+                  <div class="card-head">
+                    <h3>用户列表（DEMO）</h3>
+                    <span class="badge badge-demo">DEMO</span>
+                  </div>
+                  <div class="list-toolbar">
+                    <div class="r5-message-toolbar">
+                      <button class="btn btn-secondary btn-sm dept-toggle" type="button" data-r5-action="toggle-dept-tree" aria-controls="user-dept-panel" aria-expanded="false">部门筛选</button>
+                      <p class="table-meta" data-r5-count aria-live="polite" aria-atomic="true">共 12 条示例（DEMO）</p>
+                    </div>
+                    <div class="r5-message-toolbar">
+                      <button class="link-btn" type="button" data-r5-action="show-user-loading">加载态示例</button>
+                      <button class="link-btn" type="button" data-r5-action="show-user-empty">空态示例</button>
+                      <button class="link-btn" type="button" data-r5-action="show-user-error">错误态示例</button>
+                    </div>
+                  </div>
+                  <div class="table-scroll" role="region" aria-label="用户列表（DEMO 演示数据，可横向滚动）" tabindex="0" data-r5-table-wrap="system-user">
+                    <table class="data-table user-table" data-r5-table="system-user" aria-label="用户列表（DEMO 演示数据）">
+                      <caption class="sr-only">用户列表（DEMO 演示数据）</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">ID</th>
+                          <th scope="col">账号</th>
+                          <th scope="col">姓名</th>
+                          <th scope="col">部门</th>
+                          <th scope="col">手机号</th>
+                          <th scope="col">状态</th>
+                          <th scope="col">创建时间</th>
+                          <th scope="col" class="is-actions">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody data-r5-user-tbody></tbody>
+                    </table>
+                  </div>
+                  <div class="skeleton-table r5-loading-block" data-r5-user-loading role="status" aria-label="用户加载态示例（演示）" aria-busy="true" hidden>
+                    <div class="skeleton-row skeleton-row--head" aria-hidden="true">
+                      <span class="skeleton" style="--skeleton-w: 40%"></span>
+                      <span class="skeleton" style="--skeleton-w: 62%"></span>
+                      <span class="skeleton" style="--skeleton-w: 54%"></span>
+                      <span class="skeleton" style="--skeleton-w: 68%"></span>
+                    </div>
+                    <div class="skeleton-row" aria-hidden="true">
+                      <span class="skeleton" style="--skeleton-w: 36%"></span>
+                      <span class="skeleton" style="--skeleton-w: 70%"></span>
+                      <span class="skeleton" style="--skeleton-w: 52%"></span>
+                      <span class="skeleton" style="--skeleton-w: 64%"></span>
+                    </div>
+                  </div>
+                  <div class="notice notice-danger state-error" data-r5-user-error role="alert" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+                    <div class="state-error-body">
+                      <h4>示例加载失败（演示）</h4>
+                      <p>用户列表加载失败的通用错误态示例，不包含真实业务或技术细节。</p>
+                      <div class="state-error-actions">
+                        <button class="btn btn-secondary btn-sm" type="button" data-r5-action="retry-system-user">重试示例</button>
+                        <span class="state-error-note">静态演示：重试仅恢复本地 DEMO 数据，不发起真实请求。</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="empty-state no-result pattern-no-result" data-r5-user-no-result role="status" hidden>
+                    <div class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-search"></use></svg></div>
+                    <h3>未找到匹配结果（示例）</h3>
+                    <p>没有符合当前筛选/部门条件的示例用户（DEMO）。请调整或重置筛选。</p>
+                    <button class="btn btn-secondary btn-sm" type="button" data-r5-action="reset-system-user">重置筛选</button>
+                  </div>
+                  <div class="empty-state" data-r5-user-empty role="status" hidden>
+                    <div class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-inbox"></use></svg></div>
+                    <h3>暂无示例用户</h3>
+                    <p>当前本地 DEMO 数据为空。请切换回列表或重新加载演示数据。</p>
+                    <button class="btn btn-secondary btn-sm" type="button" data-r5-action="retry-system-user">返回列表</button>
+                  </div>
+                  <div class="table-footer">
+                    <span class="table-meta" data-r5-page-meta>第 1/2 页 · 10 条/页（DEMO）</span>
+                    <nav class="pagination" data-r5-pagination="system-user" aria-label="用户分页（DEMO）"></nav>
+                  </div>
+                  <p class="hint">8 列完整保留；窄屏仅在表格容器内横向滚动。所有账号/姓名/部门/手机号/时间均为中性示例。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- ====================== VIEW: REAL PLACEHOLDER ====================== -->
           <div class="view" data-view="real-placeholder" id="view-real-placeholder" data-page-key="real-placeholder" hidden>
             <header class="page-head">
@@ -1445,6 +1598,152 @@
     </div>
   </div>
 
+  <!-- ============================ USER NOTE MODAL (R5 Batch 2.1) ============================ -->
+  <div class="modal" id="user-note-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="user-note-modal-title" aria-describedby="user-note-modal-desc" hidden>
+    <div class="modal-backdrop" data-action="close-modal" data-modal-backdrop aria-hidden="true"></div>
+    <div class="modal-dialog">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker">EDIT · NOT COLLECTED</p>
+          <h2 id="user-note-modal-title" data-user-note-title>编辑用户（未采集）</h2>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-modal" aria-label="关闭编辑提示">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-desc" id="user-note-modal-desc" data-user-note-desc>旧系统编辑表单与数据回填方式未采集（UNVERIFIED）；本原型仅保留入口演示，不模拟编辑行为。</p>
+        <div class="notice notice-warning" role="note">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div class="notice-body">
+            <strong>UNVERIFIED</strong>
+            <span>本提示不代表真实编辑表单，不包含真实用户数据。</span>
+          </div>
+        </div>
+      </div>
+      <footer class="modal-foot">
+        <button class="btn btn-primary" type="button" data-action="close-modal">知道了</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================ USER CREATE MODAL (R5 Batch 2.1) ============================ -->
+  <div class="modal wide-modal" id="user-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="user-modal-title" aria-describedby="user-modal-desc" hidden>
+    <div class="modal-backdrop" data-action="close-modal" data-modal-backdrop aria-hidden="true"></div>
+    <div class="modal-dialog">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker">CREATE USER · DEMO</p>
+          <h2 id="user-modal-title">新增用户</h2>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-modal" aria-label="关闭新增用户弹窗">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-desc" id="user-modal-desc">字段结构来自真实证据（VERIFIED）；提交校验与结果为静态演示（UNVERIFIED）；带（DEMO）选项为中性占位。</p>
+        <form id="user-form" class="user-form" data-user-form="create" novalidate>
+          <div class="notice notice-danger form-error-summary" data-user-form-error-summary role="alert" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <div class="notice-body">
+              <strong>请修正以下示例字段（DEMO）</strong>
+              <ul class="form-error-list" data-user-form-error-list></ul>
+            </div>
+          </div>
+          <div class="user-form-section">
+            <h3 class="user-form-group-title">账号信息</h3>
+            <div class="user-form-grid">
+              <div class="field">
+                <label for="user-form-account">登录账号 <span class="required-mark" aria-hidden="true">*</span></label>
+                <input class="input" id="user-form-account" name="account" type="text" placeholder="登录账号" required aria-required="true" aria-describedby="user-form-account-help user-form-account-error">
+                <p class="field-hint" id="user-form-account-help">必填示例：请输入登录账号。</p>
+                <p class="field-error" id="user-form-account-error" data-error-for-user="account" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><span></span></p>
+              </div>
+              <div class="field">
+                <label for="user-form-name">姓名 <span class="required-mark" aria-hidden="true">*</span></label>
+                <input class="input" id="user-form-name" name="name" type="text" placeholder="姓名" required aria-required="true" aria-describedby="user-form-name-error">
+                <p class="field-error" id="user-form-name-error" data-error-for-user="name" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><span></span></p>
+              </div>
+              <div class="field">
+                <label for="user-form-password">初始密码 <span class="required-mark" aria-hidden="true">*</span></label>
+                <input class="input" id="user-form-password" name="password" type="password" placeholder="初始密码" required aria-required="true" aria-describedby="user-form-password-error">
+                <p class="field-error" id="user-form-password-error" data-error-for-user="password" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><span></span></p>
+              </div>
+              <div class="field">
+                <label>状态</label>
+                <div class="user-radio-group" role="radiogroup" aria-label="状态（演示）">
+                  <label class="user-radio"><input type="radio" name="status" value="0" checked> 正常</label>
+                  <label class="user-radio"><input type="radio" name="status" value="1"> 停用</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="user-form-section">
+            <h3 class="user-form-group-title">联系与组织</h3>
+            <div class="user-form-grid">
+              <div class="field">
+                <label for="user-form-dept">所属部门</label>
+                <div class="select-shell">
+                  <select class="input select" id="user-form-dept" name="deptId" aria-label="所属部门（DEMO 选项）"></select>
+                  <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                </div>
+                <p class="field-hint">真实部门选项未采集（UNVERIFIED），当前为中性 DEMO 占位。</p>
+              </div>
+              <div class="field">
+                <label for="user-form-phone">手机号</label>
+                <input class="input" id="user-form-phone" name="phone" type="text" placeholder="手机号" aria-describedby="user-form-phone-help user-form-phone-error">
+                <p class="field-hint" id="user-form-phone-help">选填示例：可输入 11 位示例手机号或 138****0001 占位格式。</p>
+                <p class="field-error" id="user-form-phone-error" data-error-for-user="phone" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><span></span></p>
+              </div>
+              <div class="field">
+                <label for="user-form-email">邮箱</label>
+                <input class="input" id="user-form-email" name="email" type="email" placeholder="邮箱" aria-describedby="user-form-email-error">
+                <p class="field-error" id="user-form-email-error" data-error-for-user="email" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><span></span></p>
+              </div>
+              <div class="field">
+                <label for="user-form-gender">性别</label>
+                <div class="select-shell">
+                  <select class="input select" id="user-form-gender" name="gender" aria-label="性别（DEMO 选项）"></select>
+                  <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                </div>
+                <p class="field-hint">真实性别选项未采集（UNVERIFIED），部分为 DEMO 占位。</p>
+              </div>
+            </div>
+          </div>
+          <div class="user-form-section">
+            <h3 class="user-form-group-title">权限与补充</h3>
+            <div class="user-form-grid">
+              <div class="field">
+                <label for="user-form-role">角色</label>
+                <div class="select-shell">
+                  <select class="input select" id="user-form-role" name="role" aria-label="角色（DEMO 选项）"></select>
+                  <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                </div>
+                <p class="field-hint">真实角色选项未采集（UNVERIFIED），当前为 DEMO 占位。</p>
+              </div>
+              <div class="field">
+                <label for="user-form-post">岗位</label>
+                <div class="select-shell">
+                  <select class="input select" id="user-form-post" name="post" aria-label="岗位（DEMO 选项）"></select>
+                  <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                </div>
+                <p class="field-hint">真实岗位选项未采集（UNVERIFIED），当前为 DEMO 占位。</p>
+              </div>
+              <div class="field field--full">
+                <label for="user-form-remark">备注</label>
+                <textarea class="input textarea" id="user-form-remark" name="remark" rows="3" placeholder="备注"></textarea>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <footer class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-action="close-modal">取消</button>
+        <button class="btn btn-primary" type="submit" form="user-form" data-user-form-submit>确定</button>
+      </footer>
+    </div>
+  </div>
+
   <!-- ============================ CONFIRM MODAL (R5) ============================ -->
   <div class="modal" id="confirm-modal" data-open="false" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-desc" hidden>
     <div class="modal-backdrop" data-action="close-modal" data-modal-backdrop aria-hidden="true"></div>
@@ -1462,8 +1761,8 @@
         <p class="modal-desc" id="confirm-modal-desc" data-confirm-desc>将把全部 DEMO 消息标记为已读，仅本地演示，不写入真实数据。</p>
       </div>
       <footer class="modal-foot">
-        <button class="btn btn-secondary" type="button" data-action="close-modal">取消</button>
-        <button class="btn btn-primary" type="button" data-r5-action="confirm-mark-all-read">确认示例</button>
+        <button class="btn btn-secondary" type="button" data-action="close-modal" data-autofocus>取消</button>
+        <button class="btn btn-primary" type="button" id="confirm-modal-action" data-r5-action="confirm-mark-all-read">确认示例</button>
       </footer>
     </div>
   </div>

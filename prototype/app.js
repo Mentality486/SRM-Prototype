@@ -272,6 +272,13 @@
     target.hidden = true;
     syncModalTriggerState(target);
 
+    // Shared confirm modal: every close path (cancel / Esc / backdrop / confirm)
+    // restores the default message "mark-all-read" content so neither page can
+    // leak its title/description/action into the other.
+    if (target.id === 'confirm-modal') {
+      r5SetConfirmContent('');
+    }
+
     var restoreFocus = !options || options.restoreFocus !== false;
     if (restoreFocus && opener && typeof opener.focus === 'function' && isConnected(opener)) {
       opener.focus();
@@ -1882,7 +1889,7 @@
     btn.setAttribute('data-route', item.route);
     btn.setAttribute('data-perm', item.perm || '');
     btn.setAttribute('data-placeholder-title', item.label);
-    btn.setAttribute('data-view-target', item.pageKey === 'dashboard-index' ? 'dashboard-real' : (item.pageKey === 'message-index' ? 'message-real' : 'real-placeholder'));
+    btn.setAttribute('data-view-target', item.pageKey === 'dashboard-index' ? 'dashboard-real' : (item.pageKey === 'message-index' ? 'message-real' : (item.pageKey === 'system-user' ? 'system-user' : 'real-placeholder')));
     btn.appendChild(r5Icon(item.icon, 'icon'));
     var label = r5El('span', 'nav-label');
     label.textContent = item.label;
@@ -2327,6 +2334,36 @@
     return false;
   }
 
+  function r5ApplyUserFilter(form) {
+    if (!form) return;
+    var account = form.elements.account;
+    var name = form.elements.name;
+    var status = form.elements.status;
+    r5UserState.filters.account = account ? account.value : '';
+    r5UserState.filters.name = name ? name.value : '';
+    r5UserState.filters.status = status ? status.value : '';
+    r5UserState.page = 1;
+    r5UserState.mode = 'list';
+    r5RenderSystemUser();
+  }
+
+  function r5ResetUserFilter(form) {
+    if (form) {
+      var account = form.elements.account;
+      var name = form.elements.name;
+      var status = form.elements.status;
+      if (account) account.value = '';
+      if (name) name.value = '';
+      if (status) status.value = '';
+    }
+    r5UserState.filters = { account: '', name: '', status: '' };
+    r5UserState.deptId = '';
+    r5UserState.page = 1;
+    r5UserState.mode = 'list';
+    r5SyncDeptTreeSelection();
+    r5RenderSystemUser();
+  }
+
   function r5HandleDemoAction(trigger) {
     var action = trigger.dataset ? trigger.dataset.r5Action : '';
     if (trigger.tagName === 'FORM' && trigger.hasAttribute('data-r5-jump-form')) action = 'jump-page';
@@ -2346,8 +2383,110 @@
     }
     if (action === 'mark-all-read') {
       if (trigger.disabled) return true;
+      r5SetConfirmContent('');
       openModal('confirm-modal', trigger);
       return true;
+    }
+    if (action === 'open-user-modal') {
+      r5OpenUserModal(trigger);
+      return true;
+    }
+    if (action === 'query-system-user') {
+      r5ApplyUserFilter(trigger.form);
+      return true;
+    }
+    if (action === 'reset-system-user') {
+      r5ResetUserFilter(trigger.form || document.querySelector('form[data-r5-filter="system-user"]'));
+      return true;
+    }
+    if (action === 'select-dept') {
+      r5SelectDept(trigger.getAttribute('data-dept-id'));
+      return true;
+    }
+    if (action === 'toggle-dept-node') {
+      r5ToggleDeptNode(trigger);
+      return true;
+    }
+    if (action === 'dept-add-demo' || action === 'dept-delete-demo') {
+      showToast('静态演示：部门增删未采集（UNVERIFIED），不执行真实操作');
+      return true;
+    }
+    if (action === 'toggle-dept-tree') {
+      var layout = document.querySelector('#view-system-user [data-user-layout]');
+      var open = layout && !layout.classList.contains('is-dept-open');
+      if (layout) layout.classList.toggle('is-dept-open', !!open);
+      trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        var firstItem = document.querySelector('#view-system-user [data-dept-tree-host] .dept-tree-item');
+        if (firstItem) firstItem.focus();
+      }
+      return true;
+    }
+    if (action === 'close-dept-tree') {
+      r5CloseDeptPanel(true);
+      return true;
+    }
+    if (action === 'edit-user') {
+      openModal('user-note-modal', trigger);
+      return true;
+    }
+    if (action === 'reset-password' || action === 'delete-user') {
+      var uid = trigger.getAttribute('data-user-id');
+      var user = (r5UserState.users || []).filter(function (u) { return String(u.id) === uid; })[0];
+      if (!user) return true;
+      r5SetConfirmContent(action === 'reset-password' ? 'reset-password' : 'delete-user', user);
+      openModal('confirm-modal', trigger);
+      return true;
+    }
+    if (action === 'confirm-reset-password') {
+      closeModal(trigger);
+      showToast('示例反馈：重置密码为静态演示（不执行真实操作）');
+      r5SetConfirmContent('');
+      return true;
+    }
+    if (action === 'confirm-delete-user') {
+      var delId = r5UserConfirm.userId;
+      r5UserState.users = (r5UserState.users || []).filter(function (u) { return String(u.id) !== delId; });
+      closeModal(trigger);
+      r5UserState.mode = 'list';
+      r5RenderSystemUser();
+      showToast('示例反馈：已从本地 DEMO 数据移除（不执行真实删除）');
+      r5SetConfirmContent('');
+      return true;
+    }
+    if (action === 'show-user-loading') {
+      r5UserState.mode = 'loading';
+      r5RenderSystemUser();
+      return true;
+    }
+    if (action === 'show-user-empty') {
+      r5UserState.mode = 'empty';
+      r5RenderSystemUser();
+      return true;
+    }
+    if (action === 'show-user-error') {
+      r5UserState.mode = 'error';
+      r5RenderSystemUser();
+      return true;
+    }
+    if (action === 'retry-system-user') {
+      r5UserState.mode = 'list';
+      r5RenderSystemUser();
+      showToast('示例：已恢复本地 DEMO 用户列表（静态演示）');
+      return true;
+    }
+    if (action === 'jump-user-page') {
+      var jumpForm = trigger.form || document.querySelector('[data-r5-user-jump-form]');
+      var uinput = jumpForm ? jumpForm.querySelector('[data-r5-user-jump-input]') : null;
+      var unum = uinput ? parseInt(uinput.value, 10) : 1;
+      var utotalPages = Math.max(1, Math.ceil(r5FilteredUsers().length / (r5UserState.pageSize || 10)));
+      r5UserState.page = Math.min(utotalPages, Math.max(1, isFinite(unum) ? unum : 1));
+      r5UserState.mode = 'list';
+      r5RenderSystemUser();
+      return true;
+    }
+    if (trigger.tagName === 'FORM' && trigger.hasAttribute('data-r5-user-jump-form')) {
+      return r5HandleDemoAction(document.querySelector('[data-r5-action="jump-user-page"]') || trigger);
     }
     if (trigger.tagName === 'FORM' && trigger.hasAttribute('data-r5-jump-form')) {
       var input = trigger.querySelector('[data-r5-jump-input]');
@@ -2374,6 +2513,17 @@
       r5NavigateToPageKey(module.getAttribute('data-default-page-key'), module.querySelector('.module-title') ? module.querySelector('.module-title').textContent.trim() : '');
       return true;
     }
+    var suPageBtn = targetEl.closest('[data-r5-pagination="system-user"] [data-r5-page]');
+    if (suPageBtn && !suPageBtn.disabled) {
+      var uTotalPages = Math.max(1, Math.ceil(r5FilteredUsers().length / (r5UserState.pageSize || 10)));
+      var uvalue = suPageBtn.getAttribute('data-r5-page');
+      if (uvalue === 'prev') r5UserState.page = Math.max(1, r5UserState.page - 1);
+      else if (uvalue === 'next') r5UserState.page = Math.min(uTotalPages, r5UserState.page + 1);
+      else r5UserState.page = Math.min(uTotalPages, Math.max(1, parseInt(uvalue, 10) || 1));
+      r5UserState.mode = 'list';
+      r5RenderSystemUser();
+      return true;
+    }
     var pageBtn = targetEl.closest('[data-r5-page]');
     if (pageBtn && !pageBtn.disabled) {
       var data = r5DemoData();
@@ -2390,6 +2540,624 @@
     return false;
   }
 
+  /* ------------------------------------------------------------------------
+     R5 Batch 2.1 · system-user page (DEMO data, local state only)
+     ------------------------------------------------------------------------ */
+  var r5UserState = {
+    users: null,
+    filters: { account: '', name: '', status: '' },
+    deptId: '',
+    collapsed: {},
+    page: 1,
+    pageSize: 10,
+    mode: 'list'
+  };
+  var r5UserConfirm = { mode: '', userId: '' };
+
+  function r5UserDemo() {
+    var data = window.SRM_R5_BATCH2_DEMO;
+    if (!data || typeof data !== 'object' || !data.meta || data.meta.isDemo !== true || !data.systemUser) {
+      return null;
+    }
+    return data;
+  }
+
+  function r5UserView() {
+    return document.getElementById('view-system-user');
+  }
+
+  function r5UserRecords() {
+    var data = r5UserDemo();
+    if (!data || !Array.isArray(data.systemUser.users)) return [];
+    return data.systemUser.users.map(function (user) {
+      return Object.assign({}, user);
+    });
+  }
+
+  function r5UserDeptById(id) {
+    var data = r5UserDemo();
+    if (!data) return null;
+    var depts = data.systemUser.departments || [];
+    for (var i = 0; i < depts.length; i++) {
+      if (depts[i].id === id) return depts[i];
+    }
+    return null;
+  }
+
+  function r5UserDeptDescendants(id) {
+    var result = {};
+    if (!id) return result;
+    result[id] = true;
+    var dept = r5UserDeptById(id);
+    if (!dept) return result;
+    (dept.children || []).forEach(function (childId) {
+      var childSet = r5UserDeptDescendants(childId);
+      Object.keys(childSet).forEach(function (key) { result[key] = true; });
+    });
+    return result;
+  }
+
+  function r5FilteredUsers() {
+    var users = r5UserState.users || [];
+    var f = r5UserState.filters;
+    var allowedDepts = r5UserState.deptId ? r5UserDeptDescendants(r5UserState.deptId) : null;
+    var account = f.account.trim().toLowerCase();
+    var name = f.name.trim().toLowerCase();
+    return users.filter(function (user) {
+      if (account && String(user.account || '').toLowerCase().indexOf(account) === -1) return false;
+      if (name && String(user.name || '').toLowerCase().indexOf(name) === -1) return false;
+      if (f.status && String(user.status) !== f.status) return false;
+      if (allowedDepts && !allowedDepts[user.deptId]) return false;
+      return true;
+    });
+  }
+
+  function r5SyncUserMode(hasRows) {
+    var view = r5UserView();
+    if (!view) return;
+    var mode = r5UserState.mode || 'list';
+    var table = view.querySelector('[data-r5-table-wrap="system-user"]');
+    var noResult = view.querySelector('[data-r5-user-no-result]');
+    var loading = view.querySelector('[data-r5-user-loading]');
+    var empty = view.querySelector('[data-r5-user-empty]');
+    var error = view.querySelector('[data-r5-user-error]');
+    var pagination = view.querySelector('[data-r5-pagination="system-user"]');
+    var pageMeta = view.querySelector('[data-r5-page-meta]');
+    var count = view.querySelector('[data-r5-count]');
+    var isList = mode === 'list';
+    if (table) table.hidden = !isList || !hasRows;
+    if (noResult) noResult.hidden = !(isList && !hasRows);
+    if (loading) loading.hidden = mode !== 'loading';
+    if (empty) empty.hidden = mode !== 'empty';
+    if (error) error.hidden = mode !== 'error';
+    if (pagination) pagination.hidden = !isList || !hasRows;
+    if (pageMeta) {
+      if (mode === 'loading') pageMeta.textContent = '加载中（示例）';
+      else if (mode === 'error') pageMeta.textContent = '加载失败（示例）';
+      else if (mode === 'empty') pageMeta.textContent = '暂无示例数据';
+    }
+    if (count && mode === 'loading') count.textContent = '加载中（示例）';
+    if (count && mode === 'error') count.textContent = '加载失败（示例）';
+    if (count && mode === 'empty') count.textContent = '共 0 条示例（DEMO）';
+  }
+
+  function r5RenderUserPagination(totalPages) {
+    var nav = document.querySelector('[data-r5-pagination="system-user"]');
+    if (!nav) return;
+    nav.textContent = '';
+    function make(label, value, disabled, current) {
+      var btn = r5El('button', 'page-btn');
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.setAttribute('data-r5-page', value);
+      if (disabled) btn.disabled = true;
+      if (current) {
+        btn.classList.add('is-current');
+        btn.setAttribute('aria-current', 'page');
+      }
+      return btn;
+    }
+    nav.appendChild(make('‹', 'prev', r5UserState.page <= 1 || totalPages === 0, false));
+    for (var i = 1; i <= totalPages; i++) {
+      nav.appendChild(make(String(i), String(i), false, i === r5UserState.page));
+    }
+    nav.appendChild(make('›', 'next', r5UserState.page >= totalPages || totalPages === 0, false));
+    var jumpForm = r5El('form', 'r5-jump-form');
+    jumpForm.setAttribute('data-r5-user-jump-form', '');
+    var input = r5El('input', 'input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = String(Math.max(1, totalPages));
+    input.value = String(r5UserState.page);
+    input.setAttribute('aria-label', '前往页码（用户列表 DEMO）');
+    input.setAttribute('data-r5-user-jump-input', '');
+    var jumpBtn = r5El('button', 'btn btn-secondary btn-sm');
+    jumpBtn.type = 'submit';
+    jumpBtn.textContent = '前往';
+    jumpBtn.setAttribute('data-r5-action', 'jump-user-page');
+    jumpForm.appendChild(input);
+    jumpForm.appendChild(jumpBtn);
+    nav.appendChild(jumpForm);
+  }
+
+  function r5RenderSystemUser() {
+    var data = r5UserDemo();
+    var view = r5UserView();
+    if (!data || !view) return;
+    if (!r5UserState.users) r5UserState.users = r5UserRecords();
+    if (!r5UserState.pageSize) r5UserState.pageSize = Number(data.systemUser.pageSize) || 10;
+    var filtered = r5FilteredUsers();
+    var pageSize = r5UserState.pageSize;
+    var totalPages = filtered.length ? Math.ceil(filtered.length / pageSize) : 0;
+    if (totalPages === 0) r5UserState.page = 1;
+    else if (r5UserState.page > totalPages) r5UserState.page = totalPages;
+    else if (r5UserState.page < 1) r5UserState.page = 1;
+    var page = r5UserState.page;
+    var start = (page - 1) * pageSize;
+    var pageRows = filtered.slice(start, start + pageSize);
+
+    var tbody = view.querySelector('[data-r5-user-tbody]');
+    if (tbody) {
+      tbody.textContent = '';
+      pageRows.forEach(function (user) {
+        var tr = r5El('tr');
+        tr.setAttribute('data-user-id', String(user.id));
+        var idTd = r5El('td', 'cell-numeric');
+        idTd.textContent = String(user.id);
+        tr.appendChild(idTd);
+        var accountTd = r5El('td');
+        var accountSpan = r5El('span', 'cell-primary');
+        accountSpan.textContent = user.account;
+        accountSpan.title = user.account;
+        accountTd.appendChild(accountSpan);
+        tr.appendChild(accountTd);
+        var nameTd = r5El('td');
+        nameTd.textContent = user.name;
+        nameTd.title = user.name;
+        tr.appendChild(nameTd);
+        var deptTd = r5El('td');
+        deptTd.textContent = user.deptLabel || '—';
+        deptTd.title = user.deptLabel || '—';
+        tr.appendChild(deptTd);
+        var phoneTd = r5El('td', 'cell-numeric');
+        phoneTd.textContent = user.phone || '—';
+        tr.appendChild(phoneTd);
+        var statusTd = r5El('td');
+        var statusTag = r5El('span', 'tag ' + (user.status === '0' ? 'tag-success' : 'tag-neutral'));
+        var dot = r5El('span', 'tag-dot');
+        dot.setAttribute('aria-hidden', 'true');
+        statusTag.appendChild(dot);
+        statusTag.appendChild(document.createTextNode(user.statusLabel || '示例状态'));
+        statusTd.appendChild(statusTag);
+        tr.appendChild(statusTd);
+        var createdTd = r5El('td', 'cell-numeric');
+        createdTd.textContent = user.createdAt || '—';
+        tr.appendChild(createdTd);
+        var actionTd = r5El('td', 'is-actions');
+        var editBtn = r5El('button', 'link-btn');
+        editBtn.type = 'button';
+        editBtn.textContent = '编辑';
+        editBtn.setAttribute('data-r5-action', 'edit-user');
+        editBtn.setAttribute('data-user-id', String(user.id));
+        var resetBtn = r5El('button', 'link-btn link-btn--warn');
+        resetBtn.type = 'button';
+        resetBtn.textContent = '重置密码';
+        resetBtn.setAttribute('data-r5-action', 'reset-password');
+        resetBtn.setAttribute('data-user-id', String(user.id));
+        var delBtn = r5El('button', 'link-btn link-btn--danger');
+        delBtn.type = 'button';
+        delBtn.textContent = '删除';
+        delBtn.setAttribute('data-r5-action', 'delete-user');
+        delBtn.setAttribute('data-user-id', String(user.id));
+        actionTd.appendChild(editBtn);
+        actionTd.appendChild(resetBtn);
+        actionTd.appendChild(delBtn);
+        tr.appendChild(actionTd);
+        tbody.appendChild(tr);
+      });
+    }
+
+    var count = view.querySelector('[data-r5-count]');
+    if (count && r5UserState.mode === 'list') count.textContent = '共 ' + filtered.length + ' 条示例（DEMO）';
+    var pageMeta = view.querySelector('[data-r5-page-meta]');
+    if (pageMeta && r5UserState.mode === 'list') {
+      pageMeta.textContent = totalPages === 0
+        ? '第 0/0 页 · 10 条/页（DEMO）'
+        : '第 ' + page + '/' + totalPages + ' 页 · 10 条/页（DEMO）';
+    }
+    r5RenderUserPagination(totalPages);
+    r5SyncUserMode(filtered.length !== 0);
+  }
+
+  function r5SyncDeptTreeSelection() {
+    var host = document.querySelector('#view-system-user [data-dept-tree-host]');
+    if (!host) return;
+    host.querySelectorAll('.dept-tree-item').forEach(function (item) {
+      var selected = (item.getAttribute('data-dept-id') || '') === (r5UserState.deptId || '');
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-selected', selected ? 'true' : 'false');
+    });
+  }
+
+  function r5DeptNodeHtml(node, depth, output) {
+    var hasChildren = (node.children || []).length > 0;
+    var collapsed = !!r5UserState.collapsed[node.id];
+    var selected = (r5UserState.deptId || '') === node.id;
+    var li = r5El('li', 'dept-tree-node');
+    li.setAttribute('role', 'none');
+    li.setAttribute('data-dept-node', node.id);
+    var row = r5El('div', 'dept-node-row');
+    row.style.setProperty('--dept-depth', String(depth));
+    var item = r5El('button', 'dept-tree-item' + (selected ? ' is-selected' : ''));
+    item.type = 'button';
+    item.setAttribute('role', 'treeitem');
+    item.setAttribute('data-dept-id', node.id);
+    item.setAttribute('data-r5-action', 'select-dept');
+    item.setAttribute('aria-selected', selected ? 'true' : 'false');
+    if (hasChildren) item.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    item.textContent = node.label;
+    row.appendChild(item);
+    if (hasChildren) {
+      var toggle = r5El('button', 'dept-toggle-node');
+      toggle.type = 'button';
+      toggle.setAttribute('data-r5-action', 'toggle-dept-node');
+      toggle.setAttribute('data-dept-id', node.id);
+      toggle.setAttribute('aria-label', (collapsed ? '展开' : '收起') + node.label);
+      toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      toggle.textContent = collapsed ? '+' : '−';
+      row.appendChild(toggle);
+    }
+    var del = r5El('button', 'dept-delete-btn');
+    del.type = 'button';
+    del.setAttribute('data-r5-action', 'dept-delete-demo');
+    del.setAttribute('data-dept-id', node.id);
+    del.setAttribute('aria-label', '删除部门（演示）：' + node.label);
+    del.setAttribute('aria-disabled', 'true');
+    del.setAttribute('title', '删除部门（演示，不执行真实操作）');
+    del.appendChild(r5Icon('i-x', 'icon'));
+    row.appendChild(del);
+    li.appendChild(row);
+    output.appendChild(li);
+    if (hasChildren) {
+      var sub = r5El('ul', 'dept-children');
+      sub.setAttribute('role', 'group');
+      if (collapsed) sub.hidden = true;
+      node.children.forEach(function (childId) {
+        var child = r5UserDeptById(childId);
+        if (child) r5DeptNodeHtml(child, depth + 1, sub);
+      });
+      li.appendChild(sub);
+    }
+    return li;
+  }
+
+  function r5RenderDeptTree() {
+    var view = r5UserView();
+    var data = r5UserDemo();
+    if (!view || !data) return;
+    var host = view.querySelector('[data-dept-tree-host]');
+    if (!host) return;
+    host.textContent = '';
+    var tree = r5El('ul', 'dept-tree');
+    tree.setAttribute('role', 'tree');
+    tree.setAttribute('aria-label', '部门树（DEMO 演示数据）');
+    var allLi = r5El('li', 'dept-tree-node');
+    allLi.setAttribute('role', 'none');
+    var allRow = r5El('div', 'dept-node-row');
+    allRow.style.setProperty('--dept-depth', '0');
+    var allItem = r5El('button', 'dept-tree-item' + (!r5UserState.deptId ? ' is-selected' : ''));
+    allItem.type = 'button';
+    allItem.setAttribute('role', 'treeitem');
+    allItem.setAttribute('data-dept-id', '');
+    allItem.setAttribute('data-r5-action', 'select-dept');
+    allItem.setAttribute('aria-selected', !r5UserState.deptId ? 'true' : 'false');
+    allItem.textContent = '全部';
+    allRow.appendChild(allItem);
+    allLi.appendChild(allRow);
+    tree.appendChild(allLi);
+    var root = null;
+    var depts = data.systemUser.departments || [];
+    for (var i = 0; i < depts.length; i++) {
+      if (!depts[i].parent) { root = depts[i]; break; }
+    }
+    if (root) r5DeptNodeHtml(root, 0, tree);
+    host.appendChild(tree);
+    r5SyncDeptTreeSelection();
+  }
+
+  function r5SelectDept(deptId) {
+    r5UserState.deptId = deptId || '';
+    r5UserState.page = 1;
+    r5UserState.mode = 'list';
+    r5SyncDeptTreeSelection();
+    r5RenderSystemUser();
+  }
+
+  function r5ToggleDeptNode(button) {
+    var id = button.getAttribute('data-dept-id');
+    if (!id) return;
+    var li = button.closest('[data-dept-node]');
+    if (!li) return;
+    var sub = li.querySelector(':scope > .dept-children');
+    var item = li.querySelector(':scope > .dept-node-row > .dept-tree-item');
+    if (!sub) return;
+    var collapsed = !sub.hidden;
+    sub.hidden = collapsed;
+    button.textContent = collapsed ? '+' : '−';
+    button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    button.setAttribute('aria-label', (collapsed ? '展开' : '收起') + (item ? item.textContent : ''));
+    if (item) item.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    r5UserState.collapsed[id] = collapsed;
+  }
+
+  function r5InitUserSelects() {
+    var data = r5UserDemo();
+    if (!data) return;
+    var statusSel = document.getElementById('su-filter-status');
+    if (statusSel) {
+      statusSel.textContent = '';
+      data.systemUser.filters.status.forEach(function (opt) {
+        var o = document.createElement('option');
+        o.value = opt.value;
+        o.textContent = opt.label;
+        statusSel.appendChild(o);
+      });
+    }
+    var deptSel = document.getElementById('user-form-dept');
+    if (deptSel) {
+      deptSel.textContent = '';
+      var ph = document.createElement('option');
+      ph.value = '';
+      ph.textContent = '请选择（DEMO 选项）';
+      deptSel.appendChild(ph);
+      data.systemUser.departments.forEach(function (dept) {
+        var o = document.createElement('option');
+        o.value = dept.id;
+        o.textContent = dept.label + '（DEMO）';
+        deptSel.appendChild(o);
+      });
+    }
+    function fill(selectId, options, placeholder) {
+      var sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.textContent = '';
+      if (placeholder) {
+        var p0 = document.createElement('option');
+        p0.value = '';
+        p0.textContent = placeholder;
+        sel.appendChild(p0);
+      }
+      options.forEach(function (opt) {
+        var o = document.createElement('option');
+        o.value = opt.value;
+        o.textContent = opt.label;
+        sel.appendChild(o);
+      });
+    }
+    fill('user-form-gender', data.systemUser.userForm.genderOptions, '');
+    fill('user-form-role', data.systemUser.userForm.roleOptions, '选择角色（DEMO）');
+    fill('user-form-post', data.systemUser.userForm.postOptions, '选择岗位（DEMO）');
+  }
+
+  function r5UserFieldState(form, name, state, message) {
+    var control = form.elements[name];
+    if (!control) return;
+    var field = control.closest('.field');
+    if (field) field.classList.toggle('is-error', state === 'error');
+    if (state === 'error') control.setAttribute('aria-invalid', 'true');
+    else control.removeAttribute('aria-invalid');
+    var errorNode = form.querySelector('[data-error-for-user="' + name + '"]');
+    if (!errorNode) return;
+    var span = errorNode.querySelector('span');
+    if (span) span.textContent = message || '';
+    errorNode.hidden = state !== 'error';
+  }
+
+  function r5RenderUserFormSummary(form) {
+    var summary = form.querySelector('[data-user-form-error-summary]');
+    if (!summary) return;
+    var list = summary.querySelector('[data-user-form-error-list]');
+    if (!list) return;
+    list.textContent = '';
+    var errors = [];
+    form.querySelectorAll('[data-error-for-user]').forEach(function (node) {
+      if (node.hidden) return;
+      var name = node.getAttribute('data-error-for-user');
+      var control = form.elements[name];
+      var span = node.querySelector('span');
+      var message = span ? span.textContent.trim() : '';
+      if (control && message) errors.push({ name: name, control: control, message: message });
+    });
+    if (!errors.length) {
+      summary.hidden = true;
+      return;
+    }
+    errors.forEach(function (item) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'link-btn form-error-link';
+      btn.setAttribute('data-user-error-link', item.name);
+      btn.textContent = item.name + '：' + item.message;
+      btn.addEventListener('click', function () { item.control.focus(); });
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    summary.hidden = false;
+  }
+
+  function r5ValidateUserField(form, name) {
+    var control = form.elements[name];
+    if (!control) return true;
+    var value = String(control.value == null ? '' : control.value).trim();
+    var message = '';
+    if (name === 'account' && !value) message = '请输入登录账号（示例错误提示）';
+    if (name === 'name' && !value) message = '请输入姓名（示例错误提示）';
+    if (name === 'password' && !value) message = '请输入初始密码（示例错误提示）';
+    if (name === 'phone' && value && !/^(1[3-9]\d{9}|1\d{2}\*{4}\d{4})$/.test(value)) {
+      message = '手机号格式示例不正确（示例提示）';
+    }
+    if (name === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      message = '邮箱格式示例不正确（示例提示）';
+    }
+    r5UserFieldState(form, name, message ? 'error' : 'neutral', message);
+    return !message;
+  }
+
+  function r5ResetUserForm(form) {
+    if (!form) return;
+    form.reset();
+    ['account', 'name', 'password', 'phone', 'email'].forEach(function (name) {
+      r5UserFieldState(form, name, 'neutral', '');
+    });
+    var summary = form.querySelector('[data-user-form-error-summary]');
+    if (summary) summary.hidden = true;
+    var list = form.querySelector('[data-user-form-error-list]');
+    if (list) list.textContent = '';
+    var statusNormal = form.querySelector('input[name="status"][value="0"]');
+    if (statusNormal) statusNormal.checked = true;
+  }
+
+  function r5HandleUserFormSubmit(form) {
+    var names = ['account', 'name', 'password', 'phone', 'email'];
+    var firstInvalid = null;
+    names.forEach(function (name) {
+      var ok = r5ValidateUserField(form, name);
+      if (!ok && !firstInvalid) firstInvalid = form.elements[name];
+    });
+    r5RenderUserFormSummary(form);
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return;
+    }
+    closeModal(null);
+    showToast('示例反馈：静态演示，不提交真实数据');
+  }
+
+  function r5HandleUserFieldEvent(event) {
+    var target = event.target;
+    if (!target || target.nodeType !== 1) return;
+    var form = target.closest('#user-form');
+    if (!form) return;
+    var name = target.name;
+    if (['account', 'name', 'password', 'phone', 'email'].indexOf(name) === -1) return;
+    var summary = form.querySelector('[data-user-form-error-summary]');
+    if (summary && !summary.hidden) {
+      r5ValidateUserField(form, name);
+      r5RenderUserFormSummary(form);
+    }
+  }
+
+  function r5SetConfirmContent(mode, user) {
+    var title = document.querySelector('#confirm-modal [data-confirm-title]');
+    var desc = document.querySelector('#confirm-modal [data-confirm-desc]');
+    var actionBtn = document.getElementById('confirm-modal-action');
+    r5UserConfirm.mode = mode || '';
+    r5UserConfirm.userId = user ? String(user.id) : '';
+    if (!title || !desc || !actionBtn) return;
+    if (mode === 'reset-password') {
+      title.textContent = '重置密码（演示）';
+      desc.textContent = '将把示例用户 ' + user.account + ' 的密码重置为初始密码。真实重置规则与结果未采集（UNVERIFIED）；确认仅产生本地演示反馈，不执行真实操作。';
+      actionBtn.textContent = '确认重置（演示）';
+      actionBtn.className = 'btn btn-primary';
+      actionBtn.setAttribute('data-r5-action', 'confirm-reset-password');
+    } else if (mode === 'delete-user') {
+      title.textContent = '删除用户（演示）';
+      desc.textContent = '将删除示例用户 ' + user.account + '（' + user.name + '）。真实删除规则/权限未采集（UNVERIFIED）；确认后仅从本地 DEMO 内存移除，不执行真实删除。';
+      actionBtn.textContent = '确认删除（演示）';
+      actionBtn.className = 'btn btn-danger';
+      actionBtn.setAttribute('data-r5-action', 'confirm-delete-user');
+    } else {
+      title.textContent = '将所有消息标记为已读？';
+      desc.textContent = '将把全部 DEMO 消息标记为已读，仅本地演示，不写入真实数据。';
+      actionBtn.textContent = '确认示例';
+      actionBtn.className = 'btn btn-primary';
+      actionBtn.setAttribute('data-r5-action', 'confirm-mark-all-read');
+    }
+  }
+
+  function r5OpenUserModal(trigger) {
+    var form = document.getElementById('user-form');
+    if (form) r5ResetUserForm(form);
+    openModal('user-modal', trigger);
+  }
+
+  function r5HandleUserTreeKeydown(event) {
+    var target = event.target;
+    if (!target || target.nodeType !== 1 || !target.classList || !target.classList.contains('dept-tree-item')) return false;
+    var host = target.closest('[data-dept-tree-host]');
+    if (!host) return false;
+    var items = Array.prototype.slice.call(host.querySelectorAll('.dept-tree-item')).filter(function (el) {
+      return el.getClientRects().length > 0;
+    });
+    var index = items.indexOf(target);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (items[index + 1]) items[index + 1].focus();
+      return true;
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (items[index - 1]) items[index - 1].focus();
+      return true;
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      if (items[0]) items[0].focus();
+      return true;
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      if (items[items.length - 1]) items[items.length - 1].focus();
+      return true;
+    }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      var li = target.closest('[data-dept-node]');
+      var toggle = li ? li.querySelector(':scope > .dept-node-row > .dept-toggle-node') : null;
+      if (!toggle) return false;
+      var sub = li.querySelector(':scope > .dept-children');
+      if (!sub) return false;
+      if (event.key === 'ArrowLeft' && !sub.hidden) {
+        event.preventDefault();
+        r5ToggleDeptNode(toggle);
+        return true;
+      }
+      if (event.key === 'ArrowRight' && sub.hidden) {
+        event.preventDefault();
+        r5ToggleDeptNode(toggle);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function r5CloseDeptPanel(restoreFocus) {
+    var layout = document.querySelector('#view-system-user [data-user-layout]');
+    if (!layout || !layout.classList.contains('is-dept-open')) return false;
+    layout.classList.remove('is-dept-open');
+    var toggle = document.querySelector('#view-system-user [data-r5-action="toggle-dept-tree"]');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) toggle.focus();
+    }
+    return true;
+  }
+
+  function r5InitSystemUser() {
+    var data = r5UserDemo();
+    if (!data) return;
+    r5UserState.users = r5UserRecords();
+    r5UserState.pageSize = Number(data.systemUser.pageSize) || 10;
+    r5InitUserSelects();
+    r5RenderDeptTree();
+    r5RenderSystemUser();
+    var userForm = document.getElementById('user-form');
+    if (userForm) {
+      userForm.addEventListener('input', r5HandleUserFieldEvent);
+      userForm.addEventListener('change', r5HandleUserFieldEvent);
+    }
+  }
+
   function r5Init() {
     var data = r5DemoData();
     var nav = r5Navigation();
@@ -2400,6 +3168,7 @@
     r5InitMessageFilters();
     r5RenderMessages();
     r5SyncUnreadUI();
+    r5InitSystemUser();
   }
 
   /* ------------------------------------------------------------------------
@@ -2454,6 +3223,14 @@
       updateBreadcrumb('消息中心', '我的消息');
       setView('message-real');
       r5RenderMessages();
+      return;
+    }
+    if (target === 'system-user') {
+      setActiveNav(sourceNav || document.querySelector('[data-nav][data-view-target="system-user"]'));
+      updateBreadcrumb('系统管理', '用户管理');
+      setView('system-user');
+      r5RenderDeptTree();
+      r5RenderSystemUser();
       return;
     }
     if (target === 'design-demo') {
@@ -2604,6 +3381,8 @@
   }
 
   function handleDocumentKeydown(event) {
+    if (r5HandleUserTreeKeydown(event)) return;
+
     if (handleDropdownKeydown(event)) return;
 
     if (event.key === 'Tab') {
@@ -2630,6 +3409,10 @@
         closeDropdown(openDropdowns[openDropdowns.length - 1], { restoreFocus: true });
         return;
       }
+      if (r5CloseDeptPanel(true)) {
+        event.preventDefault();
+        return;
+      }
       if (shell && shell.classList.contains('is-sidebar-open')) {
         event.preventDefault();
         closeSidebar();
@@ -2642,6 +3425,14 @@
     var form = event.target;
     if (!form || form.tagName !== 'FORM') return;
     event.preventDefault();
+    if (form.id === 'user-form') {
+      r5HandleUserFormSubmit(form);
+      return;
+    }
+    if (form.hasAttribute('data-r5-user-jump-form')) {
+      r5HandleDemoAction(form.querySelector('[data-r5-action="jump-user-page"]') || form);
+      return;
+    }
     if (form.hasAttribute('data-r5-jump-form')) {
       r5HandleDemoAction(form);
       return;

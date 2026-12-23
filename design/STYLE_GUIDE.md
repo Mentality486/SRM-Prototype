@@ -1042,3 +1042,4 @@ Owner 在 R4→R5 gate 中正式确认 R4 最终基线并批准进入 R5（Batch
   - [design/pages/message-index.md](./pages/message-index.md) — 消息中心 / 我的消息（`message-index`；筛选/表格/未读已读/全部已读确认/分页/数据 schema）
 - Batch 1 设计受 R4 §2.1（真实 46 页 IA）、§2.6（首页）、§4（P0 组件）与上方 Owner 确认记录约束；统一查询/重置（D-01）、移除多页签（D-02）、保留权限标识不隐藏（D-14）、停用/启用正常渲染（D-18）。
 - 其余 44 个真实页面在 R5 中仅保留真实 IA 的「尚未重构（UNVERIFIED）」占位设计说明，不提前实现真实页面；Wave 2 `#view-dashboard` DEMO 仅保留在独立设计演示区（`data-view="design-demo"`），不进入业务导航。
+- R5 Batch 2.1（逐页交付第一页）：[design/pages/system-user.md](./pages/system-user.md) — 系统管理 / 用户管理（`system-user`；部门树面板截图证据处理、8 列表格、宽 Modal 新增表单 11 字段、编辑/重置密码/删除安全占位、`window.SRM_R5_BATCH2_DEMO` 数据契约）。

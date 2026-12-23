@@ -7,8 +7,8 @@
 
 | 文件 | 行数（当前） | 职责 | 修改注意 |
 |---|---:|---|---|
-| `prototype/index.html` | ~1424 | 页面壳（Sidebar/Header/Main）、三个 `[data-view]`（`foundation` / `placeholder` / `dashboard`）、组件展示区、Modal/Drawer/Drawer 详情/Toast 宿主、脚本与样式加载顺序 | 保持 `data-*` hooks、视图 `id`、浮层宿主位置稳定；不新增真实业务页 |
-| `prototype/app.js` | ~2054 | 单 IIFE，按注释分区的交互控制器：侧栏、视图切换、Modal、Drawer、Toast、Dropdown、表单校验、通用列表筛选/排序/分页、Dashboard 渲染、事件委托与初始化 | 现有 hooks/行为不可回退；新增真实页面优先新建独立页面脚本，不再膨胀本文件 |
+| `prototype/index.html` | ~1901 | 页面壳（Sidebar/Header/Main）、`[data-view]` 视图面板、组件展示区、Modal/Drawer/Drawer 详情/Toast 宿主、脚本与样式加载顺序 | 保持 `data-*` hooks、视图 `id`、浮层宿主位置稳定 |
+| `prototype/app.js` | ~3508 | 单 IIFE，按注释分区的交互控制器：侧栏、视图切换、Modal、Drawer、Toast、Dropdown、表单校验、通用列表筛选/排序/分页、Dashboard 渲染、R5 首页/消息/用户管理、事件委托与初始化 | 现有 hooks/行为不可回退；新增真实页面优先新建独立页面脚本，不再膨胀本文件 |
 | `prototype/styles/tokens.css` | 243 | BASELINE 品牌色 + PROPOSED 语义/玻璃/Wave 1/Wave 2 图表 tokens | 10 个 BASELINE 品牌色与既有 token 名不可改 |
 | `prototype/styles/foundation.css` | ~2596 | 全局壳、排版、按钮、表单、Table/Pagination、Tag/Badge、Notice、Modal/Drawer/Toast、Loading/No-result、响应式、fallback | 视觉基线；不要为单个页面改全局规则 |
 | `prototype/styles/app.css` | 89 | 交互/可访问性补充：侧栏关闭按钮、`is-scroll-locked`、Dropdown 选中/焦点、`.card.is-dropdown-open`、Toast 避让、隐藏反馈 | 仅放小型交互补充与必要覆盖 |
@@ -18,13 +18,14 @@
 | `prototype/data/component-demo.js` | 55 | IIFE 深冻结挂载 `window.SRM_COMPONENT_DEMO_DATA`（12 条中性列表 DEMO 记录） | 只读数据模块；无网络/存储/真实数据 |
 | `prototype/data/navigation-real.js` | ~150 | R5 真实 46 页 IA：`window.SRM_NAVIGATION_REAL`（7 组 + 日志管理二级目录 + 46 叶子，路由/权限来自 MENU_TREE） | 只读结构元数据，非 DEMO；不做权限隐藏 |
 | `prototype/data/r5-batch1-demo.js` | ~130 | R5 Batch 1 首页/消息 DEMO：`window.SRM_R5_BATCH1_DEMO`（11 快捷入口/2 公告/7 模块卡/23 条消息） | 只读 DEMO 内存数据；全部本地操作 |
-| `prototype/styles/r5.css` | ~200 | R5 真实首页/消息/占位/设计演示入口的页面级布局 | 复用既有 tokens，不新增品牌色 |
+| `prototype/data/r5-batch2-demo.js` | ~120 | R5 Batch 2.1 用户管理 DEMO：`window.SRM_R5_BATCH2_DEMO`（7 中性部门节点 + 12 用户 + 筛选选项 + 新增弹窗占位选项） | 只读 DEMO 内存数据；筛选/分页/删除仅内存副本 |
+| `prototype/styles/r5.css` | ~560 | R5 真实首页/消息/用户管理/占位/设计演示入口的页面级布局 | 复用既有 tokens，不新增品牌色 |
 | `design/STYLE_GUIDE.md` | ~827（含 2026-12-22 设计准备追加） | 设计规范与模式映射（只读参考） | 本架构工作不修改；与视觉/交互规范冲突时以规范评审为准 |
 
 ### 1.1 资源加载顺序（`index.html`）
 
-1. CSS：`tokens.css` → `foundation.css` → `app.css` → `dashboard.css` → `patterns.css`
-2. JS（均 `defer`）：`data/dashboard-demo.js` → `data/component-demo.js` → `data/navigation-real.js` → `data/r5-batch1-demo.js` → `app.js`
+1. CSS：`tokens.css` → `foundation.css` → `app.css` → `dashboard.css` → `patterns.css` → `r5.css`
+2. JS（均 `defer`）：`data/dashboard-demo.js` → `data/component-demo.js` → `data/navigation-real.js` → `data/r5-batch1-demo.js` → `data/r5-batch2-demo.js` → `app.js`
 3. 约束：`app.js` 初始化时依赖两个数据脚本已挂载；新增页面数据脚本必须放在 `app.js` 之前。全部相对路径，`file://` 离线可用；不使用 ES modules、构建器或外部 CDN/字体。
 
 ## 2. 组件复用清单
@@ -62,9 +63,9 @@
 
 ### 3.1 当前机制
 
-- 视图容器：`.content-frame` 内每个 `[data-view]` 是一个视图面板（当前 `foundation`、退役的 `placeholder`、`dashboard-real`、`message-real`、`real-placeholder`、`design-demo`）；`setView(viewName)` 统一切换 `hidden` + `is-active`。
+- 视图容器：`.content-frame` 内每个 `[data-view]` 是一个视图面板（当前 `foundation`、退役的 `placeholder`、`dashboard-real`、`message-real`、`system-user`、`real-placeholder`、`design-demo`）；`setView(viewName)` 统一切换 `hidden` + `is-active`。
 - 导航：`[data-nav]` + `data-nav-id` + `data-nav-group` + `data-view-target`；`handleNavClick` → `handleSetView(target, nav)` → `setActiveNav` + `updateBreadcrumb` + `setView`；移动端点击后关闭侧栏。
-- 视图路由现状：`handleSetView` 已支持 `dashboard-real`、`message-real`、`real-placeholder`、`design-demo`、`foundation`；旧 `dashboard`/`placeholder` 仅作兼容别名。真实 46 页中除首页/消息外均进入 `real-placeholder`（真实名称/路由/权限 + UNVERIFIED 标识），后续新增真实页面时在该路由分支扩展。
+- 视图路由现状：`handleSetView` 已支持 `dashboard-real`、`message-real`、`system-user`、`real-placeholder`、`design-demo`、`foundation`；旧 `dashboard`/`placeholder` 仅作兼容别名。`r5AddMenuItem` 按 `pageKey` 把首页/消息/用户管理映射到对应真实视图，其余真实页仍进入 `real-placeholder`（真实名称/路由/权限 + UNVERIFIED 标识），后续新增真实页面时在该路由分支扩展。
 - 初始默认视图：`dashboard-real`（R5 真实首页结构 + DEMO 数据）；设计系统入口可进入 `foundation` 与 `design-demo`；旧 `placeholder` 视图退役但保留为不可达历史代码。
 - 静态资源顺序：见 §1.1；`file://` 直接打开可用，无模块/构建依赖。
 
