@@ -1,7 +1,7 @@
 # 页面级交付记录 · `supplier-portal-change`（供应商管理 / 门户变更审核）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 4B（供应商管理第二批）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实供应商名称/ID/申请单号/原因等业务数据值（DEMO 全中性）；不调用真实 API、不执行真实审核/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写，独立 QA PASS）**；新 UI/本地静态 DEMO 原型仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/supplier/portalChange` · `supplier/portalChange/index` · `sup:portal-change:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「供应商管理 > 门户变更审核」→ `data-view="supplier-portal-change"` / `#view-supplier-portal-change` / `data-page-key="supplier-portal-change"`；导航 leaf id `supplier-portal-change` 的 `data-view-target` 由 `real-placeholder` 映射为 `supplier-portal-change`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | **扁平只读审核列表页**（无卡片包裹、无 H1 页头、无分页器；3 字段筛选 + **仅「查询」按钮（无重置、无新增）** + **9 列**）；默认 0 行空态「暂无数据」；无新增/编辑/审批动作证据（行内操作列 `—` 占位） |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收 PASS，2026-12-24） / `QA_PASSED`（本地静态 DEMO 原型，未提交；新 UI/DEMO 仍 `PROPOSED`，不代表真实业务 `VERIFIED`；§9.0–§9.9 已填写，§9.8 独立 QA PASS） |
 | 当前证据等级 | 原系统 3 字段筛选（变更类型 4/状态 4 已采集）、**仅 1 个「查询」按钮**、9 列、无分页器、空态「暂无数据」`VERIFIED`；**数据态表格行与行内操作（操作列）为 0 行 + §7 明示未验证；查询交互、其他角色权限 `UNVERIFIED`**；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7/§9.9 更新；QA 独立验收并填写 §9.8/§9.9） |
 
 ## 9.1 原系统页面证据
 
@@ -113,23 +113,36 @@ window.SRM_R5_BATCH4B_DEMO['supplier-portal-change'] = Object.freeze({
 | `F-15` | 已观察空态；未观察 Loading/No-result/Error | 状态 | 定制空态 + `.skeleton-table`/`.no-result`/`.state-error` | 只替换数据区；No-result 不提供重置按钮 | 保留空态 + 设计补充 | 覆盖 | 空态 `VERIFIED` / 其余 `UNVERIFIED` |
 | `F-16` | 顶部多页签「门户变更审核」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 空态/示例行切换/无分页断言/状态 | `design/pages/screenshots/r5-batch4b/supplier-portal-change-*.png` | `#view-supplier-portal-change` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认态（桌面 · 0 行空态） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-portal-change-1440x1000.png` | `#view-supplier-portal-change` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动 · 0 行空态） | 390×844 | `design/pages/screenshots/r5-batch4b/supplier-portal-change-390x844.png` | `#view-supplier-portal-change` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · DEMO 示例行（12 条全显，无分页器） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-portal-change-sample-rows-1440x1000.png` | `#view-supplier-portal-change` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 查询无匹配（无重置，仅本地清空链接） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-portal-change-no-result-1440x1000.png` | `#view-supplier-portal-change` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 4B 五页验收 **324/324 PASS**（每视口 108 项：1440×1000 / 1024×900 / 390×844；其中 supplier-classify 21、supplier-evaluation 33、supplier-risk 18、supplier-exit 19、supplier-portal-change 17）；同轮回归 **180/180 PASS**（每视口 60 项：Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + Batch 1 首页/消息（含 `#confirm-modal` 隔离）+ foundation/design-demo + Batch 3 7 页（含 system-file「打开」标签、base-price 空态重进重置）+ Batch 4A 5 页（含 7-Tab 详情、联系人/资质空态切换与重进重置）+ 剩余真实占位（procurement-req））。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：默认空态「暂无数据」无主按钮、仅查询按钮（无重置/无新增）、3 字段查询（含供应商ID精确匹配）、9 列全显、无分页器、DEMO 切换示例行、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：DOM 无 reset 按钮、无 pagination 节点、无 create/详情/更多、操作列仅 `—` |
+| `T-01` | 导航/筛选/列可达/空态/DEMO 切换/弹窗或抽屉交互/校验/重进空态/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO；三视口无溢出 | 扁平只读审核布局：`layout:'flat'` 无 `.card` 包裹（筛选条/表格直接位于页面背景、全宽），仅「查询」按钮（`[data-r5a-action="query"]`；DOM 无 reset、无 create/无页头主操作），**无 `[data-r5a-pagination]` 节点、无 page-meta 页脚**，最小页头为设计补充；3 字段筛选（变更类型 4 项原样 / 状态 4 项原样 / 供应商ID input 精确匹配 mono，区分大小写）；9 列全显/全可达（默认示例全宽）；**默认 0 行空态**：9 表头保留 +「暂无数据」+ 说明，**无主操作按钮**，计数共 0 条；轻量工具行 DEMO 切换 12 条示例行（无分页，一次显示 12 行，操作列仅 `—` 占位）；查询：changeType=bank→3 行、status=pending→3 行、供应商ID 精确 DEMO_SUP_01→3 行、部分 `DEMO_SUP_0`→No-result「未找到匹配的变更申请（DEMO）」+「请调整条件后重新查询（不提供重置）」且无重置按钮、仅提供 DEMO 链接「清空本地条件（DEMO）」恢复 12 行；关掉示例行/离开重进均恢复 0 行空态。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Modal/Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：DOM 无 reset 按钮、无 pagination 节点、无 create/详情/更多、9 列全显、扁平无 card、空态无主按钮、供应商ID 精确匹配、操作列仅 — |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：**仅「查询」按钮（DOM 无 `[data-r5a-action="reset"]`、无新增入口）**、3 字段筛选（4/4 项原样 + 供应商ID 精确匹配）、**9 列**全显、**无分页器节点**、扁平布局无卡片包裹、默认 0 行空态「暂无数据」且无主按钮、DEMO 切换后操作列仅 `—`（无审核/详情按钮）、无真实供应商 ID/单号 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1「门户变更审核」/`data-perm="sup:portal-change:list"`；扁平布局：`.page-head.r5a-page-head--minimal` 仅有 H1/说明/徽标、无主操作按钮，无 `.card` 包裹（筛选条 `.r5a-flat-filter`、列表 `.r5a-flat-list` 直接位于背景）；筛选 form `role=search`，3 字段（变更类型 全部+4 项原样、状态 全部+4 项原样、供应商ID input ph=精确匹配/等宽），**仅「查询」按钮**（DOM 无 `[data-r5a-action="reset"]`、无 create/新增入口，Enter 提交）；9 列全显（申请单号/供应商ID/变更类型/动作/业务ID/原因/状态/提交时间/操作，无 ID），无 `[data-r5a-pagination]` 节点、无页脚 meta；默认 0 行空态（9 表头 +「暂无数据」+ 说明，无主操作按钮，计数共 0 条）；DEMO 切换 12 条示例行一次全显（无分页，操作列仅 `—` + `title`、无审核/详情按钮，变更类型 Tag 4 类 + 状态 Tag 4 态，单号/供应商ID/业务ID 等宽 mono）；1440 下 9 列全部在容器内可见，1024/390 容器横向滚动且末列可达；查询 变更类型=银行账户→3、状态=待审核→3、供应商ID 精确 `DEMO_SUP_01`→3；`demo_sup_01`（小写）与 `DEMO_SUP_0`（部分）→ No-result「未找到匹配的变更申请（DEMO）/请调整条件后重新查询（不提供重置）」，无重置按钮、仅 DEMO 链接「清空本地条件（DEMO）」可恢复 12 行并清空条件；关闭示例行/离开重进均恢复 0 行空态 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列/筛选项/字段/选项文案与 R2 V2 证据及 §9.4 一致；`data-perm` 仅作元数据保留、不隐藏入口（D-14）；严格保留仅查询结构（无 reset/create）与无分页；操作列仅 `—` 不编造审核/详情入口；动作列/业务ID 语义标 `UNVERIFIED`；写入类无真实操作；未验证项保持 `UNVERIFIED` |
+| 交互与可访问性 | `PASS` | 查询/Enter/No-result/清空本地条件；扁平列表无分页；空态↔示例行切换；独立 `#r5a-confirm-modal` 与消息页 `#confirm-modal`、用户页互不串文案/动作（本页自身无 Modal/Drawer）；键盘 focus-visible 环、计数 `aria-live`、表格 `caption`、状态不单靠颜色（Tag 文本 + 圆点）、`prefers-reduced-motion` 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；9 列在 1440 全显，1024/390 仅 `.table-scroll` 容器横向滚动、末列可达；无 Modal/Drawer；Logo 170×24；本地 86 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 已确认基线 + R5 Batch 4B 设计；本页 §9.6 引用的 4 张 `r5-batch4b/supplier-portal-change-*.png` 全部存在且为 DEMO 数据；22 张 r5-batch4b 截图均为 DEMO，本轮无视觉变更未重拍；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实供应商ID/单号/业务ID/原因；`DEMO_SUP_0x`、`DEMO_PC_000x`、`DEMO_BIZ_00x`、示例变更原因等中性 DEMO；本页 data 模块为 IIFE 深度冻结、全部 `demo:true` 中性、与 Batch1/2.1/2A/2B/3/4A 分离；无 fetch/XHR/WebSocket/localStorage/sessionStorage/document.cookie/innerHTML/eval；无外部 URL/CDN/字体/库；无真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 54/54 通过（主套件 48 + 专项补充 6，三视口）；Batch 4B 五页独立验收合计 643/643 通过（1440×1000 215、1024×900 214、390×844 214），0 失败；同轮回归 129/129 通过（Batch 4A 5 页、Batch 3 7 页、Batch 2A 8 页、Batch 2B 8 页、Batch 2.1 用户页、消息确认、foundation/design-demo、剩余真实占位）；工具 Python Playwright + Microsoft Edge headless（`channel=msedge`，`file://`）；日期 2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 首轮与复验均 0 缺陷；无未关闭问题 |
 
 ## 9.9 当前证据等级与签核
 
@@ -137,6 +150,7 @@ window.SRM_R5_BATCH4B_DEMO['supplier-portal-change'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表空态/9 列/筛选/仅查询/无分页）；数据态 `UNVERIFIED` | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
-| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/supplier-portal-change.js` + `prototype/data/r5-batch4b/supplier-portal-change-demo.js` + 共享 `r5-list-engine.js`（Batch 4B E1–E9 扩展）/ `r5-batch4b.css`；自测 324/324 PASS（见 §9.7）；独立 QA 643/643 通过（本页 54/54），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；数据态表格行样式与操作列按钮（DEMO 仅 `—`）、动作列词表、业务ID 含义/来源、变更类型/状态 Tag 配色、原因长度/截断、供应商ID 精确匹配大小写/空格规则、查询交互结果、其他角色权限等未验证项保持 `UNVERIFIED` |
+| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | PM 审核 `TBD`（QA 已独立 PASS，待 PM 本地提交；不越权代签） |

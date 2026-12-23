@@ -1,7 +1,7 @@
 # 页面级交付记录 · `supplier-evaluation`（供应商管理 / 绩效评价）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 4B（供应商管理第二批）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实供应商名称/人员/评分意见等业务数据值（DEMO 全中性）；不调用真实 API、不执行真实评分/配置/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写，独立 QA PASS）**；新 UI/本地静态 DEMO 原型仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/supplier/evaluation` · `supplier/evaluation/index` · `sup:evaluation:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「供应商管理 > 绩效评价」→ `data-view="supplier-evaluation"` / `#view-supplier-evaluation` / `data-page-key="supplier-evaluation"`；导航 leaf id `supplier-evaluation` 的 `data-view-target` 由 `real-placeholder` 映射为 `supplier-evaluation`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | B2 只读列表页（3 字段筛选 + **10 列** + `10条/页` 分页；默认 0 行空态「暂无数据」）+ **双入口**（页头主操作「新增评价」+ 次操作「维度配置」）+ B4 新增绩效评价（宽 Modal 880px，D-16 含 1 内嵌评分表，6 字段 + 5 列评分表）+ **配置抽屉「评价维度配置」**（宽 Drawer 640px：7 字段表单 + 6 列维度表 + 新增维度/编辑/删除） |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收 PASS，2026-12-24） / `QA_PASSED`（本地静态 DEMO 原型，未提交；新 UI/DEMO 仍 `PROPOSED`，不代表真实业务 `VERIFIED`；§9.0–§9.9 已填写，§9.8 独立 QA PASS） |
 | 当前证据等级 | 原系统 3 字段筛选（状态 2 项已采集）、10 列、按钮 新增评价/维度配置、空态「暂无数据」、分页 共 0 条、新增评价弹窗 6 字段 + 评分表列与 5 行默认维度（质量 25/交付 25/价格 20/服务 15/配合程度 15，得分 100.0，加权得分 25/25/20/15/15，加权总分 100 分）+ 评价意见/备注 `VERIFIED`；维度配置抽屉 7 字段 + 6 列 + 5 行默认维度 + 新增维度/编辑/删除 `VERIFIED`（仅打开/关闭）；**数据态表格行与行内动作为 0 行 + §7 明示未验证；评分公式/权重合计规则/抽屉内新增编辑删除行为/提交结果 `UNVERIFIED`**；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7/§9.9 更新；QA 独立验收并填写 §9.8/§9.9） |
 
 ## 9.1 原系统页面证据
 
@@ -125,23 +125,37 @@ window.SRM_R5_BATCH4B_DEMO['supplier-evaluation'] = Object.freeze({
 | `F-15` | 已观察空态；未观察 Loading/No-result/Error | 状态 | 定制空态 + `.skeleton-table`/`.no-result`/`.state-error` | 只替换数据区 | 保留空态 + 设计补充 | 覆盖 | 空态 `VERIFIED` / 其余 `UNVERIFIED` |
 | `F-16` | 顶部多页签「绩效评价」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 空态/示例行切换/新增弹窗（评分表）/维度抽屉/状态 | `design/pages/screenshots/r5-batch4b/supplier-evaluation-*.png` | `#view-supplier-evaluation`、`#evaluation-modal`、`#evaluation-dimension-drawer` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认态（桌面 · 0 行空态） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-evaluation-1440x1000.png` | `#view-supplier-evaluation` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动 · 0 行空态） | 390×844 | `design/pages/screenshots/r5-batch4b/supplier-evaluation-390x844.png` | `#view-supplier-evaluation` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · DEMO 示例行（12 条 2 页 / 操作列 —） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-evaluation-sample-rows-1440x1000.png` | `#view-supplier-evaluation` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 新增绩效评价 Modal（6 字段 + 5 列评分表） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-evaluation-add-score-table-1440x1000.png` | `#view-supplier-evaluation` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 评价维度配置 Drawer（7 字段 + 6 列维度表） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-evaluation-dimension-drawer-1440x1000.png` | `#view-supplier-evaluation` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 4B 五页验收 **324/324 PASS**（每视口 108 项：1440×1000 / 1024×900 / 390×844；其中 supplier-classify 21、supplier-evaluation 33、supplier-risk 18、supplier-exit 19、supplier-portal-change 17）；同轮回归 **180/180 PASS**（每视口 60 项：Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + Batch 1 首页/消息（含 `#confirm-modal` 隔离）+ foundation/design-demo + Batch 3 7 页（含 system-file「打开」标签、base-price 空态重进重置）+ Batch 4A 5 页（含 7-Tab 详情、联系人/资质空态切换与重进重置）+ 剩余真实占位（procurement-req））。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：默认空态、DEMO 切换示例行（操作列 `—`）、3 字段筛选/重置、10 列可达、新增弹窗 2 必填 + 评分表实时加权/校验 0–100、维度抽屉新增校验 + 编辑回填 + 删除确认 + 仅 X 关闭、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：评分表联动公式与合计、维度抽屉打开重置、无真实写入/无 file input |
+| `T-01` | 导航/筛选/列可达/空态/DEMO 切换/弹窗或抽屉交互/校验/重进空态/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO；三视口无溢出 | 3 字段筛选（供应商 / 评价周期 rowKey period / 状态 草稿·已提交）；10 列全可达（容器滚动 + sticky 操作列），操作列仅 `—` 占位（title「数据态操作未采集（UNVERIFIED）」、无按钮）；**默认 0 行空态**（10 表头 +「暂无数据」+ 说明 +「新增评价」主按钮 +「维度配置」次链接 + 共 0 条 + 第 1/1 页·10 条/页 禁用）；页头双入口「新增评价」「维度配置」；DEMO 切换 12 条 2 页（已提交×8/草稿×4，评价等级 A/B/C 示例）；新增绩效评价 Modal 880px：6 字段 + 内嵌评分表（`[data-r5a-score-table]` 5 列 + 5 默认维度行 质量 25/交付 25/价格 20/服务 15/配合程度 15，得分默认 100 步进 0.1 范围 0–100，加权得分 25/25/20/15/15，合计行与脚注「合计：权重 100% · 加权得分 Σ = 100 分（DEMO）」，加权总分只读 `100 分` aria-live）；改得分 80 → 20 / 总分 95 / 只读 95 分实时更新；得分 150 提交报「得分应为 0–100」并聚焦得分输入；2 必填（供应商/评价周期）空提交定位；有效提交仅关闭 + Toast；**评价维度配置 Drawer 640px**：区块 1 表单 7 字段 3 必填（维度编码/名称/权重 0–100，满分、排序、状态 radio 启用/停用、备注 0/500）+「新增维度」校验通过仅 Toast 不落表（缺编码/名称、清空权重、权重 150 均阻断）；区块 2 维度表 6 列 + 5 默认行（quality/质量/25/100/正常…）+ 权重合计 100%；编辑回填表单 + Toast；删除确认「删除维度（演示）」默认焦点取消且父 Drawer 保留，确认后本地移除 5→4、合计 75%，全部删除显示「暂无维度（DEMO）」0%；仅 X/Esc/遮罩关闭、无底部按钮；再次打开重置 5 行与表单默认；离开重进恢复空态。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Modal/Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：评分表 5 行默认维度与实时加权/总分、0–100 行校验、维度抽屉 7 字段/5 行/新增仅 Toast/编辑回填/删除本地/重开重置、操作列仅 — |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：**默认 0 行空态「暂无数据」+ 新增评价 + 维度配置**、示例行后 **10 列**全部可达、操作列仅 `—` 占位（无编造按钮）、新增 6 字段 + **5 列评分表默认 5 行**（权重 25/25/20/15/15；得分 0–100；加权得分/总分联动标 DEMO）、**维度配置抽屉**（7 字段 + 新增维度只校验不落表 + 6 列表 5 行 + 编辑回填/删除本地 + 仅 X 关闭）、状态仅 草稿/已提交、无真实供应商/评分数据 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1「绩效评价」/`data-perm="sup:evaluation:list"`/`.page-head` 双入口（新增评价 primary + 维度配置 secondary）；3 字段筛选（供应商 全部+3 示例、评价周期 input ph=如 2026Q1、状态 草稿/已提交）+ 查询/重置/Enter/No-result＋重置；10 列（无 ID）全部可达（容器滚动 + sticky 操作列），操作列仅 `—` + `title="数据态操作未采集（UNVERIFIED）"`、无按钮；默认 0 行空态（10 表头 +「暂无数据」+ 说明 +「新增评价」+「维度配置」次链接 + 共 0 条 + 第 1/1 页禁用）；DEMO 切换 12 条 2 页（状态 草稿×4/已提交×8、等级 A/B/C 示例）；筛选 供应商 s1=3、周期 2026Q1=6、状态 草稿=4、无结果与重置；**新增绩效评价 Modal 880px**：3 组 6 字段（供应商/评价周期必填、评价类型默认季度评价、加权总分只读 `SPAN[aria-readonly][aria-live]`「100 分」、评价意见 0/1000、备注 0/500）+ 5 列评分表（质量 25/交付 25/价格 20/服务 15/配合程度 15；得分 number min 0 max 100 step 0.1 初值 100；加权得分 25/25/20/15/15；合计行「合计：权重 100% · 加权得分 Σ = 100 分（DEMO）」）；改质量得分 80 → 加权 20 / 总分 95 / 只读总分 95 分；得分 150 提交阻断「评价维度：得分应为 0–100（示例校验）」+ `aria-invalid` + 聚焦得分输入；空必填阻断 2 项、有效提交关闭 + Toast 不写表格、重开重置 100/100 分；**维度配置 Drawer 640px**：7 字段 3 必填（维度编码/名称/权重 0–100；满分/排序；状态 radio 启用默认；备注 0/500）+ 6 列维度表 5 行（quality 质量 25 100 正常 … cooperation 配合程度 15 100 正常）+ 权重合计 100%；新增维度空提交/清空权重（3 必填）/权重 150（0–100）阻断、有效新增仅 Toast 不落表（仍 5 行 100%）；编辑回填表单 + Toast；删除确认（alertdialog、默认焦点取消、父 Drawer 保持）→ 本地 5→4、合计 75%；全部删除 0 行/0% +「暂无维度（DEMO）」；重开重置 5 行/100%/表单默认；仅 X/Esc/遮罩关闭、无底部按钮；页头与空态双入口打开同一 Modal/Drawer；离开重进恢复 0 行空态 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列/筛选项/字段/选项文案与 R2 V2 证据及 §9.4 一致；`data-perm` 仅作元数据保留、不隐藏入口（D-14）；操作列仅 `—` 不编造按钮；状态仅证据内 草稿/已提交，等级 A/B/C 标 DEMO 示例；计算公式/权重规则/维度配置操作标 `UNVERIFIED`；写入类仅 Toast 或本地 DEMO；未验证项保持 `UNVERIFIED` |
+| 交互与可访问性 | `PASS` | 筛选/查询/重置/Enter/No-result、分页/页码/`aria-current`；空态↔示例行切换；Modal/Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁；评分表表格语义 + caption + 得分 `aria-label="<维度> 得分"` + 加权得分/总分 `aria-live="polite"`，0–100 行校验与首错聚焦；维度抽屉删除确认默认焦点取消、父 Drawer 保持；独立 `#r5a-confirm-modal` 与消息页 `#confirm-modal`、用户页互不串文案/动作；focus-visible 环、表格 `caption`、状态不单靠颜色、`prefers-reduced-motion` 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；10 列宽表仅在容器内滚动、操作列 sticky；880px Modal / 640px Drawer 在桌面按设定宽度、在 390 全宽/366px 居中且无溢出；评分表与维度表仅在容器内滚动、末列可滚动达；Logo 170×24；本地 86 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 已确认基线 + R5 Batch 4B 设计；本页 §9.6 引用的 5 张 `r5-batch4b/supplier-evaluation-*.png` 全部存在且为 DEMO 数据；22 张 r5-batch4b 截图均为 DEMO，本轮无视觉变更未重拍；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实供应商/评分/评价人/意见；单号 `DEMO_EV_000x`、示例供应商/评价人/等级等中性 DEMO；本页 data 模块为 IIFE 深度冻结、全部 `demo:true` 中性、与 Batch1/2.1/2A/2B/3/4A 分离；无 fetch/XHR/WebSocket/localStorage/sessionStorage/document.cookie/innerHTML/eval；无外部 URL/CDN/字体/库；无真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 156/156 通过（主套件 150 + 专项补充 6，三视口）；Batch 4B 五页独立验收合计 643/643 通过（1440×1000 215、1024×900 214、390×844 214），0 失败；同轮回归 129/129 通过（Batch 4A 5 页、Batch 3 7 页、Batch 2A 8 页、Batch 2B 8 页、Batch 2.1 用户页、消息确认、foundation/design-demo、剩余真实占位）；工具 Python Playwright + Microsoft Edge headless（`channel=msedge`，`file://`）；日期 2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 首轮与复验均 0 缺陷；无未关闭问题 |
 
 ## 9.9 当前证据等级与签核
 
@@ -149,6 +163,7 @@ window.SRM_R5_BATCH4B_DEMO['supplier-evaluation'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表空态/列/筛选/新增弹窗/默认维度/抽屉结构）；数据态与计算规则 `UNVERIFIED` | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
-| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/supplier-evaluation.js` + `prototype/data/r5-batch4b/supplier-evaluation-demo.js` + 共享 `r5-list-engine.js`（Batch 4B E1–E9 扩展）/ `r5-batch4b.css`；自测 324/324 PASS（见 §9.7）；独立 QA 643/643 通过（本页 156/156），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；数据态列表行与操作列按钮（DEMO 仅 `—`）、加权公式/取整/权重合计真实规则、评价等级词表与配色、评价类型其余选项、维度配置新增/编辑/删除真实行为、状态 radio 启用/停用与表内 Tag 正常映射、供应商 91 项真实选项、周期格式/唯一性校验、查询/分页/提交结果、其他角色权限等未验证项保持 `UNVERIFIED` |
+| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | PM 审核 `TBD`（QA 已独立 PASS，待 PM 本地提交；不越权代签） |

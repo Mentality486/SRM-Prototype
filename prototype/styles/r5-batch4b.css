@@ -1,0 +1,289 @@
+/* ==========================================================================
+   MING SRM · R5 Batch 4B page styles (PROPOSED · DEMO only)
+   --------------------------------------------------------------------------
+   Additive styles for the Batch 4B engine extensions:
+   readonly comparison field, embedded score table, config drawer,
+   clamp2 diff columns, empty-action placeholder, flat read-only layout.
+   Reuses tokens.css / foundation.css / patterns.css / r5-batch2a.css /
+   r5-batch2b.css / r5-batch3.css / r5-batch4.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   E3 · Read-only comparison field (classify / evaluation total)
+   -------------------------------------------------------------------------- */
+.r5a-readonly-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-readonly-value {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: #f7f9fc;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* --------------------------------------------------------------------------
+   E2/E6 · Empty-state secondary link + empty action dash
+   -------------------------------------------------------------------------- */
+.r5a-empty-secondary {
+  margin-left: 8px;
+  font-size: var(--font-size-xs);
+}
+
+.r5a-empty-action {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+/* --------------------------------------------------------------------------
+   E7 · Two-line clamp + before/after diff columns
+   -------------------------------------------------------------------------- */
+.r5a-clamp-cell {
+  vertical-align: middle;
+}
+
+.r5a-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 320px;
+  white-space: normal;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.r5a-diff-before {
+  color: var(--color-muted);
+}
+
+.r5a-diff-after {
+  color: var(--color-success-text);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-diff-arrow {
+  margin-right: 4px;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+/* --------------------------------------------------------------------------
+   E4 · Embedded score table (evaluation modal)
+   -------------------------------------------------------------------------- */
+.r5a-score-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-score-scroll {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+}
+
+.r5a-score-table {
+  min-width: 680px;
+  margin: 0;
+  font-size: var(--font-size-xs);
+}
+
+.r5a-score-table th,
+.r5a-score-table td {
+  padding: 8px 10px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.r5a-score-table th {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-score-table tbody td:last-child {
+  white-space: normal;
+}
+
+.r5a-score-table tfoot th,
+.r5a-score-table tfoot td {
+  background: #f7f9fc;
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-score-table .r5a-score-input {
+  width: 96px;
+  height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.r5a-score-table .r5a-score-comment {
+  width: 100%;
+  min-width: 140px;
+  height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.r5a-score-foot-note {
+  color: var(--color-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: 400;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.r5a-score-input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 2px var(--color-danger-soft);
+}
+
+/* --------------------------------------------------------------------------
+   E5 · Config drawer (evaluation dimension config)
+   -------------------------------------------------------------------------- */
+.r5a-config-form-section .r5a-form-grid {
+  margin-top: 2px;
+}
+
+.r5a-config-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.r5a-config-list-section {
+  margin-top: 4px;
+}
+
+.r5a-config-weight-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.r5a-config-table {
+  min-width: 0;
+  width: 100%;
+}
+
+.r5a-config-table th,
+.r5a-config-table td {
+  padding: 8px 8px;
+}
+
+.r5a-config-table th.is-actions,
+.r5a-config-table td.is-actions {
+  position: static;
+  box-shadow: none;
+  background: transparent;
+}
+
+.r5a-config-empty {
+  margin-top: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   E8 · Flat read-only review layout (supplier-portal-change)
+   -------------------------------------------------------------------------- */
+.r5a-page-head--minimal {
+  margin-bottom: 10px;
+}
+
+.r5a-flat-filter-wrap {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.r5a-flat-filter {
+  padding: 0;
+}
+
+.r5a-flat-filter .r5a-filter-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+}
+
+/* supplier-portal-change: supplier ID exact-match input is monospace. */
+#r5a-filter-supplier-portal-change-supplierId {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.r5a-flat-note {
+  align-self: center;
+  color: var(--color-muted);
+  font-size: var(--font-size-2xs);
+  white-space: nowrap;
+}
+
+.r5a-flat-list {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.r5a-flat-list .list-toolbar {
+  margin: 6px 0 10px;
+}
+
+.r5a-flat-list > .hint {
+  margin-top: 10px;
+}
+
+.r5a-noresult-clear {
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive + reduced motion
+   -------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .r5a-flat-filter .r5a-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .r5a-flat-filter .r5a-filter-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .r5a-flat-filter .r5a-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .r5a-clamp-2 {
+    max-width: 220px;
+  }
+
+  .r5a-empty-secondary {
+    display: block;
+    margin: 6px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r5a-readonly-value,
+  .r5a-clamp-2 {
+    transition: none;
+  }
+}

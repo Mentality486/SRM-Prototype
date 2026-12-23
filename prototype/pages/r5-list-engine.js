@@ -109,14 +109,16 @@
   function getData(pageKey, storeKey) {
     // E1: page modules may live in Batch 2A / 2B / 3 / 4A stores.
     var stores;
-    if (storeKey === 'r5-batch4') {
-      stores = [global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO];
+    if (storeKey === 'r5-batch4b') {
+      stores = [global.SRM_R5_BATCH4B_DEMO, global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO];
+    } else if (storeKey === 'r5-batch4') {
+      stores = [global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH4B_DEMO];
     } else if (storeKey === 'r5-batch3') {
-      stores = [global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH4_DEMO];
+      stores = [global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH4B_DEMO];
     } else if (storeKey === 'r5-batch2b') {
-      stores = [global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH4_DEMO];
+      stores = [global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH4B_DEMO];
     } else {
-      stores = [global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH4_DEMO];
+      stores = [global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH4B_DEMO];
     }
     for (var i = 0; i < stores.length; i++) {
       var store = stores[i];
@@ -198,7 +200,8 @@
     view.setAttribute('data-r5a-page', cfg.pageKey);
     view.setAttribute('data-perm', cfg.perm || '');
 
-    var head = el('header', 'page-head');
+    var isFlat = cfg.layout === 'flat';
+    var head = el('header', 'page-head' + (isFlat ? ' r5a-page-head--minimal' : ''));
     var copy = el('div', 'page-head-copy');
     copy.appendChild(el('p', 'eyebrow', cfg.eyebrow));
     copy.appendChild(el('h1', '', cfg.title));
@@ -212,14 +215,33 @@
     var actions = el('div', 'page-actions');
     var primary = cfg.primaryAction || (cfg.primaryLabel ? { key: 'open-create', label: cfg.primaryLabel } : null);
     if (primary) {
-      var createBtn = el('button', 'btn btn-primary', primary.label || cfg.primaryLabel || '新增');
+      var createBtn = el('button', 'btn btn-primary');
       createBtn.type = 'button';
       createBtn.setAttribute('data-r5a-action', primary.key || 'open-create');
       createBtn.setAttribute('aria-haspopup', 'dialog');
       if (cfg.create) createBtn.setAttribute('aria-controls', cfg.create.modalId);
       if (primary.note && cfg.notes && cfg.notes[primary.note]) createBtn.setAttribute('aria-controls', cfg.notes[primary.note].id);
+      if (primary.icon) {
+        var pIcon = svgIcon(primary.icon);
+        pIcon.setAttribute('aria-hidden', 'true');
+        createBtn.appendChild(pIcon);
+      }
+      createBtn.appendChild(document.createTextNode(primary.label || cfg.primaryLabel || '新增'));
       actions.appendChild(createBtn);
     }
+    // Batch 4B: secondary page-head entries (evaluation 维度配置).
+    (cfg.secondaryActions || []).forEach(function (sa) {
+      var sBtn = el('button', 'btn btn-secondary');
+      sBtn.type = 'button';
+      sBtn.setAttribute('data-r5a-action', sa.key);
+      if (sa.icon) {
+        var sIcon = svgIcon(sa.icon);
+        sIcon.setAttribute('aria-hidden', 'true');
+        sBtn.appendChild(sIcon);
+      }
+      sBtn.appendChild(document.createTextNode(sa.label));
+      actions.appendChild(sBtn);
+    });
     if (actions.firstChild) head.appendChild(actions);
     view.appendChild(head);
 
@@ -351,14 +373,19 @@
 
   function buildFilterCard(p) {
     var cfg = p.config;
-    var card = el('div', 'card r5a-filter-card');
-    var head = el('div', 'card-head');
-    head.appendChild(el('h3', '', '筛选（DEMO）'));
-    head.appendChild(el('span', 'badge badge-proposed', 'PROPOSED'));
-    card.appendChild(head);
+    var isFlat = cfg.layout === 'flat';
+    var onlyQuery = !!(cfg.filter && cfg.filter.onlyQuery);
+    var card = el('div', isFlat ? 'r5a-flat-filter-wrap' : 'card r5a-filter-card');
+    if (!isFlat) {
+      var head = el('div', 'card-head');
+      head.appendChild(el('h3', '', '筛选（DEMO）'));
+      head.appendChild(el('span', 'badge badge-proposed', 'PROPOSED'));
+      card.appendChild(head);
+    }
 
-    var form = el('form', 'filter-form pattern-filter');
+    var form = el('form', 'filter-form pattern-filter' + (isFlat ? ' r5a-flat-filter' : ''));
     form.setAttribute('data-r5a-filter', cfg.pageKey);
+    if (isFlat) form.setAttribute('role', 'search');
     form.setAttribute('novalidate', '');
     var grid = el('div', 'r5a-filter-grid');
 
@@ -401,11 +428,16 @@
     var fActions = el('div', 'pattern-filter-actions r5a-filter-actions');
     var qBtn = el('button', 'btn btn-primary', '查询');
     qBtn.type = 'submit';
-    var rBtn = el('button', 'btn btn-secondary', '重置');
-    rBtn.type = 'button';
-    rBtn.setAttribute('data-r5a-action', 'reset');
+    qBtn.setAttribute('data-r5a-action', 'query');
     fActions.appendChild(qBtn);
-    fActions.appendChild(rBtn);
+    if (onlyQuery) {
+      fActions.appendChild(el('span', 'r5a-flat-note', '仅查询（原页无重置）'));
+    } else {
+      var rBtn = el('button', 'btn btn-secondary', '重置');
+      rBtn.type = 'button';
+      rBtn.setAttribute('data-r5a-action', 'reset');
+      fActions.appendChild(rBtn);
+    }
     grid.appendChild(fActions);
     if (cfg.bulkActions && cfg.bulkActions.length) {
       var bulkRow = el('div', 'r5a-bulk-actions');
@@ -437,12 +469,22 @@
     ei.appendChild(svgIcon(es.icon || 'i-inbox'));
     empty.appendChild(ei);
     empty.appendChild(el('h3', '', es.title || '暂无示例数据'));
-    empty.appendChild(el('p', '', es.text || '当前本地 DEMO 数据为空。请切换回列表或重新加载演示数据。'));
-    if (es.actionLabel) {
+    empty.appendChild(el('p', '', es.text || es.desc || '当前本地 DEMO 数据为空。请切换回列表或重新加载演示数据。'));
+    if (es.actionLabel === null) {
+      /* explicit "no primary action" (supplier-portal-change: no create entry) */
+    } else if (es.actionLabel) {
       var ab = el('button', 'btn btn-primary btn-sm', es.actionLabel);
       ab.type = 'button';
       ab.setAttribute('data-r5a-action', es.action || 'open-create');
+      if (es.action === 'open-create' && cfg.create) ab.setAttribute('aria-controls', cfg.create.modalId);
       empty.appendChild(ab);
+      if (es.secondaryLink) {
+        var sl = el('button', 'link-btn r5a-empty-secondary', es.secondaryLink.label);
+        sl.type = 'button';
+        sl.setAttribute('data-r5a-action', es.secondaryLink.action);
+        sl.setAttribute('aria-haspopup', 'dialog');
+        empty.appendChild(sl);
+      }
     } else {
       var back = el('button', 'btn btn-secondary btn-sm', '返回列表');
       back.type = 'button';
@@ -454,12 +496,15 @@
 
   function buildTableCard(p) {
     var cfg = p.config;
-    var card = el('div', 'card r5a-list-card');
+    var isFlat = cfg.layout === 'flat';
+    var card = el('div', isFlat ? 'r5a-list-card r5a-flat-list' : 'card r5a-list-card');
     card.setAttribute('data-r5a-card', cfg.pageKey);
-    var head = el('div', 'card-head');
-    head.appendChild(el('h3', '', cfg.title + '列表（DEMO）'));
-    head.appendChild(el('span', 'badge badge-demo', 'DEMO'));
-    card.appendChild(head);
+    if (!isFlat) {
+      var head = el('div', 'card-head');
+      head.appendChild(el('h3', '', cfg.title + '列表（DEMO）'));
+      head.appendChild(el('span', 'badge badge-demo', 'DEMO'));
+      card.appendChild(head);
+    }
 
     var toolbar = el('div', 'list-toolbar');
     var count = el('p', 'table-meta', '共 0 条示例（DEMO）');
@@ -494,12 +539,14 @@
       collapseAll.setAttribute('data-r5a-row-expand-all', 'collapse');
       right.appendChild(collapseAll);
     }
-    [['state-loading', '加载态示例'], ['state-empty', '空态示例'], ['state-error', '错误态示例']].forEach(function (pair) {
-      var btn = el('button', 'link-btn r5a-state-link', pair[1]);
-      btn.type = 'button';
-      btn.setAttribute('data-r5a-action', pair[0]);
-      right.appendChild(btn);
-    });
+    if (!isFlat) {
+      [['state-loading', '加载态示例'], ['state-empty', '空态示例'], ['state-error', '错误态示例']].forEach(function (pair) {
+        var btn = el('button', 'link-btn r5a-state-link', pair[1]);
+        btn.type = 'button';
+        btn.setAttribute('data-r5a-action', pair[0]);
+        right.appendChild(btn);
+      });
+    }
     if (cfg.demoRowsToggle) {
       var demoBtn = el('button', 'btn btn-secondary btn-sm r5a-demo-rows-toggle', cfg.demoRowsToggleOnLabel || '查看示例行（DEMO）');
       demoBtn.type = 'button';
@@ -527,7 +574,8 @@
       var th = el('th', c.type === 'actions' ? 'is-actions' : '');
       th.setAttribute('scope', 'col');
       th.textContent = c.label;
-      if (c.type === 'num') th.classList.add('r5a-num');
+      if (c.type === 'num' || c.type === 'numTone') th.classList.add('r5a-num');
+      if (c.thTitle) th.title = c.thTitle;
       htr.appendChild(th);
     });
     thead.appendChild(htr);
@@ -589,12 +637,21 @@
       ni.setAttribute('aria-hidden', 'true');
       ni.appendChild(svgIcon('i-search'));
       nores.appendChild(ni);
-      nores.appendChild(el('h3', '', '未找到匹配结果（示例）'));
-      nores.appendChild(el('p', '', '没有符合当前筛选条件的示例记录（DEMO）。请调整或重置筛选。'));
-      var nReset = el('button', 'btn btn-secondary btn-sm', '重置筛选');
-      nReset.type = 'button';
-      nReset.setAttribute('data-r5a-action', 'reset');
-      nores.appendChild(nReset);
+      var nr = cfg.noResult || {};
+      nores.appendChild(el('h3', '', nr.title || '未找到匹配结果（示例）'));
+      nores.appendChild(el('p', '', nr.text || '没有符合当前筛选条件的示例记录（DEMO）。请调整或重置筛选。'));
+      if (isFlat) {
+        /* E8: flat review list has no reset button — optional local clear link only. */
+        var nClear = el('button', 'link-btn r5a-noresult-clear', nr.clearLinkLabel || '清空本地条件（DEMO）');
+        nClear.type = 'button';
+        nClear.setAttribute('data-r5a-action', 'clear-local-filter');
+        nores.appendChild(nClear);
+      } else {
+        var nReset = el('button', 'btn btn-secondary btn-sm', '重置筛选');
+        nReset.type = 'button';
+        nReset.setAttribute('data-r5a-action', 'reset');
+        nores.appendChild(nReset);
+      }
       card.appendChild(nores);
     }
 
@@ -604,19 +661,21 @@
       card.appendChild(buildEmptyStateNode(p));
     }
 
-    var footer = el('div', 'table-footer');
-    var pageMeta = el('span', 'table-meta', '');
-    pageMeta.setAttribute('data-r5a-page-meta', cfg.pageKey);
-    footer.appendChild(pageMeta);
-    var pagWrap = el('div', 'r5a-pagination-wrap');
-    if (cfg.pagination) {
-      var nav = el('nav', 'pagination r5a-pagination');
-      nav.setAttribute('data-r5a-pagination', cfg.pageKey);
-      nav.setAttribute('aria-label', cfg.title + '分页（DEMO）');
-      pagWrap.appendChild(nav);
+    if (!isFlat) {
+      var footer = el('div', 'table-footer');
+      var pageMeta = el('span', 'table-meta', '');
+      pageMeta.setAttribute('data-r5a-page-meta', cfg.pageKey);
+      footer.appendChild(pageMeta);
+      var pagWrap = el('div', 'r5a-pagination-wrap');
+      if (cfg.pagination) {
+        var nav = el('nav', 'pagination r5a-pagination');
+        nav.setAttribute('data-r5a-pagination', cfg.pageKey);
+        nav.setAttribute('aria-label', cfg.title + '分页（DEMO）');
+        pagWrap.appendChild(nav);
+      }
+      footer.appendChild(pagWrap);
+      card.appendChild(footer);
     }
-    footer.appendChild(pagWrap);
-    card.appendChild(footer);
 
     card.appendChild(el('p', 'hint', '表格列与字段结构来自真实证据；所有名称/编码/时间均为中性 DEMO 示例，编辑/删除/提交仅作安全演示（UNVERIFIED）。'));
     return card;
@@ -650,6 +709,7 @@
         if (Array.isArray(raw)) raw = raw.join(' ');
         var text = raw === undefined || raw === null ? '' : String(raw);
         if (f.type === 'select') return text === String(val);
+        if (f.exact) return text === String(val);
         return text.toLowerCase().indexOf(needle) !== -1;
       });
     });
@@ -712,6 +772,16 @@
   function buildActionsCell(p, row) {
     var cfg = p.config;
     var td = el('td', 'is-actions r5a-actions');
+    if (!(cfg.rowActions || []).length) {
+      /* E6: no data-state action evidence → read-only dash placeholder. */
+      td.classList.add('r5a-actions-empty');
+      var dash = el('span', 'r5a-empty-action', cfg.emptyActionText || '—');
+      dash.title = '数据态操作未采集（UNVERIFIED）';
+      dash.setAttribute('aria-label', '数据态操作未采集');
+      td.title = '数据态操作未采集（UNVERIFIED）';
+      td.appendChild(dash);
+      return td;
+    }
     (cfg.rowActions || []).forEach(function (rawAction) {
       var action = normalizeRowAction(rawAction);
       var key = action.key;
@@ -864,6 +934,32 @@
           td.className = 'r5a-num r5a-numtone r5a-numtone--' + toneVal;
           td.textContent = ntv;
           td.title = col.title || '示例数值（DEMO，不代表业务规则）';
+          break;
+        }
+        case 'clamp2': {
+          var c2v = val === undefined || val === null || val === '' ? '-' : String(val);
+          td.className = 'r5a-clamp-cell';
+          var c2s = el('span', 'r5a-clamp-2', c2v);
+          c2s.title = c2v;
+          td.title = c2v;
+          td.appendChild(c2s);
+          break;
+        }
+        case 'before': {
+          var bvv = val === undefined || val === null || val === '' ? '-' : String(val);
+          td.className = 'r5a-diff-before';
+          td.textContent = bvv;
+          td.title = bvv;
+          break;
+        }
+        case 'after': {
+          var avv = val === undefined || val === null || val === '' ? '-' : String(val);
+          td.className = 'r5a-diff-after';
+          var arrow = el('span', 'r5a-diff-arrow', '→');
+          arrow.setAttribute('aria-hidden', 'true');
+          td.appendChild(arrow);
+          td.appendChild(document.createTextNode(avv));
+          td.title = avv;
           break;
         }
         case 'noteLink': {
@@ -1308,7 +1404,8 @@
     shared.confirmDesc.textContent = opts.desc;
     shared.confirmOk.textContent = opts.okLabel || '确认（演示）';
     shared.confirmOk.className = opts.okClass || 'btn btn-primary';
-    openModal('r5a-confirm-modal', opts.trigger || document.activeElement);
+    var keepDrawer = !!opts.keepDrawer || !!(opts.trigger && typeof opts.trigger.closest === 'function' && opts.trigger.closest('.drawer.is-open'));
+    openModal('r5a-confirm-modal', opts.trigger || document.activeElement, keepDrawer ? { keepDrawer: true } : null);
   }
 
   function closeMoreMenu(restoreFocus) {
@@ -1380,6 +1477,10 @@
     if (cfg.detail && cfg.detail.container === 'dialog') buildDetailDialog(p);
     else if (cfg.detail && cfg.detail.tabs) buildTabbedDetailDrawer(p);
     else if (cfg.detail && cfg.detail.drawerId) buildDetailDrawer(p);
+    if (cfg.configDrawer) {
+      p.state.configRows = (p.data[cfg.configDrawer.table.rowsKey || cfg.configDrawer.table.key || 'dimensionRows'] || []).map(copyRow);
+      buildConfigDrawer(p);
+    }
   }
 
   function buildNoteModal(note) {
@@ -1928,6 +2029,377 @@
   /* ------------------------------------------------------------------------
      Create modal + form fields
      ------------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------------
+     E5: config drawer (evaluation dimension config) — inline form + local
+     DEMO table; validation Toast only, edit backfill, local delete confirm.
+     ------------------------------------------------------------------------ */
+  function configPseudoCreate(cd) {
+    return { prefix: cd.form.prefix || 'config', formId: cd.form.formId, modalId: cd.drawerId };
+  }
+
+  function buildConfigDrawer(p) {
+    var cd = p.config.configDrawer;
+    if (!cd || document.getElementById(cd.drawerId)) return;
+    var drawer = el('div', 'drawer r5a-drawer r5a-config-drawer');
+    drawer.id = cd.drawerId;
+    drawer.dataset.open = 'false';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-labelledby', cd.drawerId + '-title');
+    drawer.setAttribute('data-r5a-config-drawer', p.config.pageKey);
+    drawer.setAttribute('data-r5a-page-key', p.config.pageKey);
+    drawer.hidden = true;
+    var back = el('div', 'drawer-backdrop');
+    back.setAttribute('data-action', 'close-drawer');
+    back.setAttribute('data-drawer-backdrop', '');
+    back.setAttribute('aria-hidden', 'true');
+    drawer.appendChild(back);
+
+    var panel = el('div', 'drawer-panel');
+    panel.style.width = 'min(' + Number(cd.width || 640) + 'px, 100vw)';
+    var head = el('header', 'drawer-head');
+    var hd = el('div');
+    hd.appendChild(el('p', 'drawer-kicker', 'CONFIG · DEMO'));
+    var h2 = el('h2', '', cd.title || '配置');
+    h2.id = cd.drawerId + '-title';
+    hd.appendChild(h2);
+    head.appendChild(hd);
+    var x = el('button', 'icon-btn');
+    x.type = 'button';
+    x.setAttribute('data-action', 'close-drawer');
+    x.setAttribute('aria-label', '关闭' + (cd.title || '配置'));
+    x.appendChild(svgIcon('i-x'));
+    head.appendChild(x);
+    panel.appendChild(head);
+
+    var body = el('div', 'drawer-body');
+    if (cd.desc) body.appendChild(el('p', 'modal-desc', cd.desc));
+
+    var fs = el('section', 'r5a-config-form-section');
+    fs.appendChild(el('h3', 'r5a-detail-block-title', cd.form.title || '维度编辑（新增维度）'));
+    var form = el('form', 'r5a-form r5a-config-form');
+    form.id = cd.form.formId;
+    form.setAttribute('data-r5a-config-form', p.config.pageKey);
+    form.setAttribute('data-r5a-page-key', p.config.pageKey);
+    form.setAttribute('novalidate', '');
+    var sum = el('div', 'notice notice-danger form-error-summary');
+    sum.setAttribute('data-r5a-config-error-summary', '');
+    sum.setAttribute('role', 'alert');
+    sum.hidden = true;
+    sum.appendChild(svgIcon('i-alert'));
+    var sumBody = el('div', 'notice-body');
+    sumBody.appendChild(el('strong', '', '请修正以下示例字段（DEMO）'));
+    var sumList = el('ul', 'form-error-list');
+    sumList.setAttribute('data-r5a-config-error-list', '');
+    sumBody.appendChild(sumList);
+    sum.appendChild(sumBody);
+    form.appendChild(sum);
+    if (cd.form.desc) form.appendChild(el('p', 'modal-desc r5a-form-desc', cd.form.desc));
+    var pseudo = configPseudoCreate(cd);
+    var grid = el('div', 'r5a-form-grid' + (cd.form.layout === 'single' ? ' r5a-form-grid--single' : ''));
+    (cd.form.fields || []).forEach(function (f) {
+      grid.appendChild(buildFormField(p, pseudo, f));
+    });
+    form.appendChild(grid);
+    var fActs = el('div', 'r5a-config-form-actions');
+    var addBtn = el('button', 'btn btn-primary', cd.form.submitLabel || '新增');
+    addBtn.type = 'button';
+    addBtn.setAttribute('data-r5a-action', cd.form.submitAction || 'add-dimension');
+    fActs.appendChild(addBtn);
+    form.appendChild(fActs);
+    fs.appendChild(form);
+    body.appendChild(fs);
+
+    var ls = el('section', 'r5a-config-list-section');
+    var lHead = el('div', 'r5a-block-head');
+    lHead.appendChild(el('h3', 'r5a-detail-block-title', cd.table.title || '维度列表'));
+    var wt = el('span', 'r5a-block-count r5a-config-weight-total', '');
+    wt.setAttribute('data-r5a-config-weight-total', '');
+    wt.setAttribute('aria-live', 'polite');
+    lHead.appendChild(wt);
+    ls.appendChild(lHead);
+    var wrap = el('div', 'table-scroll r5a-subtable-scroll');
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('tabindex', '0');
+    wrap.setAttribute('aria-label', (cd.table.title || '维度列表') + '（DEMO 演示数据）');
+    var table = el('table', 'data-table r5a-table r5a-subtable r5a-config-table');
+    table.setAttribute('data-r5a-table', 'evaluation-dimensions');
+    table.appendChild(el('caption', 'sr-only', (cd.table.title || '维度列表') + '（DEMO 演示数据）'));
+    var thead = el('thead');
+    var htr = el('tr');
+    (cd.table.columns || []).forEach(function (c) {
+      var th = el('th', c.type === 'actions' ? 'is-actions' : (c.type === 'num' ? 'r5a-num' : ''));
+      th.setAttribute('scope', 'col');
+      th.textContent = c.label;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    tbody.setAttribute('data-r5a-config-tbody', '');
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    ls.appendChild(wrap);
+    var emp = el('p', 'r5a-subtable-empty r5a-config-empty', cd.table.emptyText || '暂无维度（DEMO）');
+    emp.setAttribute('data-r5a-config-empty', '');
+    emp.hidden = true;
+    ls.appendChild(emp);
+    body.appendChild(ls);
+
+    panel.appendChild(body);
+    drawer.appendChild(panel);
+    document.body.appendChild(drawer);
+  }
+
+  function renderConfigTable(p) {
+    var cd = p.config.configDrawer;
+    if (!cd) return;
+    var drawer = document.getElementById(cd.drawerId);
+    if (!drawer) return;
+    var tbody = drawer.querySelector('[data-r5a-config-tbody]');
+    if (!tbody) return;
+    var rows = p.state.configRows || [];
+    clear(tbody);
+    rows.forEach(function (row) {
+      var tr = el('tr');
+      tr.setAttribute('data-r5a-dim-row', String(row.id));
+      tr.setAttribute('data-row-id', String(row.id));
+      (cd.table.columns || []).forEach(function (c) {
+        if (c.type === 'actions') {
+          var tdA = el('td', 'is-actions r5a-actions');
+          (cd.table.rowActions || []).forEach(function (raw) {
+            var act = normalizeRowAction(raw);
+            if (!act.key) return;
+            var cls = 'link-btn' + (act.key === 'delete' ? ' link-btn--danger' : '');
+            var btn = el('button', cls, act.label || ACTION_LABELS[act.key] || act.key);
+            btn.type = 'button';
+            btn.setAttribute('data-r5a-row-action', act.key);
+            btn.setAttribute('data-row-id', String(row.id));
+            tdA.appendChild(btn);
+          });
+          tr.appendChild(tdA);
+          return;
+        }
+        var td = el('td');
+        var v = row[c.key];
+        if (c.type === 'tagMap') td.appendChild(buildTag(tagInfo(p.config, c.map, v)));
+        else if (c.type === 'mono') { td.className = 'r5a-mono'; td.textContent = v === undefined || v === null || v === '' ? '-' : String(v); }
+        else if (c.type === 'num') { td.className = 'r5a-num'; td.textContent = v === undefined || v === null || v === '' ? '-' : String(v); }
+        else td.textContent = v === undefined || v === null || v === '' ? '-' : String(v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    var emp = drawer.querySelector('[data-r5a-config-empty]');
+    if (emp) emp.hidden = rows.length > 0;
+    var wt = drawer.querySelector('[data-r5a-config-weight-total]');
+    if (wt) {
+      var total = 0;
+      var wKey = cd.table.weightKey || 'weight';
+      rows.forEach(function (r) { total += Number(r[wKey]) || 0; });
+      total = Math.round(total * 100) / 100;
+      wt.textContent = (cd.table.weightTotalLabel || '权重合计：{total}%（DEMO）').replace('{total}', formatScoreNumber(total));
+    }
+  }
+
+  function clearConfigErrors(form) {
+    if (!form) return;
+    Array.prototype.forEach.call(form.querySelectorAll('[data-r5a-error-for]'), function (node) {
+      node.hidden = true;
+      var sp = node.querySelector('span');
+      if (sp) sp.textContent = '';
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('.field.is-error'), function (node) { node.classList.remove('is-error'); });
+    Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid="true"]'), function (node) { node.removeAttribute('aria-invalid'); });
+    var summary = form.querySelector('[data-r5a-config-error-summary]');
+    var list = form.querySelector('[data-r5a-config-error-list]');
+    if (summary) summary.hidden = true;
+    if (list) clear(list);
+  }
+
+  function resetConfigForm(p) {
+    var cd = p.config.configDrawer;
+    var form = document.getElementById(cd.form.formId);
+    if (!form) return;
+    var pseudo = configPseudoCreate(cd);
+    (cd.form.fields || []).forEach(function (f) {
+      var fid = fieldId(pseudo, f.name);
+      if (f.type === 'radio') {
+        Array.prototype.forEach.call(form.querySelectorAll('input[name="' + f.name + '"]'), function (r, idx) {
+          var def = f.value !== undefined ? String(f.value) : (idx === 0 ? r.value : '');
+          r.checked = r.value === def;
+        });
+      } else if (f.type === 'select') {
+        var sel = document.getElementById(fid);
+        if (sel) sel.value = f.value !== undefined && f.value !== null ? String(f.value) : '';
+      } else if (f.type === 'textarea') {
+        var ta = document.getElementById(fid);
+        if (ta) {
+          ta.value = f.value !== undefined && f.value !== null ? String(f.value) : '';
+          var tw = form.querySelector('[data-r5a-field="' + f.name + '"]');
+          var tc = tw ? tw.querySelector('[data-r5a-counter]') : null;
+          if (tc) tc.textContent = ta.value.length + ' / ' + (f.maxlength || 500);
+        }
+      } else {
+        var inp = document.getElementById(fid);
+        if (inp) inp.value = f.value !== undefined && f.value !== null ? String(f.value) : '';
+      }
+      if (f.type !== 'textarea' && f.counter) {
+        var ci = document.getElementById(fid);
+        var cw = form.querySelector('[data-r5a-field="' + f.name + '"]');
+        var cc = cw ? cw.querySelector('[data-r5a-counter]') : null;
+        if (ci && cc) cc.textContent = String(ci.value || '').length + ' / ' + (f.maxlength || 500);
+      }
+    });
+    clearConfigErrors(form);
+  }
+
+  function validateConfigForm(p, form) {
+    var cd = p.config.configDrawer;
+    var pseudo = configPseudoCreate(cd);
+    clearConfigErrors(form);
+    var errors = [];
+    (cd.form.fields || []).forEach(function (f) {
+      if (f.required) {
+        var ok = true;
+        if (f.type === 'radio') ok = !!form.querySelector('input[name="' + f.name + '"]:checked');
+        else {
+          var node = document.getElementById(fieldId(pseudo, f.name));
+          var raw = node && node.value !== undefined ? String(node.value) : '';
+          ok = !!node && raw.trim() !== '';
+        }
+        if (!ok) {
+          errors.push({ field: f.name, label: f.label, message: '请' + ((f.type === 'select' || f.type === 'radio') ? '选择' : '输入') + f.label + '（示例错误提示）', def: f });
+        }
+      }
+      if (f.type === 'number') {
+        var nEl = document.getElementById(fieldId(pseudo, f.name));
+        if (nEl && String(nEl.value).trim() !== '') {
+          var v = parseFloat(nEl.value);
+          var badNum = isNaN(v) || (f.min !== undefined && v < Number(f.min)) || (f.max !== undefined && v > Number(f.max));
+          if (badNum && !errors.some(function (e) { return e.field === f.name; })) {
+            var range = (f.min !== undefined && f.max !== undefined) ? (f.min + '–' + f.max) : (f.min !== undefined ? ('≥ ' + f.min) : ('≤ ' + f.max));
+            errors.push({ field: f.name, label: f.label, message: f.label + ' 应为 ' + range + '（示例校验）', def: f });
+          }
+        }
+      }
+    });
+    if (!errors.length) return [];
+    var summary = form.querySelector('[data-r5a-config-error-summary]');
+    var list = form.querySelector('[data-r5a-config-error-list]');
+    if (list) clear(list);
+    errors.forEach(function (e) {
+      var fid = fieldId(pseudo, e.field);
+      var wrap = form.querySelector('[data-r5a-field="' + e.field + '"]');
+      if (wrap) {
+        wrap.classList.add('is-error');
+        var errNode = wrap.querySelector('[data-r5a-error-for]');
+        if (errNode) {
+          errNode.hidden = false;
+          var sp = errNode.querySelector('span');
+          if (sp) sp.textContent = e.message;
+        }
+      }
+      if (!e.def || (e.def.type !== 'radio' && e.def.type !== 'tree')) {
+        var inpNode = document.getElementById(fid);
+        if (inpNode) inpNode.setAttribute('aria-invalid', 'true');
+      }
+      if (summary && list) {
+        var li = el('li');
+        var a = el('a', '', e.label + '：' + e.message);
+        a.href = '#' + fid;
+        a.setAttribute('data-r5a-error-link', e.field);
+        li.appendChild(a);
+        list.appendChild(li);
+      }
+    });
+    if (summary) summary.hidden = false;
+    if (errors[0].def) focusField(form, pseudo, errors[0].def);
+    return errors;
+  }
+
+  function submitConfigForm(p, trigger) {
+    var cd = p.config.configDrawer;
+    if (!cd) return;
+    var form = document.getElementById(cd.form.formId);
+    if (!form) return;
+    var errors = validateConfigForm(p, form);
+    if (errors.length) return;
+    toast('示例反馈：静态演示，不提交真实维度配置');
+  }
+
+  function openConfigDrawer(p, trigger) {
+    var cd = p.config.configDrawer;
+    if (!cd) return;
+    if (!document.getElementById(cd.drawerId)) buildConfigDrawer(p);
+    var drawer = document.getElementById(cd.drawerId);
+    if (!drawer) return;
+    var rowsKey = cd.table.rowsKey || cd.table.key || 'dimensionRows';
+    p.state.configRows = (p.data[rowsKey] || []).map(copyRow);
+    renderConfigTable(p);
+    resetConfigForm(p);
+    openDrawer(cd.drawerId, trigger);
+  }
+
+  function openConfigDeleteConfirm(p, row, trigger) {
+    openConfirm({
+      pageKey: p.config.pageKey,
+      kind: 'configDelete',
+      rowId: row.id,
+      title: '删除维度（演示）',
+      desc: '将删除示例维度 ' + (row.name || row.code || '') + '。真实删除规则/权限未采集（UNVERIFIED）；确认后仅从本地 DEMO 数据移除，不执行真实删除。',
+      okLabel: '确认删除（演示）',
+      okClass: 'btn btn-danger',
+      trigger: trigger
+    });
+  }
+
+  function handleConfigRowAction(p, action, rowId, trigger) {
+    var cd = p.config.configDrawer;
+    if (!cd) return;
+    var rows = p.state.configRows || [];
+    var row = null;
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i].id) === String(rowId)) { row = rows[i]; break; }
+    }
+    if (!row) return;
+    if (action === 'edit') {
+      var form = document.getElementById(cd.form.formId);
+      if (!form) return;
+      var pseudo = configPseudoCreate(cd);
+      (cd.form.fields || []).forEach(function (f) {
+        var val = row[f.name];
+        var fid = fieldId(pseudo, f.name);
+        if (f.type === 'radio') {
+          Array.prototype.forEach.call(form.querySelectorAll('input[name="' + f.name + '"]'), function (r) {
+            var target = val !== undefined && val !== null && val !== '' ? String(val) : (f.value !== undefined ? String(f.value) : '');
+            r.checked = r.value === target;
+          });
+        } else if (f.type === 'textarea') {
+          var ta = document.getElementById(fid);
+          if (ta) {
+            ta.value = val === undefined || val === null ? '' : String(val);
+            var tw = form.querySelector('[data-r5a-field="' + f.name + '"]');
+            var tc = tw ? tw.querySelector('[data-r5a-counter]') : null;
+            if (tc) tc.textContent = ta.value.length + ' / ' + (f.maxlength || 500);
+          }
+        } else {
+          var inp = document.getElementById(fid);
+          if (inp) inp.value = val === undefined || val === null ? '' : String(val);
+        }
+      });
+      clearConfigErrors(form);
+      toast('示例反馈：已回填示例值（DEMO，不保存）');
+      var first = document.getElementById(fieldId(pseudo, 'code'));
+      if (first && typeof first.focus === 'function') first.focus();
+      return;
+    }
+    if (action === 'delete') {
+      openConfigDeleteConfirm(p, row, trigger);
+      return;
+    }
+  }
+
   function fieldId(create, name) {
     return create.prefix + '-f-' + name;
   }
@@ -1988,6 +2460,83 @@
     var mark = el('span', 'required-mark', '*');
     mark.setAttribute('aria-hidden', 'true');
     label.appendChild(mark);
+  }
+
+  /* E3/E4: readonly text + embedded score table helpers (Batch 4B). */
+  function resolveDataPath(obj, path) {
+    if (!obj || !path) return null;
+    var parts = String(path).split('.');
+    var cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur === null || cur === undefined) return null;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+
+  function formatScoreNumber(n) {
+    if (typeof n !== 'number' || !isFinite(n)) return '0';
+    var r = Math.round(n * 100) / 100;
+    return String(r);
+  }
+
+  function scoreFieldConfig(config, name) {
+    if (!config || !config.create) return null;
+    var fields = createFields(config);
+    for (var i = 0; i < fields.length; i++) {
+      if (fields[i].type === 'scoreTable' && fields[i].name === name) return fields[i];
+    }
+    return null;
+  }
+
+  /* Recompute weighted rows, footer total and the linked readonly total field. */
+  function recalcScoreTable(p, form, f) {
+    if (!form || !f) return null;
+    var table = form.querySelector('[data-r5a-score-table="' + f.name + '"]');
+    if (!table) return null;
+    var total = 0;
+    var weightTotal = 0;
+    var values = [];
+    Array.prototype.forEach.call(table.querySelectorAll('[data-r5a-score-row]'), function (tr) {
+      var inp = tr.querySelector('[data-r5a-score-input]');
+      if (!inp) return;
+      var code = inp.getAttribute('data-r5a-score-code');
+      var weight = parseFloat(inp.getAttribute('data-r5a-score-weight')) || 0;
+      var score = parseFloat(inp.value);
+      if (isNaN(score)) score = 0;
+      var weighted = Math.round((weight * score / 100) * 100) / 100;
+      var cell = tr.querySelector('[data-r5a-score-weighted]');
+      if (cell) cell.textContent = formatScoreNumber(weighted);
+      total += weighted;
+      weightTotal += weight;
+      var comment = tr.querySelector('[data-r5a-score-comment]');
+      values.push({ code: code, weight: weight, score: score, weighted: weighted, comment: comment ? comment.value : '' });
+    });
+    total = Math.round(total * 100) / 100;
+    weightTotal = Math.round(weightTotal * 100) / 100;
+    var totEl = table.querySelector('[data-r5a-score-total]');
+    if (totEl) totEl.textContent = formatScoreNumber(total);
+    var wtEl = table.querySelector('[data-r5a-score-weight-total]');
+    if (wtEl) wtEl.textContent = formatScoreNumber(weightTotal);
+    var note = table.querySelector('[data-r5a-score-foot-note]');
+    if (note) note.textContent = '合计：权重 ' + formatScoreNumber(weightTotal) + '% · 加权得分 Σ = ' + formatScoreNumber(total) + ' 分（DEMO）';
+    if (f.totalField && p.config.create) {
+      var totNode = document.getElementById(fieldId(p.config.create, f.totalField));
+      if (totNode) {
+        var tpl = f.totalTemplate || '{total}';
+        totNode.textContent = tpl.replace('{total}', formatScoreNumber(total));
+      }
+    }
+    return { total: total, weightTotal: weightTotal, rows: values };
+  }
+
+  /* E3: page-provided sync(values, form) after any create-field change/reset. */
+  function syncCreateForm(p, form) {
+    var c = p.config && p.config.create;
+    if (!c || !form || typeof c.sync !== 'function') return;
+    try {
+      c.sync(formValues(p, form), form);
+    } catch (e) { /* pure DEMO sync must never break the page */ }
   }
 
   function buildFormField(p, create, f) {
@@ -2062,6 +2611,142 @@
       upStatus.setAttribute('data-r5a-upload-status', '');
       upRow.appendChild(upStatus);
       wrap.appendChild(upRow);
+      addHelp();
+      addError();
+      return wrap;
+    }
+
+    if (f.type === 'readonly') {
+      // E3: read-only comparison text — not an input, no tab stop.
+      var roLabelId = fid + '-label';
+      var roLabel = el('span', 'r5a-readonly-label', fieldLabelText(f));
+      roLabel.id = roLabelId;
+      wrap.appendChild(roLabel);
+      var roText = f.value !== undefined && f.value !== null && f.value !== '' ? String(f.value) : (f.emptyText || '-');
+      var roVal = el('span', 'r5a-readonly-value', roText);
+      roVal.id = fid;
+      roVal.setAttribute('data-r5a-readonly', '');
+      roVal.setAttribute('aria-readonly', 'true');
+      roVal.setAttribute('aria-labelledby', roLabelId);
+      if (f.live) roVal.setAttribute('aria-live', 'polite');
+      wrap.appendChild(roVal);
+      addHelp();
+      addError();
+      return wrap;
+    }
+
+    if (f.type === 'scoreTable') {
+      // E4: embedded semantic score table with live weighted score / total (DEMO formula).
+      wrap.id = fid;
+      wrap.classList.add('r5a-field--full');
+      wrap.appendChild(el('span', 'r5a-score-label', fieldLabelText(f)));
+      var dims = Array.isArray(f.dimensions) ? f.dimensions : resolveDataPath(p.data, f.dimensionsKey || 'form.dimensions');
+      dims = Array.isArray(dims) ? dims : [];
+      var sc = f.score || {};
+      var scMin = sc.min !== undefined ? String(sc.min) : '0';
+      var scMax = sc.max !== undefined ? String(sc.max) : '100';
+      var scStep = sc.step !== undefined ? String(sc.step) : '0.1';
+      var scDef = sc.value !== undefined ? Number(sc.value) : 100;
+      var scoreCols = f.columns || ['评价维度', '权重(%)', '得分(0-100)', '加权得分', '维度评语'];
+      var scScroll = el('div', 'table-scroll r5a-score-scroll');
+      scScroll.setAttribute('role', 'region');
+      scScroll.setAttribute('tabindex', '0');
+      scScroll.setAttribute('aria-label', (f.label || '评分表') + '（DEMO 演示）');
+      var scTable = el('table', 'data-table r5a-score-table');
+      scTable.setAttribute('data-r5a-score-table', f.name);
+      scTable.setAttribute('aria-label', (f.label || '评分表') + '（DEMO 演示）');
+      scTable.appendChild(el('caption', 'sr-only', (f.label || '评分表') + '（DEMO 演示）'));
+      var scHead = el('thead');
+      var scHtr = el('tr');
+      scoreCols.forEach(function (label, idx) {
+        var th = el('th', idx >= 1 && idx <= 3 ? 'r5a-num' : '');
+        th.setAttribute('scope', 'col');
+        th.textContent = label;
+        scHtr.appendChild(th);
+      });
+      scHead.appendChild(scHtr);
+      scTable.appendChild(scHead);
+      var scBody = el('tbody');
+      var scInitTotal = 0;
+      var scInitWeight = 0;
+      dims.forEach(function (dim, idx) {
+        var dimCode = dim.code || ('d' + (idx + 1));
+        var dimWeight = Number(dim.weight) || 0;
+        var dimName = dim.name || dimCode;
+        var tr = el('tr');
+        tr.setAttribute('data-r5a-score-row', dimCode);
+        tr.appendChild(el('td', 'r5a-score-dim', dimName));
+        tr.appendChild(el('td', 'r5a-num', String(dimWeight)));
+        var tdScore = el('td');
+        var sInp = el('input', 'input r5a-score-input');
+        sInp.type = 'number';
+        sInp.id = fid + '-' + dimCode;
+        sInp.min = scMin;
+        sInp.max = scMax;
+        sInp.step = scStep;
+        sInp.value = String(scDef);
+        sInp.setAttribute('data-r5a-score-input', dimCode);
+        sInp.setAttribute('data-r5a-score-code', dimCode);
+        sInp.setAttribute('data-r5a-score-weight', String(dimWeight));
+        sInp.setAttribute('aria-label', dimName + ' 得分');
+        sInp.setAttribute('aria-describedby', described);
+        sInp.setAttribute('autocomplete', 'off');
+        tdScore.appendChild(sInp);
+        tr.appendChild(tdScore);
+        var dimWeighted = Math.round((dimWeight * scDef / 100) * 100) / 100;
+        scInitTotal += dimWeighted;
+        scInitWeight += dimWeight;
+        var tdW = el('td', 'r5a-num');
+        var wSpan = el('span', '', formatScoreNumber(dimWeighted));
+        wSpan.setAttribute('data-r5a-score-weighted', dimCode);
+        wSpan.setAttribute('aria-live', 'polite');
+        tdW.appendChild(wSpan);
+        tr.appendChild(tdW);
+        var tdCom = el('td');
+        var cInp = el('input', 'input r5a-score-comment');
+        cInp.type = 'text';
+        cInp.id = fid + '-' + dimCode + '-comment';
+        cInp.placeholder = '可留空';
+        cInp.setAttribute('data-r5a-score-comment', dimCode);
+        cInp.setAttribute('aria-label', dimName + ' 维度评语');
+        cInp.setAttribute('autocomplete', 'off');
+        tdCom.appendChild(cInp);
+        tr.appendChild(tdCom);
+        scBody.appendChild(tr);
+      });
+      scTable.appendChild(scBody);
+      scInitTotal = Math.round(scInitTotal * 100) / 100;
+      scInitWeight = Math.round(scInitWeight * 100) / 100;
+      if (f.tableFoot !== false) {
+        var scFoot = el('tfoot');
+        var scFtr = el('tr');
+        scFtr.setAttribute('data-r5a-score-foot', '');
+        var thF = el('th', '', '合计');
+        thF.setAttribute('scope', 'row');
+        scFtr.appendChild(thF);
+        var tdWt = el('td', 'r5a-num');
+        var wtSpan = el('span', '', formatScoreNumber(scInitWeight));
+        wtSpan.setAttribute('data-r5a-score-weight-total', '');
+        tdWt.appendChild(wtSpan);
+        tdWt.appendChild(document.createTextNode('%'));
+        scFtr.appendChild(tdWt);
+        scFtr.appendChild(el('td', '', '—'));
+        var tdTot = el('td', 'r5a-num');
+        var totSpan = el('span', '', formatScoreNumber(scInitTotal));
+        totSpan.setAttribute('data-r5a-score-total', '');
+        tdTot.appendChild(totSpan);
+        tdTot.appendChild(document.createTextNode(' 分'));
+        scFtr.appendChild(tdTot);
+        var tdNote = el('td', 'r5a-score-foot-note');
+        var noteSpan = el('span', '', '合计：权重 ' + formatScoreNumber(scInitWeight) + '% · 加权得分 Σ = ' + formatScoreNumber(scInitTotal) + ' 分（DEMO）');
+        noteSpan.setAttribute('data-r5a-score-foot-note', '');
+        tdNote.appendChild(noteSpan);
+        scFtr.appendChild(tdNote);
+        scFoot.appendChild(scFtr);
+        scTable.appendChild(scFoot);
+      }
+      scScroll.appendChild(scTable);
+      wrap.appendChild(scScroll);
       addHelp();
       addError();
       return wrap;
@@ -2658,6 +3343,20 @@
         if (ms) {
           Array.prototype.forEach.call(ms.options, function (o) { o.selected = false; });
         }
+      } else if (f.type === 'readonly') {
+        var roEl = document.getElementById(fid);
+        if (roEl) roEl.textContent = f.value !== undefined && f.value !== null && f.value !== '' ? String(f.value) : (f.emptyText || '-');
+      } else if (f.type === 'scoreTable') {
+        var scTableEl = form.querySelector('[data-r5a-score-table="' + f.name + '"]');
+        if (scTableEl) {
+          var scDefault = (f.score && f.score.value !== undefined) ? f.score.value : 100;
+          Array.prototype.forEach.call(scTableEl.querySelectorAll('[data-r5a-score-input]'), function (inp) {
+            inp.value = String(scDefault);
+            inp.removeAttribute('aria-invalid');
+          });
+          Array.prototype.forEach.call(scTableEl.querySelectorAll('[data-r5a-score-comment]'), function (ci) { ci.value = ''; });
+          recalcScoreTable(p, form, f);
+        }
       } else if (f.type === 'select') {
         var sel = document.getElementById(fid);
         if (sel) sel.value = f.value !== undefined && f.value !== null ? String(f.value) : '';
@@ -2685,6 +3384,7 @@
       if (hintText) hintText.textContent = '';
     }
     clearErrors(form);
+    syncCreateForm(p, form);
   }
 
   function clearErrors(form) {
@@ -2723,6 +3423,12 @@
       if (firstCb) firstCb.focus();
       return;
     }
+    if (f.type === 'scoreTable') {
+      var badScore = form.querySelector('[data-r5a-score-table="' + f.name + '"] [data-r5a-score-input][aria-invalid="true"]')
+        || form.querySelector('[data-r5a-score-table="' + f.name + '"] [data-r5a-score-input]');
+      if (badScore) badScore.focus();
+      return;
+    }
     var node = document.getElementById(fid);
     if (node) node.focus();
   }
@@ -2752,6 +3458,19 @@
           });
           return obj;
         });
+      } else if (f.type === 'readonly') {
+        values[f.name] = '';
+      } else if (f.type === 'scoreTable') {
+        var smTable = form.querySelector('[data-r5a-score-table="' + f.name + '"]');
+        values[f.name] = smTable ? Array.prototype.map.call(smTable.querySelectorAll('[data-r5a-score-row]'), function (tr) {
+          var si = tr.querySelector('[data-r5a-score-input]');
+          var scm = tr.querySelector('[data-r5a-score-comment]');
+          return {
+            code: si ? si.getAttribute('data-r5a-score-code') : '',
+            score: si ? si.value : '',
+            comment: scm ? scm.value : ''
+          };
+        }) : [];
       } else {
         var node = document.getElementById(fieldId(c, f.name));
         values[f.name] = node ? String(node.value === null || node.value === undefined ? '' : node.value) : '';
@@ -2782,6 +3501,30 @@
       if (!ok) {
         var verb = (f.type === 'select' || f.type === 'radio') ? '请选择' : '请输入';
         errors.push({ field: f.name, label: f.label, message: verb + f.label + '（示例错误提示）', def: f });
+      }
+    });
+    // E4: embedded score table row validation (0–100).
+    createFields(p.config).forEach(function (f) {
+      if (f.type !== 'scoreTable') return;
+      var scTable = form.querySelector('[data-r5a-score-table="' + f.name + '"]');
+      if (!scTable) return;
+      var sconf = f.score || {};
+      var sMin = sconf.min !== undefined ? Number(sconf.min) : 0;
+      var sMax = sconf.max !== undefined ? Number(sconf.max) : 100;
+      var bad = false;
+      Array.prototype.forEach.call(scTable.querySelectorAll('[data-r5a-score-input]'), function (inp) {
+        var v = parseFloat(inp.value);
+        if (inp.value === '' || isNaN(v) || v < sMin || v > sMax) {
+          bad = true;
+          inp.setAttribute('aria-invalid', 'true');
+        } else {
+          inp.removeAttribute('aria-invalid');
+        }
+      });
+      if (bad) {
+        var scWrap = form.querySelector('[data-r5a-field="' + f.name + '"]');
+        if (scWrap) scWrap.classList.add('is-error');
+        errors.push({ field: f.name, label: f.label, message: '得分应为 0–100（示例校验）', def: f });
       }
     });
     // E10: optional page-level custom validation merged into the same error summary.
@@ -2952,6 +3695,12 @@
       });
       renderPage(p);
       toast('示例反馈：已更新本地 DEMO 状态（不执行真实操作）');
+    } else if (st.kind === 'configDelete') {
+      if (p.config.configDrawer) {
+        p.state.configRows = (p.state.configRows || []).filter(function (r) { return String(r.id) !== String(st.rowId); });
+        renderConfigTable(p);
+        toast('示例反馈：已从本地 DEMO 数据移除（不执行真实删除）');
+      }
     } else if (st.kind === 'statusOp') {
       var opDef = rowActionDef(p.config, st.statusOpKey);
       var op = opDef && opDef.statusOp;
@@ -3188,6 +3937,12 @@
     }
 
     if (action === 'open-create') { openCreateModal(p, trigger); return true; }
+    if (p.config.configDrawer && p.config.configDrawer.form && action === (p.config.configDrawer.form.submitAction || 'add-dimension')) {
+      submitConfigForm(p, trigger);
+      return true;
+    }
+    if (action === 'open-dimension') { openConfigDrawer(p, trigger); return true; }
+    if (action === 'clear-local-filter') { resetFilter(p); return true; }
     if (p.config.primaryAction && action === p.config.primaryAction.key) {
       if (p.config.primaryAction.note) openNote(p, p.config.primaryAction.note, trigger);
       return true;
@@ -3277,13 +4032,23 @@
     if (errLink) {
       event.preventDefault();
       var formEl = errLink.closest('form[data-r5a-form]');
+      var name = errLink.getAttribute('data-r5a-error-link');
       if (formEl) {
         var p0 = pages[formEl.getAttribute('data-r5a-page-key')] || null;
-        var name = errLink.getAttribute('data-r5a-error-link');
         if (p0 && p0.config.create) {
           var fields = createFields(p0.config);
           for (var i = 0; i < fields.length; i++) {
             if (fields[i].name === name) { focusField(formEl, p0.config.create, fields[i]); break; }
+          }
+        }
+      } else {
+        var cfgFormEl = errLink.closest('form[data-r5a-config-form]');
+        var cfgP0 = cfgFormEl ? (pages[cfgFormEl.getAttribute('data-r5a-config-form')] || null) : null;
+        if (cfgFormEl && cfgP0 && cfgP0.config.configDrawer) {
+          var cfgFields = cfgP0.config.configDrawer.form.fields || [];
+          var pseudoCfg = configPseudoCreate(cfgP0.config.configDrawer);
+          for (var ci = 0; ci < cfgFields.length; ci++) {
+            if (cfgFields[ci].name === name) { focusField(cfgFormEl, pseudoCfg, cfgFields[ci]); break; }
           }
         }
       }
@@ -3451,6 +4216,18 @@
       }
     }
 
+    // E5: config drawer row actions (edit backfill / local delete)
+    var cfgRowAct = t.closest('[data-r5a-config-drawer] [data-r5a-row-action]');
+    if (cfgRowAct) {
+      var cfgDrawerEl = cfgRowAct.closest('[data-r5a-config-drawer]');
+      var cfgPg = pages[cfgDrawerEl.getAttribute('data-r5a-config-drawer')] || hostPage(cfgDrawerEl);
+      if (cfgPg && cfgPg.config.configDrawer) {
+        event.preventDefault();
+        handleConfigRowAction(cfgPg, cfgRowAct.getAttribute('data-r5a-row-action'), cfgRowAct.getAttribute('data-row-id'), cfgRowAct);
+        return;
+      }
+    }
+
     // row actions (edit/delete/detail/more/view/testNumber/dictType/noticeTitle)
     var rowAct = t.closest('[data-r5a-row-action]');
     if (rowAct) {
@@ -3504,6 +4281,12 @@
       if (jp) jumpPage(jp, form);
       return;
     }
+    if (form.hasAttribute('data-r5a-config-form')) {
+      event.preventDefault();
+      var cfgp = pages[form.getAttribute('data-r5a-config-form')] || null;
+      if (cfgp && cfgp.config.configDrawer) submitConfigForm(cfgp, form);
+      return;
+    }
     if (form.hasAttribute('data-r5a-form')) {
       event.preventDefault();
       var cp = pages[form.getAttribute('data-r5a-page-key')] || null;
@@ -3550,6 +4333,11 @@
       }
       updateTreeCount(wrap);
     }
+    var syncForm = t.closest && t.closest('form[data-r5a-form]');
+    if (syncForm) {
+      var syncPage = formHostPage(t);
+      if (syncPage && syncPage.config.create) syncCreateForm(syncPage, syncForm);
+    }
   }
 
   function onInput(event) {
@@ -3573,6 +4361,18 @@
       }
       return;
     }
+    if (t.matches && t.matches('[data-r5a-score-input]')) {
+      var scForm = t.closest('form[data-r5a-form]');
+      var scPage = scForm ? formHostPage(t) : null;
+      var scTable = t.closest('[data-r5a-score-table]');
+      t.removeAttribute('aria-invalid');
+      if (scForm && scPage && scPage.config.create && scTable) {
+        var scField = scoreFieldConfig(scPage.config, scTable.getAttribute('data-r5a-score-table'));
+        if (scField) recalcScoreTable(scPage, scForm, scField);
+        syncCreateForm(scPage, scForm);
+      }
+      return;
+    }
     if (t.hasAttribute && t.hasAttribute('maxlength') && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) {
       var wrap = t.closest('[data-r5a-field]');
       var counter = wrap ? wrap.querySelector('[data-r5a-counter]') : null;
@@ -3587,6 +4387,11 @@
         var f = stageField(sp.config, host.getAttribute('data-r5a-stages'));
         if (f) updateStageTotal(form, f);
       }
+    }
+    var inSyncForm = t.closest && t.closest('form[data-r5a-form]');
+    if (inSyncForm) {
+      var inSyncPage = formHostPage(t);
+      if (inSyncPage && inSyncPage.config.create) syncCreateForm(inSyncPage, inSyncForm);
     }
   }
 

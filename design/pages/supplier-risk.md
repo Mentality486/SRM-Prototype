@@ -1,7 +1,7 @@
 # 页面级交付记录 · `supplier-risk`（供应商管理 / 风险管理）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 4B（供应商管理第二批）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实供应商名称/风险描述/处理措施等业务数据值（DEMO 全中性）；不调用真实 API、不执行真实登记/处理/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写，独立 QA PASS）**；新 UI/本地静态 DEMO 原型仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/supplier/risk` · `supplier/risk/index` · `sup:risk:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「供应商管理 > 风险管理」→ `data-view="supplier-risk"` / `#view-supplier-risk` / `data-page-key="supplier-risk"`；导航 leaf id `supplier-risk` 的 `data-view-target` 由 `real-placeholder` 映射为 `supplier-risk`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | B2 只读列表页（4 字段筛选 + **8 列** + `10条/页` 分页；默认 0 行空态「暂无数据」）+ B4「登记风险」弹窗（宽 Modal 720px，D-16 6 字段中等表单）；无详情/无更多/数据态行内动作未采集 |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收 PASS，2026-12-24） / `QA_PASSED`（本地静态 DEMO 原型，未提交；新 UI/DEMO 仍 `PROPOSED`，不代表真实业务 `VERIFIED`；§9.0–§9.9 已填写，§9.8 独立 QA PASS） |
 | 当前证据等级 | 原系统 4 字段筛选（风险类型 5/风险等级 3/处理状态 3 已采集）、8 列、按钮 搜索/重置/登记风险、空态「暂无数据」、分页 共 0 条、登记风险弹窗 6 字段 `VERIFIED`（仅打开/取消）；**数据态表格行与行内动作为 0 行（§7 明示不可见）；登记提交、处理动作、查询/分页交互、其他角色权限 `UNVERIFIED`**；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7/§9.9 更新；QA 独立验收并填写 §9.8/§9.9） |
 
 ## 9.1 原系统页面证据
 
@@ -117,23 +117,36 @@ window.SRM_R5_BATCH4B_DEMO['supplier-risk'] = Object.freeze({
 | `F-15` | 已观察空态；未观察 Loading/No-result/Error | 状态 | 定制空态 + `.skeleton-table`/`.no-result`/`.state-error` | 只替换数据区 | 保留空态 + 设计补充 | 覆盖 | 空态 `VERIFIED` / 其余 `UNVERIFIED` |
 | `F-16` | 顶部多页签「风险管理」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 空态/示例行切换/登记弹窗/状态 | `design/pages/screenshots/r5-batch4b/supplier-risk-*.png` | `#view-supplier-risk` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认态（桌面 · 0 行空态） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-risk-1440x1000.png` | `#view-supplier-risk` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动 · 0 行空态） | 390×844 | `design/pages/screenshots/r5-batch4b/supplier-risk-390x844.png` | `#view-supplier-risk` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · DEMO 示例行（12 条 2 页） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-risk-sample-rows-1440x1000.png` | `#view-supplier-risk` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 登记风险 Modal（6 字段 / 720px） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-risk-register-1440x1000.png` | `#view-supplier-risk` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 4B 五页验收 **324/324 PASS**（每视口 108 项：1440×1000 / 1024×900 / 390×844；其中 supplier-classify 21、supplier-evaluation 33、supplier-risk 18、supplier-exit 19、supplier-portal-change 17）；同轮回归 **180/180 PASS**（每视口 60 项：Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + Batch 1 首页/消息（含 `#confirm-modal` 隔离）+ foundation/design-demo + Batch 3 7 页（含 system-file「打开」标签、base-price 空态重进重置）+ Batch 4A 5 页（含 7-Tab 详情、联系人/资质空态切换与重进重置）+ 剩余真实占位（procurement-req））。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：默认空态、DEMO 切换示例行、4 字段筛选/重置、8 列可达、登记 3 必填 + 0/1000/0/500、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：操作列仅 `—`、风险描述 2 行截断 + title、Tag 文字+圆点+颜色 |
+| `T-01` | 导航/筛选/列可达/空态/DEMO 切换/弹窗或抽屉交互/校验/重进空态/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO；三视口无溢出 | 4 字段筛选（供应商 / 风险类型 5 / 风险等级 3 / 处理状态 3 原样）；8 列全可达（容器滚动 + sticky 操作列），风险描述与处理措施 2 行截断（`r5a-clamp-2` + title）、操作列仅 `—` 占位（无按钮）；**默认 0 行空态**（8 表头 +「暂无数据」+「登记风险」+ 共 0 条 + 1/1 禁用）；DEMO 切换 12 条 2 页：风险等级 Tag 高 danger/中 warning/低 success、处理状态 Tag 待处理 warning/处理中 info/已关闭 neutral（文字+圆点+颜色），待处理行处理措施 `-`；登记风险 Modal 720px 3 组 6 字段 3 必填（供应商/风险类型/风险等级，发现时间 date 不预填，描述 0/1000、备注 0/500 计数）；空提交报 3 项并聚焦、有效提交仅关闭 + Toast；筛选 quality/high/pending → 3/3/4 条；离开重进恢复空态。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Modal/Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：操作列仅 —、风险描述/处理措施 2 行截断 + title、三组 Tag 候选配色、8 列全可达、登记 3 必填、重进空态 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：**默认 0 行空态 +「暂无数据」+「登记风险」+ 共 0 条分页**、示例行后 **8 列**全部可达（发现时间/处理措施/处理状态不得丢失）、4 字段筛选（5/3/3 项原样）、操作列仅 `—` 占位（无编造按钮）、登记 6 字段 Modal 720px（3 必填 + 0/1000 + 0/500）、状态词仅证据内、无真实供应商/风险描述 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1「风险管理」/`data-perm="sup:risk:list"`/`.page-head`；4 字段筛选（供应商 全部+3 示例、风险类型 全部+5 项原样、风险等级 全部+3、处理状态 全部+3）+ 查询/重置/Enter/No-result＋重置；8 列（无 ID）全部可达（容器滚动 + sticky 操作列），操作列仅 `—` + `title="数据态操作未采集（UNVERIFIED）"`、无按钮；风险描述/处理措施 2 行截断（`r5a-clamp-2` + `title`、`-webkit-line-clamp:2`），待处理行处理措施 `-`；默认 0 行空态（8 表头 +「暂无数据」+「登记风险」+ 共 0 条 + 第 1/1 页禁用）；DEMO 切换 12 条 2 页；风险等级 Tag：高风险 danger / 中风险 warning / 低风险 success；处理状态 Tag：待处理 warning / 处理中 info / 已关闭 neutral（文字+圆点+颜色）；风险类型 Tag 覆盖 5 类；筛选 供应商 s1=3、质量风险=3、高风险=3、待处理=4、组合无结果与重置；登记风险 720px 宽 Modal 3 分组 6 字段 3 必填（供应商/风险类型/风险等级；发现时间 date 不预填；风险描述 0/1000、备注 0/500），空提交错误摘要/`aria-invalid`/首错聚焦、有效提交仅关闭 + Toast 不写表格、取消/Esc/遮罩/焦点陷阱/焦点返回/滚动锁正常；页头与空态主操作打开同一 `#risk-modal`；离开重进恢复 0 行空态 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列/筛选项/字段/选项文案与 R2 V2 证据及 §9.4 一致；`data-perm` 仅作元数据保留、不隐藏入口（D-14）；操作列仅 `—` 不编造处理/编辑/删除入口；风险等级/处理状态仅证据内词表；写入类仅 Toast 或本地 DEMO；未验证项保持 `UNVERIFIED` |
+| 交互与可访问性 | `PASS` | 筛选/查询/重置/Enter/No-result、分页/页码/`aria-current`；空态↔示例行切换；Modal 焦点陷阱/Esc/遮罩/焦点返回/滚动锁；风险描述/处理措施完整文本由 `title` 提供；独立 `#r5a-confirm-modal` 与消息页 `#confirm-modal`、用户页互不串文案/动作；键盘 focus-visible 环、计数 `aria-live`、表格 `caption`、状态不单靠颜色（Tag 文本 + 圆点）、`prefers-reduced-motion` 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；8 列宽表仅在容器内滚动、操作列 sticky；720px Modal 在桌面按设定宽度、在 390 为 366px 居中且无溢出；Logo 170×24；本地 86 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 已确认基线 + R5 Batch 4B 设计；本页 §9.6 引用的 4 张 `r5-batch4b/supplier-risk-*.png` 全部存在且为 DEMO 数据；22 张 r5-batch4b 截图均为 DEMO，本轮无视觉变更未重拍；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实供应商/风险描述/处理措施/处理人；全部为示例供应商、示例风险描述/处理措施等中性 DEMO；本页 data 模块为 IIFE 深度冻结、全部 `demo:true` 中性、与 Batch1/2.1/2A/2B/3/4A 分离；无 fetch/XHR/WebSocket/localStorage/sessionStorage/document.cookie/innerHTML/eval；无外部 URL/CDN/字体/库；无真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 84/84 通过（主套件 81 + 专项补充 3，三视口）；Batch 4B 五页独立验收合计 643/643 通过（1440×1000 215、1024×900 214、390×844 214），0 失败；同轮回归 129/129 通过（Batch 4A 5 页、Batch 3 7 页、Batch 2A 8 页、Batch 2B 8 页、Batch 2.1 用户页、消息确认、foundation/design-demo、剩余真实占位）；工具 Python Playwright + Microsoft Edge headless（`channel=msedge`，`file://`）；日期 2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 首轮与复验均 0 缺陷；无未关闭问题 |
 
 ## 9.9 当前证据等级与签核
 
@@ -141,6 +154,7 @@ window.SRM_R5_BATCH4B_DEMO['supplier-risk'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表空态/列/筛选/登记弹窗结构）；数据态 `UNVERIFIED` | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
-| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/supplier-risk.js` + `prototype/data/r5-batch4b/supplier-risk-demo.js` + 共享 `r5-list-engine.js`（Batch 4B E1–E9 扩展）/ `r5-batch4b.css`；自测 324/324 PASS（见 §9.7）；独立 QA 643/643 通过（本页 84/84），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；数据态表格行样式与行内操作（DEMO 仅 `—`）、风险等级/类型/处理状态 Tag 配色、风险描述/处理措施长度与截断、发现时间默认值、供应商 91 项真实选项、查询/分页/提交结果、是否提供处理/编辑入口、其他角色权限等未验证项保持 `UNVERIFIED` |
+| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | PM 审核 `TBD`（QA 已独立 PASS，待 PM 本地提交；不越权代签） |

@@ -1,7 +1,7 @@
 # 页面级交付记录 · `supplier-classify`（供应商管理 / 分类分级）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 4B（供应商管理第二批）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实供应商名称/人员/调整原因等数据值（DEMO 全中性）；不调用真实 API、不执行真实调整/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写，独立 QA PASS）**；新 UI/本地静态 DEMO 原型仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/supplier/classify` · `supplier/classify/index` · `sup:classify:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「供应商管理 > 分类分级」→ `data-view="supplier-classify"` / `#view-supplier-classify` / `data-page-key="supplier-classify"`；导航 leaf id `supplier-classify` 的 `data-view-target` 由 `real-placeholder` 映射为 `supplier-classify`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | B2 只读流水列表页（2 字段筛选 + **7 列** + `10条/页` 分页；**无操作列/无行内动作**）+ B4「分类分级调整」弹窗（宽 Modal 800px，D-16 10 字段中等表单：`3 组「当前 X」只读对照 + radio + 原因`） |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收 PASS，2026-12-24） / `QA_PASSED`（本地静态 DEMO 原型，未提交；新 UI/DEMO 仍 `PROPOSED`，不代表真实业务 `VERIFIED`；§9.0–§9.9 已填写，§9.8 独立 QA PASS） |
 | 当前证据等级 | 原系统 2 字段筛选（调整类型 5 项已采集）、7 列（无操作列）、按钮 搜索/重置/分类分级调整、空态「暂无数据」、分页 共 0 条、分类分级调整弹窗 10 字段/只读对照/radio/placeholder `VERIFIED`（仅打开/取消）；**数据态与行内动作无证据（0 行）；当前 X 联动、提交/拒绝、筛选/分页交互、其他角色权限 `UNVERIFIED`**；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7/§9.9 更新；QA 独立验收并填写 §9.8/§9.9） |
 
 ## 9.1 原系统页面证据
 
@@ -116,23 +116,37 @@ window.SRM_R5_BATCH4B_DEMO['supplier-classify'] = Object.freeze({
 | `F-14` | 已观察空态；未观察 Loading/No-result/Error | 状态 | 定制空态 + `.skeleton-table`/`.no-result`/`.state-error` | 只替换数据区 | 保留空态 + 设计补充 | 覆盖 | 空态 `VERIFIED` / 其余 `UNVERIFIED` |
 | `F-15` | 顶部多页签「分类分级」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 空态/示例行切换/调整弹窗/状态 | `design/pages/screenshots/r5-batch4b/supplier-classify-*.png` | `#view-supplier-classify` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认态（桌面 · 0 行空态） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-classify-1440x1000.png` | `#view-supplier-classify` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动 · 0 行空态） | 390×844 | `design/pages/screenshots/r5-batch4b/supplier-classify-390x844.png` | `#view-supplier-classify` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · DEMO 示例行（12 条 2 页） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-classify-sample-rows-1440x1000.png` | `#view-supplier-classify` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 调整前/调整后差异列 | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-classify-diff-1440x1000.png` | `#view-supplier-classify` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 分类分级调整 Modal（选中供应商后的只读当前值） | 1440×1000 | `design/pages/screenshots/r5-batch4b/supplier-classify-adjust-dialog-1440x1000.png` | `#view-supplier-classify` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 4B 五页验收 **324/324 PASS**（每视口 108 项：1440×1000 / 1024×900 / 390×844；其中 supplier-classify 21、supplier-evaluation 33、supplier-risk 18、supplier-exit 19、supplier-portal-change 17）；同轮回归 **180/180 PASS**（每视口 60 项：Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + Batch 1 首页/消息（含 `#confirm-modal` 隔离）+ foundation/design-demo + Batch 3 7 页（含 system-file「打开」标签、base-price 空态重进重置）+ Batch 4A 5 页（含 7-Tab 详情、联系人/资质空态切换与重进重置）+ 剩余真实占位（procurement-req））。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：默认 0 行空态、DEMO 切换示例行、2 字段筛选/重置、7 列可达、分类分级调整 1 必填 + 当前 X 联动、分页、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：无操作列/无行内动作、7 列全可达（调整时间不裁切）、只读对照非 input |
+| `T-01` | 导航/筛选/列可达/空态/DEMO 切换/弹窗或抽屉交互/校验/重进空态/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO；三视口无溢出 | 2 字段筛选（供应商 / 调整类型 5 项原样）；7 列（无 ID、无操作列）全可达（容器滚动，调整前 muted / 调整后 success + aria-hidden `→` 装饰）；**默认 0 行空态**（7 表头保留 +「暂无数据」+ 说明 +「分类分级调整」主按钮 + 共 0 条 + 第 1/1 页·10 条/页 禁用）；DEMO 切换 12 条 2 页（第 1 页 10 行），行内无任何按钮/无详情/无更多；分类分级调整 Modal 800px 3 组 10 字段 1 必填（*供应商）：当前分类/当前等级/当前风险等级为只读文本（`[data-r5a-readonly]` SPAN、aria-readonly、非 input、无 tab 焦点），初始 `-`，选择供应商 s1/s2 DEMO 回填当前值（清空恢复 `-`，真实联动 UNVERIFIED）；重点/战略 radio 默认 否；调整原因 0/500 且 placeholder 保留「说明本次调整依据（仅变化的项会写入调整流水）」；空提交报 supplierId 并聚焦、有效提交仅关闭 + Toast；页头主按钮与空态主按钮打开同一 Dialog；筛选 s1/category→3 条；离开重进恢复空态。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Modal/Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：无操作列/无行内动作、7 列全可达（调整时间不裁切）、只读对照非 input、当前值 DEMO 联动、12 条 2 页、重进空态 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：**默认 0 行空态 +「暂无数据」+「分类分级调整」+ 共 0 条分页**、DEMO 切换后 **7 列**全部可达、**无操作列/无行内动作/无详情/无更多**、调整弹窗 10 字段（1 必填、三组只读当前对照、重点/战略 radio 是/否、原因 0/500 与 placeholder）、无真实供应商/原因 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1「分类分级」/`data-perm="sup:classify:list"`/`.page-head`；2 字段筛选（供应商 全部+3 示例、调整类型 全部+5 项原样）+ 查询/重置/Enter/No-result＋重置；7 列（无 ID、无操作列）全部可达（容器滚动，调整时间滚动到末尾不裁切），无行内按钮/详情/更多；默认 0 行空态（7 表头保留 + 图标 +「暂无数据」+ 说明 +「分类分级调整」+ 共 0 条 + 第 1/1 页·10 条/页禁用）；DEMO 切换 12 条示例行（2 页），调整类型 Tag 覆盖 5 类，调整前 muted / 调整后强调 + `aria-hidden` 的 `→` 差异视觉；筛选 供应商 s1=3、类型 分类=3、组合无结果与重置；页头主操作与空态主操作打开同一 `#classify-modal`；800px 宽 Modal 3 分组 10 字段 1 必填（`*供应商`；供应商分类/等级/风险等级 select + 三组「当前 X」只读 `SPAN[data-r5a-readonly][aria-readonly]`、非 input、无 tab 焦点、默认 `-`、选 s1 回填「示例分类 A / B 级 / 中风险」、清空恢复 `-`；重点/战略 radio 默认否；调整原因 0/500 且保留 placeholder「说明本次调整依据（仅变化的项会写入调整流水）」）；空提交错误摘要/`aria-invalid`/首错聚焦、有效提交仅关闭 + Toast 不写表格、取消/Esc/遮罩/焦点陷阱/焦点返回/滚动锁正常；离开重进恢复 0 行空态 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列/筛选项/字段/选项文案与 R2 V2 证据及 §9.4 一致；`data-perm` 仅作元数据保留、不隐藏入口（D-14）；无操作列/无行内动作与证据一致；当前对照联动与提交均为 DEMO 安全占位并显式标 `UNVERIFIED`；未验证项保持 `UNVERIFIED` |
+| 交互与可访问性 | `PASS` | 筛选/查询/重置/Enter/No-result、分页/页码/`aria-current`；空态↔示例行切换；Modal 焦点陷阱/Esc/遮罩/焦点返回/滚动锁；只读对照为文本非假 input、radio 使用 fieldset/legend；独立 `#r5a-confirm-modal` 与消息页 `#confirm-modal`、用户页互不串文案/动作；键盘 focus-visible 环、计数 `aria-live`、表格 `caption`、状态不单靠颜色、`prefers-reduced-motion` 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；7 列宽表仅在容器内滚动、调整时间可达不裁切；800px Modal 在桌面按设定宽度、在 390 为 366px 居中且无溢出；Logo 170×24；本地 86 个 `file://` 资源（Batch 4B 新增 11：`r5-batch4b.css` + 5 data + 5 page），无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 已确认基线 + R5 Batch 4B 设计；本页 §9.6 引用的 5 张 `r5-batch4b/supplier-classify-*.png` 全部存在且为 DEMO 数据；22 张 r5-batch4b 截图均为 DEMO，本轮无视觉变更未重拍；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实供应商/调整原因/调整人；全部为示例供应商、示例类型、示例原因等中性 DEMO；本页 data 模块为 IIFE 深度冻结、全部 `demo:true` 中性、与 Batch1/2.1/2A/2B/3/4A 分离；无 fetch/XHR/WebSocket/localStorage/sessionStorage/document.cookie/innerHTML/eval；无外部 URL/CDN/字体/库；无真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 90/90 通过（主套件 87 + 专项补充 3，三视口）；Batch 4B 五页独立验收合计 643/643 通过（1440×1000 215、1024×900 214、390×844 214），0 失败；同轮回归 129/129 通过（Batch 4A 5 页含 7-Tab Drawer、Batch 3 7 页含 system-file「打开」与 base-price 重进空态、Batch 2A 8 页、Batch 2B 8 页、Batch 2.1 用户页、消息确认、foundation/design-demo、剩余真实占位）；工具 Python Playwright + Microsoft Edge headless（`channel=msedge`，`file://`）；日期 2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 首轮与复验均 0 缺陷；无未关闭问题 |
 
 ## 9.9 当前证据等级与签核
 
@@ -140,6 +154,7 @@ window.SRM_R5_BATCH4B_DEMO['supplier-classify'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表空态/7 列/筛选/调整弹窗结构）；数据态 `UNVERIFIED` | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
-| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/supplier-classify.js` + `prototype/data/r5-batch4b/supplier-classify-demo.js` + 共享 `r5-list-engine.js`（Batch 4B E1–E9 扩展）/ `r5-batch4b.css`；自测 324/324 PASS（见 §9.7）；独立 QA 643/643 通过（本页 90/90），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；数据态表格行样式与行内动作（0 行/无操作列）、调整类型 Tag 配色、当前值与供应商联动及取值来源、分类/等级/风险真实选项、「仅变化的项写入调整流水」规则、调整人/时间取值、查询/分页/提交结果、其他角色权限等未验证项保持 `UNVERIFIED` |
+| PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | PM 审核 `TBD`（QA 已独立 PASS，待 PM 本地提交；不越权代签） |
