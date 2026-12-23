@@ -1,0 +1,507 @@
+/* ==========================================================================
+   MING SRM · R5 Batch 2A page styles (PROPOSED · DEMO only)
+   --------------------------------------------------------------------------
+   Shared list-engine layout for the 8 Batch 2A pages. Reuses tokens.css and
+   foundation/patterns classes; no new brand colors, no external assets.
+   Loaded after r5.css and patterns.css.
+   ========================================================================== */
+
+.r5a-filter-card {
+  margin-bottom: 16px;
+}
+
+.r5a-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 12px 16px;
+  align-items: end;
+}
+
+.r5a-filter-grid .r5a-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 1px;
+}
+
+.r5a-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.r5a-state-link {
+  font-size: var(--font-size-xs);
+}
+
+/* Hidden attribute must win over component display rules. */
+.r5a-state-block[hidden],
+.r5a-table-scroll[hidden],
+.r5a-pagination[hidden],
+.r5a-more-menu[hidden],
+.r5a-tree-children[hidden] {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Wide tables · sticky action column + container scroll
+   -------------------------------------------------------------------------- */
+.r5a-table-scroll {
+  position: relative;
+  margin-top: 2px;
+}
+
+.r5a-table {
+  min-width: 680px;
+}
+
+.r5a-table th.is-actions,
+.r5a-table td.is-actions {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  white-space: nowrap;
+  background: #ffffff;
+  box-shadow: -8px 0 10px -10px rgba(16, 38, 60, 0.28);
+}
+
+.r5a-table th.is-actions {
+  background: #f7f9fc;
+  z-index: 2;
+}
+
+.r5a-table tbody tr:hover td.is-actions {
+  background: #fafcff;
+}
+
+.r5a-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 10px;
+  white-space: nowrap;
+}
+
+.r5a-cell-id {
+  color: var(--color-muted);
+  font-family: var(--font-numeric);
+  width: 48px;
+}
+
+.r5a-mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.r5a-num {
+  text-align: right;
+  font-family: var(--font-numeric);
+}
+
+.r5a-nowrap {
+  white-space: nowrap;
+}
+
+.r5a-ellipsis {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  text-align: left;
+  cursor: pointer;
+}
+
+.code-link:hover {
+  text-decoration: underline;
+}
+
+.r5a-link-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.r5a-link-title:hover {
+  text-decoration: underline;
+}
+
+.r5a-pagination-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.r5a-page-size {
+  width: auto;
+  min-width: 96px;
+  height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: var(--font-size-xs);
+}
+
+/* --------------------------------------------------------------------------
+   More menu (base-company / base-group)
+   -------------------------------------------------------------------------- */
+.r5a-more-menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 140px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  box-shadow: var(--shadow-lg);
+}
+
+.r5a-more-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.r5a-more-item:hover,
+.r5a-more-item:focus-visible {
+  background: var(--color-primary-soft);
+}
+
+.r5a-more-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.r5a-more-item--danger {
+  color: var(--color-danger-text);
+}
+
+.r5a-more-item--danger:hover {
+  background: var(--color-danger-soft);
+}
+
+.r5a-more-sep {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--color-border);
+}
+
+/* --------------------------------------------------------------------------
+   Create modal form
+   -------------------------------------------------------------------------- */
+.r5a-create-modal .modal-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
+.r5a-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.r5a-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--color-border);
+}
+
+.r5a-form-section:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.r5a-form-group-title {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.r5a-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.r5a-form-grid--single {
+  grid-template-columns: 1fr;
+}
+
+.r5a-field--full {
+  grid-column: 1 / -1;
+}
+
+.r5a-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.r5a-legend {
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  min-height: var(--layout-control-h);
+}
+
+.r5a-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.r5a-radio input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+}
+
+.r5a-field.is-error .input,
+.r5a-field.is-error .select-shell .select {
+  border-color: var(--color-danger);
+}
+
+.r5a-textarea-lg {
+  min-height: 180px;
+  resize: vertical;
+}
+
+.r5a-counter {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-family: var(--font-numeric);
+  font-size: var(--font-size-2xs);
+  text-align: right;
+}
+
+.r5a-select-multi {
+  height: auto;
+  min-height: 104px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Permission tree (system-role)
+   -------------------------------------------------------------------------- */
+.r5a-tree-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.r5a-tree-count {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-family: var(--font-numeric);
+  font-size: var(--font-size-xs);
+}
+
+.r5a-tree {
+  max-height: 240px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #fbfcfe;
+}
+
+.r5a-tree-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.r5a-tree-list .r5a-tree-list {
+  padding-left: 20px;
+}
+
+.r5a-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+}
+
+.r5a-tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.r5a-tree-toggle:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.r5a-tree-spacer {
+  display: inline-block;
+  width: 22px;
+  flex: none;
+}
+
+.r5a-tree-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.r5a-tree-label input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--color-primary);
+}
+
+.r5a-tree-toggle:focus-visible,
+.r5a-tree-label input:focus-visible,
+.code-link:focus-visible,
+.r5a-link-title:focus-visible,
+.r5a-more-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* --------------------------------------------------------------------------
+   Read-only value dialog (system-config)
+   -------------------------------------------------------------------------- */
+.r5a-value-text {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #f7f9fc;
+  color: var(--color-text-strong);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-normal);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* --------------------------------------------------------------------------
+   Detail drawer (base-company / base-group)
+   -------------------------------------------------------------------------- */
+.r5a-drawer .drawer-panel {
+  width: min(480px, 100vw);
+}
+
+.r5a-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.r5a-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.r5a-detail-label {
+  color: var(--color-muted);
+  font-size: var(--font-size-2xs);
+}
+
+.r5a-detail-value {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-sm);
+  word-break: break-word;
+}
+
+.r5a-detail-notice {
+  margin-top: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .r5a-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .r5a-filter-grid .r5a-filter-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .r5a-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .r5a-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .r5a-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .r5a-ellipsis {
+    max-width: 150px;
+  }
+
+  .r5a-pagination-wrap {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r5a-more-menu,
+  .r5a-tree-toggle,
+  .r5a-more-item {
+    transition: none;
+  }
+}

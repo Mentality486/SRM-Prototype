@@ -11,11 +11,30 @@
   <link rel="stylesheet" href="styles/dashboard.css">
   <link rel="stylesheet" href="styles/patterns.css">
   <link rel="stylesheet" href="styles/r5.css">
+  <link rel="stylesheet" href="styles/r5-batch2a.css">
   <script src="./data/dashboard-demo.js" defer></script>
   <script src="./data/component-demo.js" defer></script>
   <script src="./data/navigation-real.js" defer></script>
   <script src="./data/r5-batch1-demo.js" defer></script>
   <script src="./data/r5-batch2-demo.js" defer></script>
+  <!-- R5 Batch 2A shared engine, per-page demo data and page modules (before app.js) -->
+  <script src="./pages/r5-list-engine.js" defer></script>
+  <script src="./data/r5-batch2a/system-role-demo.js" defer></script>
+  <script src="./data/r5-batch2a/system-post-demo.js" defer></script>
+  <script src="./data/r5-batch2a/system-dict-demo.js" defer></script>
+  <script src="./data/r5-batch2a/system-config-demo.js" defer></script>
+  <script src="./data/r5-batch2a/system-notice-demo.js" defer></script>
+  <script src="./data/r5-batch2a/system-coderule-demo.js" defer></script>
+  <script src="./data/r5-batch2a/base-company-demo.js" defer></script>
+  <script src="./data/r5-batch2a/base-group-demo.js" defer></script>
+  <script src="./pages/system-role.js" defer></script>
+  <script src="./pages/system-post.js" defer></script>
+  <script src="./pages/system-dict.js" defer></script>
+  <script src="./pages/system-config.js" defer></script>
+  <script src="./pages/system-notice.js" defer></script>
+  <script src="./pages/system-coderule.js" defer></script>
+  <script src="./pages/base-company.js" defer></script>
+  <script src="./pages/base-group.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -1442,6 +1461,16 @@
               </div>
             </div>
           </div>
+
+          <!-- ====================== VIEW: R5 BATCH 2A (8 pages · DEMO containers) ====================== -->
+          <div class="view" data-view="system-role" id="view-system-role" data-page-key="system-role" data-demo-view="true" hidden></div>
+          <div class="view" data-view="system-post" id="view-system-post" data-page-key="system-post" data-demo-view="true" hidden></div>
+          <div class="view" data-view="system-dict" id="view-system-dict" data-page-key="system-dict" data-demo-view="true" hidden></div>
+          <div class="view" data-view="system-config" id="view-system-config" data-page-key="system-config" data-demo-view="true" hidden></div>
+          <div class="view" data-view="system-notice" id="view-system-notice" data-page-key="system-notice" data-demo-view="true" hidden></div>
+          <div class="view" data-view="system-coderule" id="view-system-coderule" data-page-key="system-coderule" data-demo-view="true" hidden></div>
+          <div class="view" data-view="base-company" id="view-base-company" data-page-key="base-company" data-demo-view="true" hidden></div>
+          <div class="view" data-view="base-group" id="view-base-group" data-page-key="base-group" data-demo-view="true" hidden></div>
 
           <!-- ====================== VIEW: REAL PLACEHOLDER ====================== -->
           <div class="view" data-view="real-placeholder" id="view-real-placeholder" data-page-key="real-placeholder" hidden>

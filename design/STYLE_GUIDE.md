@@ -1043,3 +1043,7 @@ Owner 在 R4→R5 gate 中正式确认 R4 最终基线并批准进入 R5（Batch
 - Batch 1 设计受 R4 §2.1（真实 46 页 IA）、§2.6（首页）、§4（P0 组件）与上方 Owner 确认记录约束；统一查询/重置（D-01）、移除多页签（D-02）、保留权限标识不隐藏（D-14）、停用/启用正常渲染（D-18）。
 - 其余 44 个真实页面在 R5 中仅保留真实 IA 的「尚未重构（UNVERIFIED）」占位设计说明，不提前实现真实页面；Wave 2 `#view-dashboard` DEMO 仅保留在独立设计演示区（`data-view="design-demo"`），不进入业务导航。
 - R5 Batch 2.1（逐页交付第一页）：[design/pages/system-user.md](./pages/system-user.md) — 系统管理 / 用户管理（`system-user`；部门树面板截图证据处理、8 列表格、宽 Modal 新增表单 11 字段、编辑/重置密码/删除安全占位、`window.SRM_R5_BATCH2_DEMO` 数据契约）。
+
+### R5 Batch 2A 页面索引（2026-12-23）
+
+- 系统管理 / 基础档案标准列表批（8 页，Designer 只填 §9.0–§9.5，§9.6–§9.9 待 Prototyper/QA）：[system-role.md](./pages/system-role.md)（角色管理；菜单权限复选树、无条数下拉）、[system-post.md](./pages/system-post.md)（岗位管理；无筛选/无分页、6 列无 ID）、[system-dict.md](./pages/system-dict.md)（字典管理；字典类型链接占位）、[system-config.md](./pages/system-config.md)（参数设置；只读「参数值」dialog）、[system-notice.md](./pages/system-notice.md)（通知公告；类型/状态标签与发布/关闭映射说明）、[system-coderule.md](./pages/system-coderule.md)（编码规则；9 列宽表、试取号安全占位）、[base-company.md](./pages/base-company.md)（公司管理；11 列 + 详情 Drawer + 更多停用/删除）、[base-group.md](./pages/base-group.md)（采购组；4 字段筛选 + 10 列 + 详情 Drawer + 更多停用/删除）。共享引擎建议（PROPOSED，Prototyper lead 维护；独立 `data-r5a-*` 命名空间）：`prototype/pages/r5-list-engine.js` + `prototype/styles/r5-batch2a.css`，各页独立 `prototype/pages/<pageKey>.js` 与 `prototype/data/r5-batch2a/<pageKey>-demo.js`，并行实现无共享文件冲突；共享确认弹窗 `#r5a-confirm-modal` 引擎自有。

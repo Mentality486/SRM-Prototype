@@ -82,6 +82,13 @@
       : !!(el.ownerDocument && el.ownerDocument.documentElement.contains(el));
   }
 
+  function r5aDispatchClosed(name, target) {
+    if (typeof window.CustomEvent !== 'function') return;
+    document.dispatchEvent(new window.CustomEvent(name, {
+      detail: { id: target && target.id ? target.id : '' }
+    }));
+  }
+
   function isFocusable(el) {
     if (!el || el.hidden || el.disabled) return false;
     if (el.getAttribute('aria-hidden') === 'true') return false;
@@ -278,6 +285,7 @@
     if (target.id === 'confirm-modal') {
       r5SetConfirmContent('');
     }
+    r5aDispatchClosed('r5a:modal-closed', target);
 
     var restoreFocus = !options || options.restoreFocus !== false;
     if (restoreFocus && opener && typeof opener.focus === 'function' && isConnected(opener)) {
@@ -391,6 +399,7 @@
     target.dataset.open = 'false';
     target.hidden = true;
     syncDrawerTriggerState(target);
+    r5aDispatchClosed('r5a:drawer-closed', target);
 
     var restoreFocus = !options || options.restoreFocus !== false;
     if (restoreFocus && opener && typeof opener.focus === 'function' && isConnected(opener)) {
@@ -1889,7 +1898,13 @@
     btn.setAttribute('data-route', item.route);
     btn.setAttribute('data-perm', item.perm || '');
     btn.setAttribute('data-placeholder-title', item.label);
-    btn.setAttribute('data-view-target', item.pageKey === 'dashboard-index' ? 'dashboard-real' : (item.pageKey === 'message-index' ? 'message-real' : (item.pageKey === 'system-user' ? 'system-user' : 'real-placeholder')));
+    var r5aEngine = window.SRM_R5ListEngine;
+    var viewTarget = 'real-placeholder';
+    if (item.pageKey === 'dashboard-index') viewTarget = 'dashboard-real';
+    else if (item.pageKey === 'message-index') viewTarget = 'message-real';
+    else if (item.pageKey === 'system-user') viewTarget = 'system-user';
+    else if (r5aEngine && r5aEngine.has(item.pageKey)) viewTarget = item.pageKey;
+    btn.setAttribute('data-view-target', viewTarget);
     btn.appendChild(r5Icon(item.icon, 'icon'));
     var label = r5El('span', 'nav-label');
     label.textContent = item.label;
@@ -3233,6 +3248,16 @@
       r5RenderSystemUser();
       return;
     }
+    if (window.SRM_R5ListEngine && window.SRM_R5ListEngine.has(target)) {
+      var r5aConfig = window.SRM_R5ListEngine.getConfig(target);
+      setActiveNav(sourceNav || document.querySelector('[data-nav][data-view-target="' + target + '"]'));
+      if (r5aConfig && r5aConfig.breadcrumb) {
+        updateBreadcrumb(r5aConfig.breadcrumb[0], r5aConfig.breadcrumb[1]);
+      }
+      setView(target);
+      window.SRM_R5ListEngine.mount(target);
+      return;
+    }
     if (target === 'design-demo') {
       setActiveNav(sourceNav || document.querySelector('[data-nav][data-view-target="design-demo"]'));
       updateBreadcrumb('设计系统', '设计演示(DEMO)');
@@ -3425,6 +3450,8 @@
     var form = event.target;
     if (!form || form.tagName !== 'FORM') return;
     event.preventDefault();
+    // R5 Batch 2A forms are handled by prototype/pages/r5-list-engine.js.
+    if (form.hasAttribute('data-r5a-form') || form.hasAttribute('data-r5a-filter') || form.hasAttribute('data-r5a-jump-form')) return;
     if (form.id === 'user-form') {
       r5HandleUserFormSubmit(form);
       return;
@@ -3507,6 +3534,16 @@
 
     syncSidebarA11y();
   }
+
+  // Shared overlay/toast controller used by R5 Batch 2A page modules.
+  window.SRM_R5UI = {
+    openModal: openModal,
+    closeModal: closeModal,
+    openDrawer: openDrawer,
+    closeDrawer: closeDrawer,
+    showToast: showToast,
+    syncScrollLock: syncScrollLock
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
