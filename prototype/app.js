@@ -1640,7 +1640,7 @@
   }
 
   function renderDashboard() {
-    var view = document.getElementById('view-dashboard');
+    var view = document.getElementById('view-design-demo');
     if (!view) return;
     var fallback = view.querySelector('[data-dashboard-fallback]');
     var content = view.querySelector('[data-dashboard-content]');
@@ -1753,6 +1753,8 @@
         var labelNode = nav.querySelector('.nav-label');
         var label = labelNode ? labelNode.textContent.trim() : '示例模块';
         showToast('示例演示：已切换到' + label + '占位视图（UNVERIFIED）');
+      } else {
+        showToast('示例演示：目标页面 ' + navId + ' 未找到（UNVERIFIED）');
       }
       return true;
     }
@@ -1765,6 +1767,639 @@
       return true;
     }
     return false;
+  }
+
+  /* ------------------------------------------------------------------------
+     R5 Batch 1 · real IA shell, dashboard-real and message-real
+     ------------------------------------------------------------------------ */
+  function r5El(tag, className) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    return node;
+  }
+
+  function r5Icon(symbolId, className) {
+    var safe = typeof symbolId === 'string' && /^i-[a-z0-9-]+$/.test(symbolId) ? symbolId : 'i-grid';
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', className || 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#' + safe);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function r5DemoData() {
+    var data = window.SRM_R5_BATCH1_DEMO;
+    if (!data || typeof data !== 'object' || !data.meta || data.meta.isDemo !== true || !data.home || !data.messages) {
+      return null;
+    }
+    return data;
+  }
+
+  function r5Navigation() {
+    var nav = window.SRM_NAVIGATION_REAL;
+    if (!nav || typeof nav !== 'object' || !Array.isArray(nav.groups)) return null;
+    return nav;
+  }
+
+  function r5FlattenPages(nav) {
+    var pages = [];
+    if (!nav) return pages;
+    nav.groups.forEach(function (group) {
+      (group.items || []).forEach(function (item) {
+        pages.push(Object.assign({}, item, { group: group.label, subgroup: '' }));
+      });
+      (group.subGroups || []).forEach(function (sub) {
+        (sub.items || []).forEach(function (item) {
+          pages.push(Object.assign({}, item, { group: group.label, subgroup: sub.label }));
+        });
+      });
+    });
+    return pages;
+  }
+
+  function r5PageByKey(pageKey) {
+    var pages = r5FlattenPages(r5Navigation());
+    for (var i = 0; i < pages.length; i++) {
+      if (pages[i].pageKey === pageKey) return pages[i];
+    }
+    return null;
+  }
+
+  function r5MessageRecords() {
+    var data = r5DemoData();
+    if (!data || !Array.isArray(data.messages.records)) return null;
+    return data.messages.records.map(function (record) {
+      return Object.assign({}, record);
+    });
+  }
+
+  function r5UnreadCount(records) {
+    return (records || []).filter(function (r) { return r.status === 'unread'; }).length;
+  }
+
+  var r5State = {
+    messages: null,
+    filter: { messageType: '', readState: '' },
+    page: 1,
+    messageMode: 'list'
+  };
+
+  function r5Greeting() {
+    var hour = new Date().getHours();
+    if (hour < 6) return '夜深了，管理员（占位）';
+    if (hour < 12) return '早上好，管理员（占位）';
+    if (hour < 14) return '中午好，管理员（占位）';
+    if (hour < 18) return '下午好，管理员（占位）';
+    return '晚上好，管理员（占位）';
+  }
+
+  function r5SyncUnreadUI() {
+    var count = r5UnreadCount(r5State.messages || []);
+    var badge = document.querySelector('[data-unread-count]');
+    var bell = document.querySelector('[data-action="go-messages"]');
+    var text = document.querySelector('[data-r5-unread-text]');
+    if (badge) {
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    }
+    if (bell) bell.setAttribute('aria-label', '消息，未读 ' + count + ' 条（DEMO）');
+    if (text) text.textContent = '未读 ' + count + '（DEMO）';
+    var markBtn = document.querySelector('[data-r5-action="mark-all-read"]');
+    if (markBtn) markBtn.disabled = count === 0;
+  }
+
+  function r5AddMenuItem(parent, item, group, subgroup) {
+    var btn = r5El('button', 'nav-item');
+    btn.type = 'button';
+    btn.setAttribute('data-nav', '');
+    btn.setAttribute('data-nav-id', item.pageKey);
+    btn.setAttribute('data-page-key', item.pageKey);
+    btn.setAttribute('data-nav-group', group);
+    if (subgroup) btn.setAttribute('data-nav-subgroup', subgroup);
+    btn.setAttribute('data-route', item.route);
+    btn.setAttribute('data-perm', item.perm || '');
+    btn.setAttribute('data-placeholder-title', item.label);
+    btn.setAttribute('data-view-target', item.pageKey === 'dashboard-index' ? 'dashboard-real' : (item.pageKey === 'message-index' ? 'message-real' : 'real-placeholder'));
+    btn.appendChild(r5Icon(item.icon, 'icon'));
+    var label = r5El('span', 'nav-label');
+    label.textContent = item.label;
+    btn.appendChild(label);
+    parent.appendChild(btn);
+  }
+
+  function r5AddGroup(parent, id, label, order, meta) {
+    var wrap = r5El('div', 'nav-group');
+    wrap.setAttribute('data-nav-group-id', id);
+    var head = r5El('div', 'nav-group-title');
+    var title = r5El('span', 'nav-group-label');
+    title.textContent = label;
+    head.appendChild(title);
+    var metaEl = r5El('span', 'nav-meta');
+    metaEl.textContent = meta || 'REAL';
+    head.appendChild(metaEl);
+    wrap.appendChild(head);
+    parent.appendChild(wrap);
+    return wrap;
+  }
+
+  function r5SortedGroupEntries(group) {
+    var entries = [];
+    (group.items || []).forEach(function (item, index) {
+      entries.push({
+        type: 'item',
+        order: typeof item.order === 'number' ? item.order : index,
+        index: entries.length,
+        item: item
+      });
+    });
+    (group.subGroups || []).forEach(function (sub, index) {
+      entries.push({
+        type: 'subgroup',
+        order: typeof sub.order === 'number' ? sub.order : index,
+        index: entries.length,
+        sub: sub
+      });
+    });
+    entries.sort(function (a, b) {
+      if (a.order !== b.order) return a.order - b.order;
+      return a.index - b.index;
+    });
+    return entries;
+  }
+
+  function r5RenderNavigation() {
+    var navRoot = document.getElementById('real-nav');
+    var designRoot = document.getElementById('design-nav');
+    var nav = r5Navigation();
+    if (!navRoot || !nav) return;
+    navRoot.textContent = '';
+    if (designRoot) designRoot.textContent = '';
+
+    var designGroup = r5AddGroup(designRoot || navRoot, 'design-system', '设计系统', 0, 'PROPOSED');
+    var foundation = r5El('button', 'nav-item');
+    foundation.type = 'button';
+    foundation.setAttribute('data-nav', '');
+    foundation.setAttribute('data-nav-id', 'foundation');
+    foundation.setAttribute('data-nav-group', '设计系统');
+    foundation.setAttribute('data-view-target', 'foundation');
+    foundation.appendChild(r5Icon('i-grid', 'icon'));
+    var foundationLabel = r5El('span', 'nav-label');
+    foundationLabel.textContent = '设计基础';
+    foundation.appendChild(foundationLabel);
+    designGroup.appendChild(foundation);
+    var designDemo = r5El('button', 'nav-item');
+    designDemo.type = 'button';
+    designDemo.setAttribute('data-nav', '');
+    designDemo.setAttribute('data-nav-id', 'design-demo');
+    designDemo.setAttribute('data-nav-group', '设计系统');
+    designDemo.setAttribute('data-view-target', 'design-demo');
+    designDemo.appendChild(r5Icon('i-wallet', 'icon'));
+    var designDemoLabel = r5El('span', 'nav-label');
+    designDemoLabel.textContent = '设计演示(DEMO)';
+    designDemo.appendChild(designDemoLabel);
+    designGroup.appendChild(designDemo);
+
+    nav.groups.forEach(function (group) {
+      var wrap = r5AddGroup(navRoot, group.id, group.label, group.order, 'REAL');
+      r5SortedGroupEntries(group).forEach(function (entry) {
+        if (entry.type === 'item') {
+          r5AddMenuItem(wrap, entry.item, group.label, '');
+          return;
+        }
+        var sub = entry.sub;
+        var subHead = r5El('div', 'nav-group-title');
+        subHead.setAttribute('data-nav-subgroup-head', sub.id || '');
+        var subLabel = r5El('span', 'nav-group-label');
+        subLabel.textContent = sub.label;
+        subHead.appendChild(subLabel);
+        var subMeta = r5El('span', 'nav-meta');
+        subMeta.textContent = 'SUB';
+        subHead.appendChild(subMeta);
+        wrap.appendChild(subHead);
+        (sub.items || []).forEach(function (item) {
+          r5AddMenuItem(wrap, item, group.label, sub.label);
+        });
+      });
+    });
+  }
+
+  function r5RenderHome() {
+    var view = document.getElementById('view-dashboard-real');
+    var data = r5DemoData();
+    if (!view || !data) return;
+    var greeting = view.querySelector('[data-welcome-greeting]');
+    var meta = view.querySelector('[data-welcome-meta]');
+    if (greeting) greeting.textContent = r5Greeting();
+    if (meta) meta.textContent = data.home.welcome.departmentLabel + ' · ' + data.home.welcome.lastLoginLabel + '（DEMO）';
+
+    var quickWrap = view.querySelector('[data-quick-entries]');
+    if (quickWrap) {
+      quickWrap.textContent = '';
+      data.home.quickEntries.forEach(function (entry) {
+        var li = r5El('li', 'todo-row');
+        var btn = r5El('button', 'quick-entry');
+        btn.type = 'button';
+        btn.setAttribute('data-quick-entry', entry.id);
+        btn.setAttribute('data-target-page-key', entry.targetPageKey);
+        btn.setAttribute('data-route', entry.route);
+        btn.setAttribute('data-jump-verified', String(entry.jumpVerified));
+        btn.appendChild(r5Icon(entry.icon, 'icon'));
+        var label = r5El('span', 'quick-entry-label');
+        label.textContent = entry.label;
+        btn.appendChild(label);
+        li.appendChild(btn);
+        quickWrap.appendChild(li);
+      });
+    }
+
+    var annWrap = view.querySelector('[data-announcements]');
+    if (annWrap) {
+      annWrap.textContent = '';
+      data.home.announcements.forEach(function (ann) {
+        var li = r5El('li', 'announcement-item');
+        li.setAttribute('data-announcement-id', ann.id);
+        var head = r5El('div', 'announcement-head');
+        var tag = r5El('span', 'tag tag-info');
+        var dot = r5El('span', 'tag-dot');
+        dot.setAttribute('aria-hidden', 'true');
+        tag.appendChild(dot);
+        tag.appendChild(document.createTextNode(ann.type));
+        var title = r5El('span', 'announcement-title');
+        title.textContent = ann.title;
+        head.appendChild(tag);
+        head.appendChild(title);
+        var date = r5El('span', 'announcement-date');
+        date.textContent = ann.date;
+        li.appendChild(head);
+        li.appendChild(date);
+        annWrap.appendChild(li);
+      });
+    }
+
+    var moduleWrap = view.querySelector('[data-module-cards]');
+    if (moduleWrap) {
+      moduleWrap.textContent = '';
+      data.home.modules.forEach(function (mod) {
+        var card = r5El(mod.status === 'online' ? 'button' : 'div', 'module-card is-' + mod.status);
+        card.setAttribute('data-module-card', mod.id);
+        card.setAttribute('data-module-status', mod.status);
+        if (mod.status === 'online') {
+          card.type = 'button';
+          card.setAttribute('data-default-page-key', mod.defaultPageKey);
+          card.setAttribute('aria-label', mod.label + '，已上线，点击进入真实页面占位');
+        } else {
+          card.setAttribute('aria-disabled', 'true');
+          card.setAttribute('aria-label', mod.label + '，规划中，不可导航');
+        }
+        var title = r5El('span', 'module-title');
+        title.textContent = mod.label;
+        card.appendChild(title);
+        var tag = r5El('span', 'tag ' + (mod.status === 'online' ? 'tag-success' : 'tag-neutral'));
+        var dot = r5El('span', 'tag-dot');
+        dot.setAttribute('aria-hidden', 'true');
+        tag.appendChild(dot);
+        tag.appendChild(document.createTextNode(mod.statusLabel));
+        card.appendChild(tag);
+        var detail = r5El('span', 'module-detail');
+        detail.textContent = mod.note + '（DEMO）';
+        card.appendChild(detail);
+        moduleWrap.appendChild(card);
+      });
+    }
+  }
+
+  function r5InitMessageFilters() {
+    var data = r5DemoData();
+    if (!data) return;
+    var typeSel = document.getElementById('message-filter-type');
+    var stateSel = document.getElementById('message-filter-state');
+    function fill(select, options) {
+      if (!select) return;
+      select.textContent = '';
+      options.forEach(function (opt) {
+        var o = document.createElement('option');
+        o.value = opt.value;
+        o.textContent = opt.label;
+        select.appendChild(o);
+      });
+    }
+    fill(typeSel, data.messages.filters.messageType);
+    fill(stateSel, data.messages.filters.readState);
+  }
+
+  function r5FilteredMessages() {
+    var records = r5State.messages || [];
+    var kw = r5State.filter;
+    return records.filter(function (record) {
+      if (kw.messageType && record.type !== kw.messageType) return false;
+      if (kw.readState && record.status !== kw.readState) return false;
+      return true;
+    });
+  }
+
+  function r5RenderPagination(totalPages) {
+    var nav = document.querySelector('[data-r5-pagination="messages"]');
+    if (!nav) return;
+    nav.textContent = '';
+    function make(label, value, disabled, current) {
+      var btn = r5El('button', 'page-btn');
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.setAttribute('data-r5-page', value);
+      if (disabled) btn.disabled = true;
+      if (current) {
+        btn.classList.add('is-current');
+        btn.setAttribute('aria-current', 'page');
+      }
+      return btn;
+    }
+    nav.appendChild(make('‹', 'prev', r5State.page <= 1, false));
+    for (var i = 1; i <= totalPages; i++) {
+      nav.appendChild(make(String(i), String(i), false, i === r5State.page));
+    }
+    nav.appendChild(make('›', 'next', r5State.page >= totalPages, false));
+    var jumpForm = r5El('form', 'r5-jump-form');
+    jumpForm.setAttribute('data-r5-jump-form', '');
+    var input = r5El('input', 'input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = String(Math.max(1, totalPages));
+    input.value = String(r5State.page);
+    input.setAttribute('aria-label', '前往页码（DEMO）');
+    input.setAttribute('data-r5-jump-input', '');
+    var jumpBtn = r5El('button', 'btn btn-secondary btn-sm');
+    jumpBtn.type = 'submit';
+    jumpBtn.textContent = '前往';
+    jumpBtn.setAttribute('data-r5-action', 'jump-page');
+    jumpForm.appendChild(input);
+    jumpForm.appendChild(jumpBtn);
+    nav.appendChild(jumpForm);
+  }
+
+  function r5SyncMessageMode(hasRows) {
+    var view = document.getElementById('view-message-real');
+    if (!view) return;
+    var mode = r5State.messageMode || 'list';
+    var table = view.querySelector('.table-scroll');
+    var noResult = view.querySelector('[data-r5-no-result]');
+    var loading = view.querySelector('[data-r5-loading]');
+    var error = view.querySelector('[data-r5-error]');
+    var pagination = view.querySelector('[data-r5-pagination]');
+    var pageMeta = view.querySelector('[data-r5-page-meta]');
+    var isState = mode === 'loading' || mode === 'error';
+    if (table) table.hidden = isState || !hasRows;
+    if (noResult) noResult.hidden = isState || hasRows;
+    if (loading) loading.hidden = mode !== 'loading';
+    if (error) error.hidden = mode !== 'error';
+    if (pagination) pagination.hidden = isState;
+    if (pageMeta && mode === 'loading') pageMeta.textContent = '加载中（示例）';
+    if (pageMeta && mode === 'error') pageMeta.textContent = '加载失败（示例）';
+  }
+
+  function r5SetMessageMode(mode) {
+    r5State.messageMode = mode === 'loading' || mode === 'error' ? mode : 'list';
+    if (r5State.messageMode === 'list') {
+      r5State.page = 1;
+    }
+    r5RenderMessages();
+  }
+
+  function r5RenderMessages() {
+    var data = r5DemoData();
+    var view = document.getElementById('view-message-real');
+    if (!data || !view) return;
+    r5State.messages = r5State.messages || r5MessageRecords();
+    var filtered = r5FilteredMessages();
+    var pageSize = Number(data.messages.pageSize) || 10;
+    var totalPages = filtered.length ? Math.ceil(filtered.length / pageSize) : 0;
+    if (totalPages > 0 && r5State.page > totalPages) r5State.page = totalPages;
+    if (totalPages === 0) r5State.page = 1;
+    var start = (r5State.page - 1) * pageSize;
+    var pageRows = filtered.slice(start, start + pageSize);
+
+    var tbody = view.querySelector('[data-r5-tbody]');
+    if (tbody) {
+      tbody.textContent = '';
+      pageRows.forEach(function (record) {
+        var tr = r5El('tr');
+        tr.setAttribute('data-message-id', record.id);
+        var statusTd = r5El('td');
+        var statusTag = r5El('span', 'tag ' + (record.status === 'unread' ? 'tag-info' : 'tag-neutral'));
+        var dot = r5El('span', 'tag-dot');
+        dot.setAttribute('aria-hidden', 'true');
+        statusTag.appendChild(dot);
+        statusTag.appendChild(document.createTextNode(record.statusLabel));
+        statusTd.appendChild(statusTag);
+        tr.appendChild(statusTd);
+        var titleTd = r5El('td');
+        titleTd.textContent = record.title;
+        tr.appendChild(titleTd);
+        var typeTd = r5El('td');
+        var typeTag = r5El('span', 'tag ' + (record.type === 'todo' ? 'tag-warning' : 'tag-info'));
+        var typeDot = r5El('span', 'tag-dot');
+        typeDot.setAttribute('aria-hidden', 'true');
+        typeTag.appendChild(typeDot);
+        typeTag.appendChild(document.createTextNode(record.typeLabel));
+        typeTd.appendChild(typeTag);
+        tr.appendChild(typeTd);
+        var senderTd = r5El('td');
+        senderTd.textContent = record.sender || '—';
+        tr.appendChild(senderTd);
+        var timeTd = r5El('td');
+        timeTd.textContent = record.time;
+        tr.appendChild(timeTd);
+        tbody.appendChild(tr);
+      });
+    }
+
+    var count = view.querySelector('[data-r5-count]');
+    if (count) count.textContent = '共 ' + filtered.length + ' 条示例（DEMO）';
+    var pageMeta = view.querySelector('[data-r5-page-meta]');
+    if (pageMeta) {
+      pageMeta.textContent = totalPages === 0
+        ? '第 0/0 页 · 10 条/页（DEMO）'
+        : '第 ' + r5State.page + '/' + totalPages + ' 页 · 10 条/页（DEMO）';
+    }
+    r5RenderPagination(totalPages);
+    r5SyncMessageMode(filtered.length !== 0);
+    r5SyncUnreadUI();
+  }
+
+  function r5ApplyMessageFilter(form) {
+    if (!form) return;
+    var typeSel = form.elements.messageType;
+    var stateSel = form.elements.readState;
+    r5State.filter.messageType = typeSel ? typeSel.value : '';
+    r5State.filter.readState = stateSel ? stateSel.value : '';
+    r5State.page = 1;
+    r5State.messageMode = 'list';
+    r5RenderMessages();
+  }
+
+  function r5ResetMessageFilter(form) {
+    if (form) {
+      var typeSel = form.elements.messageType;
+      var stateSel = form.elements.readState;
+      if (typeSel) typeSel.value = '';
+      if (stateSel) stateSel.value = '';
+    }
+    r5State.filter = { messageType: '', readState: '' };
+    r5State.page = 1;
+    r5State.messageMode = 'list';
+    r5RenderMessages();
+  }
+
+  function r5SetPlaceholder(nav) {
+    if (!nav) return;
+    if (nav.nodeType === 1 && nav.dataset) {
+      var element = nav;
+      nav = Object.assign({}, nav.dataset, { element: element });
+      nav.label = nav.placeholderTitle || nav.label || '真实页面';
+      nav.group = nav.navGroup || nav.group || '系统管理';
+      nav.subgroup = nav.navSubgroup || nav.subgroup || '';
+    }
+    var view = document.getElementById('view-real-placeholder');
+    var title = view ? view.querySelector('[data-real-placeholder-title]') : null;
+    var route = view ? view.querySelector('[data-real-route]') : null;
+    var perm = view ? view.querySelector('[data-real-perm]') : null;
+    if (title) title.textContent = nav.label || '真实页面';
+    if (route) route.textContent = nav.route || '/';
+    if (perm) perm.textContent = nav.perm || '（空）';
+    setActiveNav(nav.element || null);
+    updateBreadcrumb(nav.group || '系统管理', (nav.subgroup ? nav.subgroup + ' / ' : '') + (nav.label || '真实页面'));
+    setView('real-placeholder');
+  }
+
+  function r5NavigateToPageKey(pageKey, sourceLabel) {
+    var item = r5PageByKey(pageKey);
+    if (!item) {
+      showToast('示例演示：目标页面 ' + pageKey + ' 未找到（UNVERIFIED）');
+      return false;
+    }
+    var nav = document.querySelector('[data-nav][data-page-key="' + pageKey + '"]');
+    if (nav) handleNavClick(nav);
+    showToast('示例演示：已切换到' + (sourceLabel || item.label) + '占位视图（UNVERIFIED）');
+    return true;
+  }
+
+  function r5HandleAction(action, trigger) {
+    if (action === 'go-messages') {
+      var msgNav = document.querySelector('[data-nav][data-page-key="message-index"]');
+      if (msgNav) handleNavClick(msgNav);
+      return true;
+    }
+    if (action === 'go-foundation') {
+      var foundationNav = document.querySelector('[data-nav][data-view-target="foundation"]');
+      if (foundationNav) handleNavClick(foundationNav);
+      return true;
+    }
+    if (action === 'show-message-loading') {
+      r5SetMessageMode('loading');
+      return true;
+    }
+    if (action === 'show-message-error') {
+      r5SetMessageMode('error');
+      return true;
+    }
+    if (action === 'retry-messages') {
+      r5State.messageMode = 'list';
+      r5RenderMessages();
+      showToast('示例：已重试加载（静态演示，不发起真实请求）');
+      return true;
+    }
+    if (action === 'confirm-mark-all-read') {
+      r5State.messages = (r5State.messages || []).map(function (record) {
+        var copy = Object.assign({}, record);
+        if (copy.status === 'unread') {
+          copy.status = 'read';
+          copy.statusLabel = '已读';
+        }
+        return copy;
+      });
+      closeModal(trigger);
+      r5RenderMessages();
+      showToast('示例：已将全部 DEMO 消息标记为已读（不写入真实数据）');
+      return true;
+    }
+    return false;
+  }
+
+  function r5HandleDemoAction(trigger) {
+    var action = trigger.dataset ? trigger.dataset.r5Action : '';
+    if (trigger.tagName === 'FORM' && trigger.hasAttribute('data-r5-jump-form')) action = 'jump-page';
+    if (action === 'go-messages') {
+      var msgNav = document.querySelector('[data-nav][data-page-key="message-index"]');
+      if (msgNav) handleNavClick(msgNav);
+      return true;
+    }
+    if (action === 'query-messages') {
+      r5ApplyMessageFilter(trigger.form);
+      return true;
+    }
+    if (action === 'reset-messages') {
+      var resetForm = trigger.form || document.querySelector('form[data-r5-filter="messages"]');
+      r5ResetMessageFilter(resetForm);
+      return true;
+    }
+    if (action === 'mark-all-read') {
+      if (trigger.disabled) return true;
+      openModal('confirm-modal', trigger);
+      return true;
+    }
+    if (trigger.tagName === 'FORM' && trigger.hasAttribute('data-r5-jump-form')) {
+      var input = trigger.querySelector('[data-r5-jump-input]');
+      var num = input ? parseInt(input.value, 10) : 1;
+      var data = r5DemoData();
+      var pageSize = data ? Number(data.messages.pageSize) || 10 : 10;
+      var totalPages = Math.max(1, Math.ceil(r5FilteredMessages().length / pageSize));
+      r5State.page = Math.min(totalPages, Math.max(1, isFinite(num) ? num : 1));
+      r5State.messageMode = 'list';
+      r5RenderMessages();
+      return true;
+    }
+    return r5HandleAction(action, trigger);
+  }
+
+  function r5HandleClick(targetEl) {
+    var quick = targetEl.closest('[data-quick-entry]');
+    if (quick) {
+      r5NavigateToPageKey(quick.getAttribute('data-target-page-key'), quick.textContent.trim());
+      return true;
+    }
+    var module = targetEl.closest('[data-module-card][data-module-status="online"]');
+    if (module) {
+      r5NavigateToPageKey(module.getAttribute('data-default-page-key'), module.querySelector('.module-title') ? module.querySelector('.module-title').textContent.trim() : '');
+      return true;
+    }
+    var pageBtn = targetEl.closest('[data-r5-page]');
+    if (pageBtn && !pageBtn.disabled) {
+      var data = r5DemoData();
+      var pageSize = data ? Number(data.messages.pageSize) || 10 : 10;
+      var totalPages = Math.max(1, Math.ceil(r5FilteredMessages().length / pageSize));
+      var value = pageBtn.getAttribute('data-r5-page');
+      if (value === 'prev') r5State.page = Math.max(1, r5State.page - 1);
+      else if (value === 'next') r5State.page = Math.min(totalPages, r5State.page + 1);
+      else r5State.page = Math.min(totalPages, Math.max(1, parseInt(value, 10) || 1));
+      r5State.messageMode = 'list';
+      r5RenderMessages();
+      return true;
+    }
+    return false;
+  }
+
+  function r5Init() {
+    var data = r5DemoData();
+    var nav = r5Navigation();
+    if (!data || !nav) return;
+    r5State.messages = r5MessageRecords();
+    r5RenderNavigation();
+    r5RenderHome();
+    r5InitMessageFilters();
+    r5RenderMessages();
+    r5SyncUnreadUI();
   }
 
   /* ------------------------------------------------------------------------
@@ -1808,37 +2443,45 @@
   }
 
   function handleSetView(target, sourceNav) {
-    if (target === 'dashboard') {
-      var dashboardNav = document.querySelector('[data-nav][data-view-target="dashboard"]') || document.querySelector('[data-nav-id="home"]');
-      if (dashboardNav) setActiveNav(dashboardNav);
-      updateBreadcrumb('工作台', '首页概览');
-      setView('dashboard');
+    if (target === 'dashboard-real') {
+      setActiveNav(sourceNav || document.querySelector('[data-nav][data-view-target="dashboard-real"]'));
+      updateBreadcrumb('工作台', '首页');
+      setView('dashboard-real');
+      return;
+    }
+    if (target === 'message-real') {
+      setActiveNav(sourceNav || document.querySelector('[data-nav][data-view-target="message-real"]'));
+      updateBreadcrumb('消息中心', '我的消息');
+      setView('message-real');
+      r5RenderMessages();
+      return;
+    }
+    if (target === 'design-demo') {
+      setActiveNav(sourceNav || document.querySelector('[data-nav][data-view-target="design-demo"]'));
+      updateBreadcrumb('设计系统', '设计演示(DEMO)');
+      setView('design-demo');
+      renderDashboard();
       return;
     }
     if (target === 'foundation') {
-      var foundationNav = document.querySelector('[data-nav][data-view-target="foundation"]');
-      if (foundationNav) setActiveNav(foundationNav);
+      setActiveNav(sourceNav || document.querySelector('[data-nav][data-view-target="foundation"]'));
       updateBreadcrumb('设计系统', '设计基础');
       setView('foundation');
       return;
     }
-
-    // Only the generic UNVERIFIED placeholder view exists for old-prototype
-    // nav entries; never invent real business pages, fields or flows.
-    var nav = sourceNav && sourceNav.dataset.viewTarget === 'placeholder' ? sourceNav : null;
-    if (!nav) {
-      nav = document.querySelector('[data-nav][data-view-target="placeholder"]');
+    if (target === 'real-placeholder') {
+      r5SetPlaceholder(sourceNav || null);
+      return;
     }
-
-    if (nav) {
-      setActiveNav(nav);
-      var labelNode = nav.querySelector('.nav-label');
-      var label = labelNode ? labelNode.textContent.trim() : '页面框架占位';
-      var group = nav.dataset.navGroup || '未验证';
-      setPlaceholderTitle(label);
-      updateBreadcrumb(group, label + ' · 占位');
+    if (target === 'dashboard') {
+      handleSetView('design-demo', document.querySelector('[data-nav][data-view-target="design-demo"]'));
+      return;
     }
-    setView('placeholder');
+    if (target === 'placeholder') {
+      var nav = sourceNav || document.querySelector('[data-nav][data-view-target="real-placeholder"]');
+      if (nav) handleSetView('real-placeholder', nav);
+      return;
+    }
   }
 
   function handleNavClick(item) {
@@ -1854,6 +2497,17 @@
     if (!targetEl) return;
     if (targetEl.nodeType !== 1) targetEl = targetEl.parentElement;
     if (!targetEl || typeof targetEl.closest !== 'function') return;
+
+    if (r5HandleClick(targetEl)) {
+      event.preventDefault();
+      return;
+    }
+
+    var r5Trigger = targetEl.closest('[data-r5-action]');
+    if (r5Trigger && r5HandleDemoAction(r5Trigger)) {
+      event.preventDefault();
+      return;
+    }
 
     var insideDropdown = targetEl.closest('[data-dropdown]');
     if (!insideDropdown) {
@@ -1914,6 +2568,10 @@
     if (!trigger) return;
 
     var action = trigger.dataset.action;
+    if (r5HandleAction(action, trigger)) {
+      event.preventDefault();
+      return;
+    }
     if (action === 'toggle-dropdown') {
       event.preventDefault();
       var dropdown = trigger.closest('[data-dropdown]');
@@ -1984,6 +2642,14 @@
     var form = event.target;
     if (!form || form.tagName !== 'FORM') return;
     event.preventDefault();
+    if (form.hasAttribute('data-r5-jump-form')) {
+      r5HandleDemoAction(form);
+      return;
+    }
+    if (form.hasAttribute('data-r5-filter')) {
+      r5HandleDemoAction(form.querySelector('[data-r5-action]') || form);
+      return;
+    }
     var demoForm = getDemoForm(form);
     if (demoForm) {
       handleDemoFormSubmit(demoForm);
@@ -2031,7 +2697,12 @@
 
     bindDemoForms();
     bindComponentDemos();
+    r5Init();
     renderDashboard();
+    setView('dashboard-real');
+    updateBreadcrumb('工作台', '首页');
+    var homeNav = document.querySelector('[data-nav][data-page-key="dashboard-index"]');
+    if (homeNav) setActiveNav(homeNav);
 
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('keydown', handleDocumentKeydown);

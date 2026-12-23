@@ -833,10 +833,26 @@ window.SRM_DEMO_DATA = Object.freeze({
 - 真实系统 46 个叶子页面的逐页功能映射、全局总览、新 UI 信息架构建议、设计差异/待 owner 确认清单与未验证清单，见 [design/FUNCTION_MAPPING_MATRIX.md](./FUNCTION_MAPPING_MATRIX.md)（R3 · V2 增量更新，已并入 Researcher 第二轮只读补采证据：详情 20/20、新增/配置弹窗 35 页 + 1 配置抽屉、更多菜单 11/11、筛选下拉选项 36 页；新 UI 均为 PROPOSED，未验证项标 UNVERIFIED/TBD）。
 - 该矩阵是本文件 B 节页面模式与页面级交付（`design/PAGE_INVENTORY_TEMPLATE.md` §9）的真实证据输入；在 owner 确认 §1.4 待确认项之前，不因该矩阵修改本文件既有品牌/BASELINE/Glass/Wave 1/Wave 2/BLOCKED/设计准备条款。
 
-## R4 · 全站 UI/UX 基线校准最终候选方案（FINAL CANDIDATE · 待 owner 确认）
+## R4 · 全站 UI/UX 基线校准最终候选方案（OWNER CONFIRMED 2026-12-22 · 基线生效；原候选内容保留追溯）
 
-> **状态**：FINAL CANDIDATE（2026-12-22）。Owner 已在 R3/R4 gate 回复“确认进入 R4”，以 R3 映射矩阵与 D-01~D-18 设计决策为输入推进本候选方案；**本候选方案仍需 owner 最终确认，确认前全部内容保持 PROPOSED，不是正式批准规范，不启动 R5 真实页面实现。**
+> **状态**：OWNER CONFIRMED 2026-12-22。Owner 已正式确认 R4 最终基线并批准进入 R5（Batch 1：工作台 + 消息中心）。下方原“FINAL CANDIDATE”候选描述与 D-01~D-18 候选决策表**原样保留供追溯**；owner 明确决策与“其余 D 按 R4 候选方案执行”见下方“Owner 确认记录”，冲突时以 Owner 确认记录为准。
 > **依据**：Researcher R2 V2 真实证据（`FUNCTION_INVENTORY.md`、`MENU_TREE.md`、115 张截图、`raw/v2/`、`raw-notes.md`、`STATUS.md`）+ R3 映射矩阵 `design/FUNCTION_MAPPING_MATRIX.md`（提交 `2ecbf91`）+ 本文件既有 BASELINE/PROPOSED 规范。未验证项保持 `UNVERIFIED`；本方案不声称已实现代码或已完成真实页面重构；不抄录真实业务数据值。
+
+#### Owner 确认记录（2026-12-22）
+
+Owner 在 R4→R5 gate 中正式确认 R4 最终基线并批准进入 R5（Batch 1 范围：`dashboard-index` + `message-index` + 必要 P0 通用组件与真实 46 页导航壳）。确认决策如下（其余 D 项按 R4 候选方案执行；UNVERIFIED 的业务行为/权限/提交反馈/编辑回填/文件上传不得编造或标 VERIFIED）：
+
+| 编号 | Owner 明确决策（2026-12-22 确认） |
+|---|---|
+| **D-11** | 真实首页按采集到的真实结构重构（`/dashboard/index`：欢迎卡 + 11 快捷入口 + 最新公告 + 7 业务模块卡片 + 未读铃铛角标）；现有 Wave 2 KPI/趋势/分布/待办/活动等 DEMO 保留在**独立设计演示区**（`design-demo` 视图 / 设计系统演示入口），**不作为真实业务首页**。 |
+| **D-12** | 使用真实系统 **46 个叶子页面**及对应菜单层级/路由替换旧原型 12 个占位菜单；**4 个规划中模块（合同管理、仓储执行、质量管理、财务协同）不创建业务页面或路由**（仅在首页模块卡片显示「规划中」）。 |
+| **D-01** | 查询操作统一采用「查询」「重置」文案，不改变查询功能。 |
+| **D-02** | 移除顶部多页签栏，使用 Sidebar 当前态、面包屑和返回导航。 |
+| **D-14** | 保留已采集权限标识；其他角色权限未验证前，不臆测权限规则、不擅自隐藏入口。 |
+| **D-18** | 新 UI 正确渲染「停用/启用」，修复新原型显示问题，不声称修复旧系统。 |
+| **其余 D** | D-03~D-10、D-13、D-15~D-17 按 R4 候选方案执行；最终候选中的未验证项保持 `UNVERIFIED/TBD`；本地原型继续标注 DEMO 数据，不调用真实 API、不执行真实写入。 |
+
+- 原候选表 D-01~D-18 保留候选描述与“待 owner 确认”表述（历史追溯）；本记录确认后，对应候选方案作为 R5 基线执行，但**新 UI 仍为 PROPOSED 设计交付（代码未实现）**，不代表真实业务规则已验证。
 
 ### 1. 候选方案状态与变化摘要
 
@@ -1018,3 +1034,11 @@ window.SRM_DEMO_DATA = Object.freeze({
 - 本节仅设计文档更新：全部新 UI 仍 `PROPOSED`/`FINAL CANDIDATE`（待 owner 确认），未实现代码、未启动 R5 真实页面实现；不修改 `prototype/**`、README、根 `index.html`、`assets/**`、`design/PAGE_INVENTORY_TEMPLATE.md` 及 Researcher 目录。
 - 不抄录真实供应商/公司/部门/工厂/人员/账号/金额/单号等敏感值（长列表只记数量与数据源）；无凭据/Cookie/Token；不虚构未验证字段/流程；不声称真实业务规则已验证。
 - `design/FUNCTION_MAPPING_MATRIX.md` 仅做最小状态指针更新（不重写 46 页映射与 D 表）；`git diff --check` 需通过；不 commit/push；不调用 Figma/MCP。
+
+### R5 Batch 1 设计交付索引（2026-12-22）
+
+- 页面级交付记录（按 `design/PAGE_INVENTORY_TEMPLATE.md` §9；Designer 填写 §9.0–§9.5，Prototyper 填 §9.6/§9.7，QA 填 §9.8/§9.9）：
+  - [design/pages/dashboard-index.md](./pages/dashboard-index.md) — 工作台 / 首页（`dashboard-index`；真实首页 + 导航 Shell + Batch 1 P0 组件契约/数据 schema）
+  - [design/pages/message-index.md](./pages/message-index.md) — 消息中心 / 我的消息（`message-index`；筛选/表格/未读已读/全部已读确认/分页/数据 schema）
+- Batch 1 设计受 R4 §2.1（真实 46 页 IA）、§2.6（首页）、§4（P0 组件）与上方 Owner 确认记录约束；统一查询/重置（D-01）、移除多页签（D-02）、保留权限标识不隐藏（D-14）、停用/启用正常渲染（D-18）。
+- 其余 44 个真实页面在 R5 中仅保留真实 IA 的「尚未重构（UNVERIFIED）」占位设计说明，不提前实现真实页面；Wave 2 `#view-dashboard` DEMO 仅保留在独立设计演示区（`data-view="design-demo"`），不进入业务导航。

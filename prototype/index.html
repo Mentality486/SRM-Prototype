@@ -10,8 +10,11 @@
   <link rel="stylesheet" href="styles/app.css">
   <link rel="stylesheet" href="styles/dashboard.css">
   <link rel="stylesheet" href="styles/patterns.css">
+  <link rel="stylesheet" href="styles/r5.css">
   <script src="./data/dashboard-demo.js" defer></script>
   <script src="./data/component-demo.js" defer></script>
+  <script src="./data/navigation-real.js" defer></script>
+  <script src="./data/r5-batch1-demo.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -56,93 +59,11 @@
       </div>
 
       <div class="sidebar-scroll">
-        <nav class="nav" aria-label="主菜单">
-          <div class="nav-group">
-            <div class="nav-group-title">
-              <span class="nav-group-label">设计系统</span>
-              <span class="nav-meta">PROPOSED</span>
-            </div>
-            <button type="button" class="nav-item is-active" data-nav data-nav-id="foundation" data-nav-group="设计系统" data-view-target="foundation" aria-current="page">
-              <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
-              <span class="nav-label">设计基础</span>
-            </button>
-          </div>
-
-          <div class="nav-group">
-            <div class="nav-group-title">
-              <span class="nav-group-label">工作台</span>
-              <span class="nav-meta">BASELINE</span>
-            </div>
-            <button type="button" class="nav-item" data-nav data-nav-id="home" data-nav-group="工作台" data-view-target="dashboard">
-              <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
-              <span class="nav-label">首页概览</span>
-            </button>
-            <button type="button" class="nav-item" data-nav data-nav-id="todo" data-nav-group="工作台" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-check-square"></use></svg>
-              <span class="nav-label">我的待办</span>
-            </button>
-          </div>
-
-          <div class="nav-group">
-            <div class="nav-group-title">
-              <span class="nav-group-label">采购协同</span>
-              <span class="nav-meta">BASELINE</span>
-            </div>
-            <button type="button" class="nav-item" data-nav data-nav-id="supplier" data-nav-group="采购协同" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-building"></use></svg>
-              <span class="nav-label">供应商管理</span>
-            </button>
-            <button type="button" class="nav-item" data-nav data-nav-id="request" data-nav-group="采购协同" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-file-text"></use></svg>
-              <span class="nav-label">采购需求</span>
-            </button>
-            <button type="button" class="nav-item" data-nav data-nav-id="sourcing" data-nav-group="采购协同" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-              <span class="nav-label">寻源项目</span>
-            </button>
-            <button type="button" class="nav-item" data-nav data-nav-id="order" data-nav-group="采购协同" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-receipt"></use></svg>
-              <span class="nav-label">采购订单</span>
-            </button>
-            <button type="button" class="nav-item" data-nav data-nav-id="contract" data-nav-group="采购协同" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-file-check"></use></svg>
-              <span class="nav-label">合同管理</span>
-            </button>
-          </div>
-
-          <div class="nav-group">
-            <div class="nav-group-title">
-              <span class="nav-group-label">履约与质量</span>
-              <span class="nav-meta">BASELINE</span>
-            </div>
-            <button type="button" class="nav-item" data-nav data-nav-id="delivery" data-nav-group="履约与质量" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg>
-              <span class="nav-label">交付协同</span>
-            </button>
-            <button type="button" class="nav-item" data-nav data-nav-id="quality" data-nav-group="履约与质量" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg>
-              <span class="nav-label">质量管理</span>
-            </button>
-            <button type="button" class="nav-item" data-nav data-nav-id="finance" data-nav-group="履约与质量" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg>
-              <span class="nav-label">对账结算</span>
-            </button>
-          </div>
-
-          <div class="nav-group">
-            <div class="nav-group-title">
-              <span class="nav-group-label">系统管理</span>
-              <span class="nav-meta">BASELINE</span>
-            </div>
-            <button type="button" class="nav-item" data-nav data-nav-id="user" data-nav-group="系统管理" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
-              <span class="nav-label">组织与权限</span>
-            </button>
-            <button type="button" class="nav-item" data-nav data-nav-id="base" data-nav-group="系统管理" data-view-target="placeholder">
-              <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
-              <span class="nav-label">基础数据</span>
-            </button>
-          </div>
+        <nav class="nav" id="design-nav" aria-label="设计系统入口">
+          <!-- Design system / design demo entries (not part of the 46 business pages) -->
+        </nav>
+        <nav class="nav" id="real-nav" aria-label="主菜单">
+          <!-- R5 real 46-page IA is rendered from window.SRM_NAVIGATION_REAL -->
         </nav>
       </div>
 
@@ -151,7 +72,7 @@
           <span class="status-dot" aria-hidden="true"></span>
           <div>
             <strong>真实采集：BLOCKED</strong>
-            <span>全部业务页面 UNVERIFIED</span>
+            <span>仅首页/消息已原型化，其余 UNVERIFIED</span>
           </div>
         </div>
         <p class="sidebar-foot-meta">MING SRM · LOCAL PROTOTYPE</p>
@@ -173,12 +94,12 @@
         </div>
         <div class="header-right">
           <span class="header-chip"><span class="header-chip-dot" aria-hidden="true"></span>LOCAL · OFFLINE</span>
+          <button class="icon-btn" type="button" data-action="go-messages" data-r5-action="go-messages" aria-label="消息，未读 0 条（DEMO）" title="消息（DEMO 示例）">
+            <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+            <span class="header-badge" data-unread-count aria-hidden="true">0</span>
+          </button>
           <button class="icon-btn" type="button" aria-label="帮助（占位，无真实功能）" title="帮助（界面占位）">
             <svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg>
-          </button>
-          <button class="icon-btn" type="button" aria-label="消息（占位，无真实功能）" title="消息（界面占位）">
-            <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
-            <span class="indicator-dot" aria-hidden="true"></span>
           </button>
           <span class="header-divider" aria-hidden="true"></span>
           <div class="user-menu" role="group" aria-label="用户信息占位">
@@ -203,7 +124,7 @@
                 <p class="page-lede">本地静态原型，用于确认 MING SRM 的视觉语言、页面框架与基础组件。离线运行，不调用任何接口，不包含真实业务数据。</p>
               </div>
               <div class="page-actions">
-                <button class="btn btn-secondary" type="button" data-action="set-view" data-view-target="placeholder">查看未验证占位视图</button>
+                <button class="btn btn-secondary" type="button" data-action="set-view" data-view-target="placeholder">查看真实页面占位</button>
                 <button class="btn btn-primary" type="button" data-action="open-modal" data-modal-target="demo-modal" aria-haspopup="dialog">打开演示弹窗</button>
               </div>
             </header>
@@ -1178,8 +1099,243 @@
             </section>
           </div>
 
-          <!-- ====================== VIEW: DASHBOARD (DEMO) ====================== -->
-          <div class="view" data-view="dashboard" id="view-dashboard" hidden>
+          <!-- ====================== VIEW: REAL DASHBOARD (DEMO DATA) ====================== -->
+          <div class="view is-active" data-view="dashboard-real" id="view-dashboard-real" data-page-key="dashboard-index" data-demo-view="true">
+            <header class="page-head">
+              <div class="page-head-copy">
+                <p class="eyebrow">WORKBENCH · DEMO</p>
+                <h1>首页</h1>
+                <p class="page-lede">采购运营概览与个人工作入口（演示页面，全部为 DEMO 数据）。</p>
+                <div class="dashboard-meta">
+                  <span class="badge badge-demo" data-dashboard-demo-badge>DEMO 演示数据</span>
+                  <span class="dashboard-asof" data-dashboard-asof>数据截至：示例日期 2026-12-22（DEMO）</span>
+                </div>
+              </div>
+            </header>
+
+            <div class="notice notice-warning dashboard-banner" role="note">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <div class="notice-body">
+                <strong>DEMO 演示数据</strong>
+                <span>本页按真实首页结构展示，内容均为中性示例；真实业务数据、权限与跳转仍为 UNVERIFIED。</span>
+              </div>
+            </div>
+
+            <section class="card welcome-card" data-widget="welcome" aria-labelledby="welcome-title">
+              <div class="welcome-main">
+                <span class="avatar" aria-hidden="true">管</span>
+                <div>
+                  <h2 id="welcome-title" data-welcome-greeting>您好，管理员（占位）</h2>
+                  <p data-welcome-meta>示例部门 · 上次登录：示例时间 2026-12-22 09:00（DEMO）</p>
+                </div>
+              </div>
+              <span class="badge badge-demo">DEMO</span>
+            </section>
+
+            <div class="dashboard-grid r5-home-grid">
+              <section class="card dashboard-card" data-widget="quick-entries" aria-labelledby="quick-entries-title">
+                <div class="card-head">
+                  <h3 id="quick-entries-title">快捷入口（DEMO）</h3>
+                  <span class="badge badge-demo">DEMO</span>
+                </div>
+                <ul class="quick-grid" data-quick-entries role="list"></ul>
+                <p class="hint">入口名称与顺序来自真实菜单结构；实际跳转目标尚未核验（UNVERIFIED）。</p>
+              </section>
+
+              <section class="card dashboard-card" data-widget="announcements" aria-labelledby="announcements-title">
+                <div class="card-head">
+                  <h3 id="announcements-title">最新公告（DEMO）</h3>
+                  <span class="badge badge-demo">DEMO</span>
+                </div>
+                <ul class="announcement-list" data-announcements role="list"></ul>
+                <p class="hint">公告详情/查看全部未验证，本演示仅静态展示。</p>
+              </section>
+
+              <section class="card dashboard-card dashboard-card--activities" data-widget="module-cards" aria-labelledby="module-cards-title">
+                <div class="card-head">
+                  <h3 id="module-cards-title">业务模块（DEMO）</h3>
+                  <span class="badge badge-demo">DEMO</span>
+                </div>
+                <div class="module-card-grid" data-module-cards></div>
+                <p class="hint">已上线模块点击进入对应真实页面占位（候选入口，跳转行为 UNVERIFIED）；规划中模块不可导航。</p>
+              </section>
+            </div>
+          </div>
+
+          <!-- ====================== VIEW: REAL MESSAGES (DEMO DATA) ====================== -->
+          <div class="view" data-view="message-real" id="view-message-real" data-page-key="message-index" data-demo-view="true" hidden>
+            <header class="page-head">
+              <div class="page-head-copy">
+                <p class="eyebrow">MESSAGE CENTER · DEMO</p>
+                <h1>我的消息</h1>
+                <p class="page-lede">消息列表演示（DEMO 数据）；筛选、分页与全部已读仅作用于本地内存。</p>
+                <div class="dashboard-meta">
+                  <span class="badge badge-demo">DEMO 演示数据</span>
+                  <span class="dashboard-asof" data-dashboard-asof>数据截至：示例日期 2026-12-22（DEMO）</span>
+                </div>
+              </div>
+            </header>
+
+            <div class="notice notice-warning dashboard-banner" role="note">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <div class="notice-body">
+                <strong>DEMO 演示数据</strong>
+                <span>23 条中性示例消息，非真实消息；不实现未验证的详情/行点击、不调用真实接口或写入真实数据。</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>筛选（DEMO）</h3>
+                <span class="badge badge-proposed">PROPOSED</span>
+              </div>
+              <form class="filter-form pattern-filter" data-r5-filter="messages" novalidate>
+                <div class="pattern-filter-grid">
+                  <div class="field">
+                    <label for="message-filter-type">消息类型</label>
+                    <div class="select-shell">
+                      <select class="input select" id="message-filter-type" name="messageType"></select>
+                      <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="message-filter-state">阅读状态</label>
+                    <div class="select-shell">
+                      <select class="input select" id="message-filter-state" name="readState"></select>
+                      <svg class="icon select-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                    </div>
+                  </div>
+                  <div class="pattern-filter-actions">
+                    <button class="btn btn-primary" type="submit" data-r5-action="query-messages">查询</button>
+                    <button class="btn btn-secondary" type="reset" data-r5-action="reset-messages">重置</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="card" data-widget="message-list">
+              <div class="card-head">
+                <h3>消息列表（DEMO）</h3>
+                <span class="badge badge-demo">DEMO</span>
+              </div>
+              <div class="list-toolbar">
+                <p class="table-meta" data-r5-count aria-live="polite" aria-atomic="true">共 23 条示例（DEMO）</p>
+                <div class="r5-message-toolbar">
+                  <span class="table-meta" data-r5-unread-text>未读 16（DEMO）</span>
+                  <button class="btn btn-secondary btn-sm" type="button" data-r5-action="mark-all-read" data-action="open-modal" data-modal-target="confirm-modal">全部已读</button>
+                  <button class="link-btn" type="button" data-r5-action="show-message-loading">加载态示例</button>
+                  <button class="link-btn" type="button" data-r5-action="show-message-error">错误态示例</button>
+                </div>
+              </div>
+              <div class="table-scroll" role="region" aria-label="消息列表（DEMO 演示数据）" tabindex="0">
+                <table class="data-table" data-r5-table="messages" aria-label="消息列表（DEMO 演示数据）">
+                  <caption class="sr-only">消息列表（DEMO 演示数据）</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">状态</th>
+                      <th scope="col">标题</th>
+                      <th scope="col">类型</th>
+                      <th scope="col">发送人</th>
+                      <th scope="col">时间</th>
+                    </tr>
+                  </thead>
+                  <tbody data-r5-tbody></tbody>
+                </table>
+              </div>
+              <div class="skeleton-table r5-loading-block" data-r5-loading role="status" aria-label="消息加载态示例（演示）" aria-busy="true" hidden>
+                <div class="skeleton-row skeleton-row--head" aria-hidden="true">
+                  <span class="skeleton" style="--skeleton-w: 54%"></span>
+                  <span class="skeleton" style="--skeleton-w: 78%"></span>
+                  <span class="skeleton" style="--skeleton-w: 60%"></span>
+                  <span class="skeleton" style="--skeleton-w: 46%"></span>
+                  <span class="skeleton" style="--skeleton-w: 52%"></span>
+                </div>
+                <div class="skeleton-row" aria-hidden="true">
+                  <span class="skeleton" style="--skeleton-w: 50%"></span>
+                  <span class="skeleton" style="--skeleton-w: 82%"></span>
+                  <span class="skeleton" style="--skeleton-w: 64%"></span>
+                  <span class="skeleton" style="--skeleton-w: 40%"></span>
+                  <span class="skeleton" style="--skeleton-w: 56%"></span>
+                </div>
+                <div class="skeleton-row" aria-hidden="true">
+                  <span class="skeleton" style="--skeleton-w: 48%"></span>
+                  <span class="skeleton" style="--skeleton-w: 74%"></span>
+                  <span class="skeleton" style="--skeleton-w: 58%"></span>
+                  <span class="skeleton" style="--skeleton-w: 44%"></span>
+                  <span class="skeleton" style="--skeleton-w: 50%"></span>
+                </div>
+              </div>
+              <div class="notice notice-danger state-error" data-r5-error role="alert" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+                <div class="state-error-body">
+                  <h4>示例加载失败（演示）</h4>
+                  <p>消息列表加载失败的通用错误态示例，不包含真实业务或技术细节。</p>
+                  <div class="state-error-actions">
+                    <button class="btn btn-secondary btn-sm" type="button" data-r5-action="retry-messages">重试示例</button>
+                    <span class="state-error-note">静态演示：重试仅恢复本地 DEMO 列表，不发起真实请求。</span>
+                  </div>
+                </div>
+              </div>
+              <div class="empty-state no-result pattern-no-result" data-r5-no-result role="status" hidden>
+                <div class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-search"></use></svg></div>
+                <h3>未找到匹配结果（示例）</h3>
+                <p>没有符合当前示例筛选条件的消息（DEMO）。请调整或重置筛选。</p>
+                <button class="btn btn-secondary btn-sm" type="button" data-r5-action="reset-messages">重置示例筛选</button>
+              </div>
+              <div class="table-footer">
+                <span class="table-meta" data-r5-page-meta>第 1/3 页 · 10 条/页（DEMO）</span>
+                <nav class="pagination" data-r5-pagination="messages" aria-label="消息分页（DEMO）"></nav>
+              </div>
+              <p class="hint">标题为普通文本，不实现未验证的消息详情；空发送人显示“—”。</p>
+            </div>
+          </div>
+
+          <!-- ====================== VIEW: REAL PLACEHOLDER ====================== -->
+          <div class="view" data-view="real-placeholder" id="view-real-placeholder" data-page-key="real-placeholder" hidden>
+            <header class="page-head">
+              <div class="page-head-copy">
+                <p class="eyebrow">REAL PAGE · UNVERIFIED</p>
+                <h1 data-real-placeholder-title>真实页面</h1>
+                <p class="page-lede">该真实页面尚未重构（UNVERIFIED）；仅展示真实菜单入口，不含真实业务内容或旧原型 DEMO 数据。</p>
+                <div class="placeholder-head-meta">
+                  <span class="badge badge-unverified">UNVERIFIED 真实业务未核验</span>
+                  <span class="badge badge-baseline" data-real-route>/path</span>
+                </div>
+                <p class="hint">权限标识：<code data-real-perm>—</code>（仅元数据，不执行权限控制）。</p>
+              </div>
+              <div class="page-actions">
+                <button class="btn btn-secondary" type="button" data-action="set-view" data-view-target="dashboard-real">返回首页</button>
+              </div>
+            </header>
+            <div class="notice notice-warning notice--blocked" role="note">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <div class="notice-body">
+                <strong>尚未重构（UNVERIFIED）</strong>
+                <span>本占位仅显示真实菜单名称、路由和权限元数据；等待 Researcher 完成逐页采集与 owner 确认后再实现。</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====================== VIEW: DESIGN SYSTEM (LEGACY DEMOS) ====================== -->
+          <div class="view" data-view="design-demo" id="view-design-demo" hidden>
+            <header class="page-head">
+              <div class="page-head-copy">
+                <p class="eyebrow">DESIGN SYSTEM · DESIGN DEMO</p>
+                <h1>设计演示（DEMO）</h1>
+                <p class="page-lede">Wave 2 设计演示区，仅用于展示通用组件与旧 KPI/趋势设计稿；非真实业务首页。</p>
+                <div class="page-actions">
+                  <button class="btn btn-secondary" type="button" data-r5-action="go-foundation">返回设计基础</button>
+                </div>
+              </div>
+            </header>
+            <div class="notice notice-warning dashboard-banner" role="note">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+              <div class="notice-body">
+                <strong>设计演示 · DEMO 数据，非真实业务首页</strong>
+                <span>以下内容仅展示 Wave 2 设计演示（KPI / 趋势 / 分布 / 待办 / 活动 / 提醒），不进入真实 46 页业务导航。</span>
+              </div>
+            </div>
+
             <header class="page-head">
               <div class="page-head-copy">
                 <p class="eyebrow">WORKBENCH · DEMO</p>
@@ -1284,9 +1440,31 @@
               </div>
             </div>
           </div>
-
         </div>
       </main>
+    </div>
+  </div>
+
+  <!-- ============================ CONFIRM MODAL (R5) ============================ -->
+  <div class="modal" id="confirm-modal" data-open="false" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-desc" hidden>
+    <div class="modal-backdrop" data-action="close-modal" data-modal-backdrop aria-hidden="true"></div>
+    <div class="modal-dialog">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker">CONFIRM · DEMO</p>
+          <h2 id="confirm-modal-title" data-confirm-title>将所有消息标记为已读？</h2>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-modal" aria-label="关闭确认弹窗">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-desc" id="confirm-modal-desc" data-confirm-desc>将把全部 DEMO 消息标记为已读，仅本地演示，不写入真实数据。</p>
+      </div>
+      <footer class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-action="close-modal">取消</button>
+        <button class="btn btn-primary" type="button" data-r5-action="confirm-mark-all-read">确认示例</button>
+      </footer>
     </div>
   </div>
 
