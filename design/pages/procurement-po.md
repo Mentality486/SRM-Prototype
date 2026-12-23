@@ -1,7 +1,7 @@
 # 页面级交付记录 · `procurement-po`（采购需求 / 采购订单）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 5A（采购需求 + 战略寻源第一批）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实订单/供应商/物料/金额等业务数据值（DEMO 全中性）；不调用真实 API、不执行真实保存/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写）**；原型实现为本地静态 DEMO，新 UI 与交互仍为 `PROPOSED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/procurement/po` · `procurement/po/index` · `prc:po:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「采购需求 > 采购订单」→ `data-view="procurement-po"` / `#view-procurement-po` / `data-page-key="procurement-po"`；导航 leaf id `procurement-po` 的 `data-view-target` 由 `real-placeholder` 映射为 `procurement-po`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | **扁平只读列表 + 新增订单**（无卡片包裹、无 H1 页头、**无分页器**；4 字段筛选 + 扁平条内「查询/重置/新增订单」按钮 + **9 列** + 默认 0 行空态「暂无数据」+ 空态主操作「新增订单」）+ 新增采购订单（宽 Drawer 960px，D-16 含 1 内嵌 9 列表的例外候选：7 字段 + 9 列明细子表 + 增加明细/移除 + 合计候选）；**无详情/无编辑/无删除证据（不添加）** |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收，2026-12-24） / `QA_PASSED`（本地静态 DEMO，PASS；§9.8/§9.9 已填写） |
 | 当前证据等级 | 原系统 4 字段筛选（业务状态 8/审批状态 5 已采集）、按钮 查询/重置/新增订单、9 列、**首屏 0 行**、空态「暂无数据」、无分页器、新增采购订单弹窗 7 字段 + 9 列明细表 + 移除/增加明细/取消/保存 `VERIFIED`（仅打开/取消）；**数据态与行内动作 0 行（§7 明示不可见）；保存/移除/增加明细交互与合计规则、查询交互、其他角色权限 `UNVERIFIED`**；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7 更新；QA 独立验收与 §9.0/§9.8/§9.9 更新） |
 
 ## 9.1 原系统页面证据
 
@@ -114,23 +114,36 @@ window.SRM_R5_BATCH5_DEMO['procurement-po'] = Object.freeze({
 | `F-14` | 已观察空态；未观察 Loading/No-result/Error | 状态 | 定制空态 + `.skeleton-table`/`.no-result`/`.state-error` | 只替换数据区 | 保留空态 + 设计补充 | 覆盖 | 空态 `VERIFIED` / 其余 `UNVERIFIED` |
 | `F-15` | 顶部多页签「采购订单」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 空态/示例行切换/新增 Drawer（明细表）/状态 | `design/pages/screenshots/r5-batch5/procurement-po-*.png` | `#view-procurement-po`、`#po-modal` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认态（桌面 · 0 行空态） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-po-1440x1000.png` | `#view-procurement-po` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动 · 0 行空态） | 390×844 | `design/pages/screenshots/r5-batch5/procurement-po-390x844.png` | `#view-procurement-po` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · DEMO 示例行（12 条单页，无分页器） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-po-sample-rows-1440x1000.png` | `#view-procurement-po` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 新增采购订单 Drawer（960px，7 字段 + 9 列明细子表） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-po-add-drawer-1440x1000.png` | `#view-procurement-po` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 5A 五页验收 **357/357 PASS**（每视口 119 项：1440×1000 / 1024×900 / 390×844；其中 procurement-req 31、procurement-pool 22、procurement-po 23、sourcing-project 22、sourcing-org 21）；同轮回归 **210/210 PASS**（每视口 70 项：Batch 4B 5 页 + Batch 4A 5 页 + Batch 3 7 页 + Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + Batch 1 首页/消息（含 `#confirm-modal` 隔离）+ foundation/design-demo + 剩余真实占位（sourcing-method））。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：扁平布局 + 默认空态「暂无数据」+ 新增订单、4 字段筛选/查询/重置、9 列全显、无分页断言、新增 7 字段 + 9 列子表增删行与未税合计、保存仅 Toast、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：DOM 无 pagination 节点、无详情/编辑/删除/更多、9 列子表在 Drawer 内完整可达 |
+| `T-01` | 导航/筛选（含日期范围/禁用项）/列可达/行操作/明细子表/详情或 Tab/校验/确认/刷新/错误态/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO 状态；三视口无溢出 | 扁平布局 `layout:'flat'`：无 `.card`、无 `[data-r5a-pagination]`/无 page-meta 页脚、最小页头无主操作；筛选 4 字段（订单号/标题/业务状态 8/审批状态 5 原样）+ **扁平按钮组三按钮 查询/重置/新增订单**（仅查询为查询提交，新增订单 `.btn-primary` 在末）；**默认 0 行空态**（9 表头保留 +「暂无数据」+ 说明 +「新增订单」CTA、共 0 条）；DEMO 切换 12 条单页全显（8 种业务状态，操作列仅 `—` 占位 title「数据态操作未采集（UNVERIFIED）」）；**新增采购订单 Drawer 960px**：7 字段（*订单标题/*订单日期 默认示例日期/期望交付/币种默认 CNY/付款条件/交货条件/单行 input 备注）+ **9 列 lineItems**（供应商 select/物料名称/规格/单位/数量 1.000/未税单价 0.0000/税率 0.13/交期/移除），默认 1 行，DEMO 候选「未税合计（DEMO）：0.00」实时 Σ qty×price（2×10→20.00），税率 >1 报错「不得大于 1」并聚焦，增加明细/移除/删至空「暂无明细行（DEMO）」，空提交仅报 orderTitle（日期默认满足），有效保存仅关闭 + Toast 不改列表；筛选 create 与空态 CTA 打开同一 Drawer；重进恢复空态。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Modal/Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：扁平无 card/无分页器/无 page-head 主操作、3 按钮组、默认空态 CTA、9 列全显、操作列 —、7 字段 + 9 列子表与未税合计（含缩窄后 9 列全显） |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：**默认 0 行空态「暂无数据」+「新增订单」**、4 字段筛选（8/5 项原样）、扁平筛选条 查询/重置/新增订单 三按钮、**9 列全显、无分页器节点**、操作列 `—` 占位（无详情/编辑/删除）、新增 7 字段 + **9 列明细子表**（增加明细/移除/未税合计标 DEMO）、9 列在 1440 与 Drawer 内完整可达、无真实订单/供应商/金额 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/最小 `.page-head` H1「采购订单」/`data-perm="prc:po:list"`；扁平布局无卡片、无分页器节点；4 字段筛选（订单号/标题/业务状态 8/审批状态 5 原样）+ 第二行「查询/重置/新增订单」；9 列全显且容器滚动可达；默认 0 行空态（表头保留 +「暂无数据」+ 说明 +「新增订单」），DEMO 切换 12 条单页；操作列仅 `—` 占位；新增 960px Drawer 7 字段 + 9 列可编辑明细（默认 1 行、日期/CNY/数量/单价/税率默认值、增加/移除、未税合计实时计算且标 DEMO/UNVERIFIED）；必填/税率范围错误摘要与首错聚焦；合法保存仅关闭 + Toast，不写列表 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列、筛选、按钮顺序、扁平布局、空态 CTA 与 §9.1–§9.5 一致；`data-perm` 仅元数据、不隐藏入口（D-14）；业务状态 8 态、审批状态 5 态原样；操作列不编造未采集动作；保存与合计为 DEMO 安全占位并显式标 `UNVERIFIED` |
+| 交互与可访问性 | `PASS` | D-01 查询/重置、Enter/No-result；默认空态↔DEMO 12 行、重进恢复空态；Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁；必填与行校验、错误摘要、首错聚焦；确认类隔离无串文案；focus-visible、计数/合计 `aria-live`、表格 `caption`、状态不单靠颜色、reduced-motion 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；筛选条第二行按钮按设计换行，9 列仅在容器滚动；960px 新增 Drawer 在桌面按设定宽度、390 全宽，内部 9 列子表不撑破页面；Logo 170×24；本地 97 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 基线与 R5 Batch 5A 扁平布局设计；最小 H1 页头、筛选条、空态与 Drawer 样式一致；本页 4 张 `r5-batch5/procurement-po-*.png` 均存在且为 DEMO，26 张批次截图完整；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实订单号/供应商/物料/金额/人员；全部为中性示例并标 DEMO；data 模块 IIFE 深度冻结、`demo:true`；无 fetch/XHR/WebSocket/localStorage/sessionStorage/Cookie/innerHTML/eval；无外部 URL/CDN/字体/库；保存及合计不真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 93/93 通过（主套件 81 + 专项补充 12，三视口）；Batch 5A 五页独立验收 724/724 通过（浏览器 718 项：1440×1000 240、1024×900 239、390×844 239；静态审计 6/6），0 失败；同轮回归 135/135、确认模态隔离 15/15 通过（含 Batch 4B/4A/3/2A/2B/2.1、消息、design-demo 与剩余真实占位）；Python Playwright + Edge headless，2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 非阻断文档/文案偏差：§9.0 页面模式沿用“无 H1 页头”旧观察，§9.4.1 与实现为最小 `.page-head` + H1「采购订单」且无页头主操作；§9.4.3 示例 Toast 为「不保存订单」，实现使用公共引擎「静态演示，不提交真实数据」。两者均不影响功能与安全语义，建议后续统一措辞 |
 
 ## 9.9 当前证据等级与签核
 
@@ -138,6 +151,7 @@ window.SRM_R5_BATCH5_DEMO['procurement-po'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表空态/列/筛选/按钮/新增弹窗结构）；数据态与保存交互 `UNVERIFIED` | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/procurement-po.js` + `prototype/data/r5-batch5/procurement-po-demo.js` + 共享 `r5-list-engine.js`（Batch 5A E1–E14 扩展）/ `r5-batch5.css`；自测 357/357 PASS（见 §9.7）；独立 QA 724/724 通过（本页 93/93），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（数据态 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；未税合计/税额真实公式、数量/单价/税率精度与校验、明细规则、保存结果、真实查询/分页/权限等未验证项保持 `UNVERIFIED` |
 | PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |

@@ -1,7 +1,7 @@
 # 页面级交付记录 · `procurement-pool`（采购需求 / 需求分配）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 5A（采购需求 + 战略寻源第一批）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实需求单号/标题/物料/数量等业务数据值（DEMO 全中性）；不调用真实 API、不执行真实分配/释放/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写）**；原型实现为本地静态 DEMO，新 UI 与交互仍为 `PROPOSED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/procurement/pool` · `procurement/pool/index` · `prc:req:pool`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「采购需求 > 需求分配」→ `data-view="procurement-pool"` / `#view-procurement-pool` / `data-page-key="procurement-pool"`；导航 leaf id `procurement-pool` 的 `data-view-target` 由 `real-placeholder` 映射为 `procurement-pool`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | B2 标准列表页（页头 + 规则提示条 + 4 字段筛选含日期范围 + **15 列宽表** + `10条/页` 分页）+ **3 Tab 只读详情 Drawer**（基本信息 / 需求明细 / 数量流水，950px）+ 行内 详情/分配/释放（分配、释放为写入动作 → 只读提示安全占位）+ 页头「刷新」（本地 DEMO 重载）；**无新增/无更多** |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收，2026-12-24） / `QA_PASSED`（本地静态 DEMO，PASS；§9.8/§9.9 已填写） |
 | 当前证据等级 | 原系统页头/规则提示条/4 字段筛选（需求类型 5 项已采集）/15 列/行内 详情·分配·释放/刷新/3 Tab 详情（Tab 名、字段、列、数量流水空态「暂无数据」）/分页 共 41 条 `VERIFIED`；数据态截图 10 行可见；**分配、释放写入动作、刷新、查询/分页交互、其他角色权限 `UNVERIFIED`**；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7 更新；QA 独立验收与 §9.0/§9.8/§9.9 更新） |
 
 ## 9.1 原系统页面证据
 
@@ -129,23 +129,38 @@ window.SRM_R5_BATCH5_DEMO['procurement-pool'] = Object.freeze({
 | `F-18` | 未观察 Loading/Empty/Error | 状态（设计机会） | `.skeleton-table`/`.empty-state`/`.no-result`/`.state-error` | 只替换数据区 | 设计补充（PROPOSED） | 覆盖（补充） | 旧 `UNVERIFIED` / 新 `PROPOSED` |
 | `F-19` | 顶部多页签「需求分配」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 3 Tab Drawer/分配·释放提示/刷新 Toast/状态 | `design/pages/screenshots/r5-batch5/procurement-pool-*.png` | `#view-procurement-pool`、`#pool-drawer` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认态（桌面 · 0 行空态） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-pool-1440x1000.png` | `#view-procurement-pool` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动 · 0 行空态） | 390×844 | `design/pages/screenshots/r5-batch5/procurement-pool-390x844.png` | `#view-procurement-pool` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · DEMO 示例行（12 条 2 页 / 15 列） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-pool-sample-rows-1440x1000.png` | `#view-procurement-pool` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 3-Tab 详情 Drawer：基本信息 | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-pool-detail-1440x1000.png` | `#view-procurement-pool` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 3-Tab 详情 Drawer：数量流水 9 列 | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-pool-detail-flows-1440x1000.png` | `#view-procurement-pool` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 分配只读提示（含规则原文摘录） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-pool-allocate-notice-1440x1000.png` | `#view-procurement-pool` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 5A 五页验收 **357/357 PASS**（每视口 119 项：1440×1000 / 1024×900 / 390×844；其中 procurement-req 31、procurement-pool 22、procurement-po 23、sourcing-project 22、sourcing-org 21）；同轮回归 **210/210 PASS**（每视口 70 项：Batch 4B 5 页 + Batch 4A 5 页 + Batch 3 7 页 + Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + Batch 1 首页/消息（含 `#confirm-modal` 隔离）+ foundation/design-demo + 剩余真实占位（sourcing-method））。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：4 字段筛选（含日期范围）、15 列可达（含释放按钮全显）、3 Tab Drawer（键盘/空态「暂无数据」）、分配/释放只读提示不改数量、刷新本地重载、分页、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：15 列全可达、释放按钮不被裁切、数量列右对齐、Tab 切换 aria |
+| `T-01` | 导航/筛选（含日期范围/禁用项）/列可达/行操作/明细子表/详情或 Tab/校验/确认/刷新/错误态/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO 状态；三视口无溢出 | 页头「刷新」次级按钮（`refresh-pool` / demo-reload）+ 规则提示条原文（`.notice.notice-info[role=note]`，不可关闭）；4 字段筛选（需求单号/标题/需求类型 5/需求日期 daterange）；**默认 0 行空态**（15 表头保留 +「暂无数据」+ 说明、无主按钮、共 0 条/第 1/1 页禁用）+ DEMO 切换 12 条 2 页（10/页）；**15 列全可达**（容器滚动 + sticky 操作列，可分配余量 `numEmphasis` 加粗，3 动作 详情/分配/释放 单行且 1440 全显（释放不被裁切））；**3-Tab 详情 Drawer 950px**（role=tablist/tab/tabpanel，默认基本信息）：基本信息 12 字段 / 需求明细 8 列 / 数量流水 9 列（行 1 含 1 条 DEMO 流水，行 2 显示空态「暂无数据」原文）；分配 → `#pool-alloc-note-modal`、释放 → `#pool-release-note-modal` 只读提示（含规则原文摘录、不执行、不改变数量）；刷新清空筛选/回首页 1/重载本地 DEMO 行 + Toast；无新增/无更多/无编辑/删除；重进恢复 0 行空态。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Modal/Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：提示条原文、15 列全可达与释放全显、3 Tab 键盘/aria 与流水空态原词、分配/释放不改数量、刷新本地重载、默认空态重进重置 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：规则提示条原文、4 字段筛选（需求类型 5 项原样 + 日期范围）、**15 列**全部可达（8 列不得丢失、释放按钮全显）、行内 详情/分配/释放（3 动作；分配/释放只读提示且数量不变）、**3 Tab Drawer**（基本信息 12 字段 / 需求明细 8 列 / 数量流水 9 列 + 空态原文「暂无数据」）、刷新仅本地重载 + Toast、无新增/无更多、无真实单号/物料/数量 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1「需求分配」/副标题/右上「刷新」/`data-perm="prc:req:pool"`/`.page-head`；规则提示条原文一致；4 字段筛选（需求单号/标题/类型 5 项/需求日期 daterange）+ 查询/重置；15 列全部可达（容器滚动 + sticky 操作列、末列 3 动作可见）；行内详情/分配/释放（分配/释放为含规则摘录的只读提示，不执行、不改数量）；详情 950px、3 Tab（基本信息 12 字段/需求明细 8 列/数量流水 9 列，Tab 键盘 ←→/Home/End，空态「暂无数据」）；默认 0 行空态（15 表头保留、无主按钮），DEMO 切换 12 条 10/页 2 页；刷新清筛选/回第 1 页/本地重载 + Toast；无新增/编辑/删除/更多 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 筛选、列、枚举、规则提示与 §9.1–§9.5 一致；`data-perm` 仅元数据、不隐藏入口（D-14）；仅使用已观察状态词「未分配/未定标」；示例行数量关系为 `已分配 0 / 已定标 0 / 可分配余量 = 需求数量`；分配、释放、刷新均明确为 DEMO/UNVERIFIED 占位，不冒充后端幂等或真实回退 |
+| 交互与可访问性 | `PASS` | D-01 查询/重置、日期范围、分页、No-result；3 Tab `role=tablist/tab/tabpanel`、`aria-selected/controls/labelledby` 与键盘切换；Drawer/提示 Modal 焦点陷阱/Esc/遮罩/焦点返回/滚动锁；`#r5a-confirm-modal` 与消息页 `#confirm-modal` 隔离；focus-visible、计数 `aria-live`、表格 `caption`、状态不单靠颜色、reduced-motion 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；15 列仅容器滚动、操作列 sticky 且 1440 下释放不被裁切；950px Drawer 在桌面按设定宽度、390 全宽，Tab 与内容不溢出；Logo 170×24；本地 97 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 基线与 R5 Batch 5A；规则提示条、Tag、数值加粗与对齐符合设计；本页 6 张 `r5-batch5/procurement-pool-*.png` 均存在且为 DEMO，26 张批次截图完整；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实需求单号/物料/供应商/人员/数量；全部为中性示例并标 DEMO；data 模块 IIFE 深度冻结、`demo:true`；无 fetch/XHR/WebSocket/localStorage/sessionStorage/Cookie/innerHTML/eval；无外部 URL/CDN/字体/库；刷新仅本地重载、分配/释放不写数量 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 93/93 通过（主套件 81 + 专项补充 12，三视口）；Batch 5A 五页独立验收 724/724 通过（浏览器 718 项：1440×1000 240、1024×900 239、390×844 239；静态审计 6/6），0 失败；同轮回归 135/135、确认模态隔离 15/15 通过（含 Batch 4B/4A/3/2A/2B/2.1、消息、design-demo 与剩余真实占位）；Python Playwright + Edge headless，2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 未发现功能、安全、可访问性或响应式缺陷；无未关闭问题 |
 
 ## 9.9 当前证据等级与签核
 
@@ -153,6 +168,7 @@ window.SRM_R5_BATCH5_DEMO['procurement-pool'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表/3 Tab 详情结构/提示条；分配/释放/刷新交互 `UNVERIFIED`） | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/procurement-pool.js` + `prototype/data/r5-batch5/procurement-pool-demo.js` + 共享 `r5-list-engine.js`（Batch 5A E1–E14 扩展）/ `r5-batch5.css`；自测 357/357 PASS（见 §9.7）；独立 QA 724/724 通过（本页 93/93），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（交互 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；分配/释放真实弹窗与结果、客户端令牌幂等、真实刷新/查询/分页/权限、数量回退规则与详情数据完整性等未验证项保持 `UNVERIFIED` |
 | PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |

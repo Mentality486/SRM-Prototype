@@ -1,7 +1,7 @@
 # 页面级交付记录 · `procurement-req`（采购需求 / 需求申请）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 5A（采购需求 + 战略寻源第一批）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实需求单号/标题/部门/申请人/物料/金额等业务数据值（DEMO 全中性）；不调用真实 API、不执行真实提交/变更/关闭/取消；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写）**；原型实现为本地静态 DEMO，新 UI 与交互仍为 `PROPOSED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/procurement/req` · `procurement/req/index` · `prc:req:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「采购需求 > 需求申请」→ `data-view="procurement-req"` / `#view-procurement-req` / `data-page-key="procurement-req"`；导航 leaf id `procurement-req` 的 `data-view-target` 由 `real-placeholder` 映射为 `procurement-req`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | B2 标准列表页（页头 + 7 字段筛选含日期范围 + **12 列宽表** + `10条/页` 分页）+ 只读详情宽 Drawer（17 字段 + 需求明细 10 列表 + 审批历史时间线）+ 行内 详情/编辑/更多（**变更/关闭/取消** 三个写入类确认动作）+ 新增采购需求（宽 Drawer，5 字段 + **12 列可编辑需求明细子表** + 预算合计） |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24）；QA（独立验收，2026-12-24） / `QA_PASSED`（本地静态 DEMO，PASS；§9.8/§9.9 已填写） |
 | 当前证据等级 | 原系统页头/7 字段筛选（需求类型 5/审批状态 5/业务状态 7 已采集；变更状态 0 项）/12 列/行内 详情·编辑·更多/更多菜单 3 项/详情结构（17 头部字段 + 10 列需求明细 + 审批历史空态）/新增弹窗 5 字段 + 12 列明细表结构 `VERIFIED`（详情行标注 PARTIAL）；数据态部分可见（截图 10 行）；查询/编辑/提交/变更/关闭/取消/分页交互、预算计算规则、其他角色权限 `UNVERIFIED`；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7 更新；QA 独立验收与 §9.0/§9.8/§9.9 更新） |
 
 ## 9.1 原系统页面证据
 
@@ -135,23 +135,38 @@ window.SRM_R5_BATCH5_DEMO['procurement-req'] = Object.freeze({
 | `F-18` | 未观察 Loading/Empty/Error | 状态（设计机会） | `.skeleton-table`/`.empty-state`/`.no-result`/`.state-error` | 只替换数据区 | 设计补充（PROPOSED） | 覆盖（补充） | 旧 `UNVERIFIED` / 新 `PROPOSED` |
 | `F-19` | 顶部多页签「需求申请」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 本地静态原型）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+| 截图项 | 视口/状态 | 本地文件路径（受控） | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 详情 Drawer/新增 Drawer/更多确认/状态 | `design/pages/screenshots/r5-batch5/procurement-req-*.png` | `#view-procurement-req`、`#req-drawer`、`#req-modal` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认态（桌面） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-req-1440x1000.png` | `#view-procurement-req` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认态（移动） | 390×844 | `design/pages/screenshots/r5-batch5/procurement-req-390x844.png` | `#view-procurement-req` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 空态示例（state-empty） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-req-empty-1440x1000.png` | `#view-procurement-req` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 详情 Drawer（17 字段 + 10 列需求明细 + 审批历史空态） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-req-detail-1440x1000.png` | `#view-procurement-req` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 更多菜单（变更/关闭/取消） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-req-more-menu-1440x1000.png` | `#view-procurement-req` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 新增采购需求 Drawer（1120px，5 字段 + 12 列明细子表） | 1440×1000 | `design/pages/screenshots/r5-batch5/procurement-req-add-drawer-1440x1000.png` | `#view-procurement-req` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 5A 五页验收 **357/357 PASS**（每视口 119 项：1440×1000 / 1024×900 / 390×844；其中 procurement-req 31、procurement-pool 22、procurement-po 23、sourcing-project 22、sourcing-org 21）；同轮回归 **210/210 PASS**（每视口 70 项：Batch 4B 5 页 + Batch 4A 5 页 + Batch 3 7 页 + Batch 2A 8 页 + Batch 2B 8 页 + Batch 2.1 用户管理 + Batch 1 首页/消息（含 `#confirm-modal` 隔离）+ foundation/design-demo + 剩余真实占位（sourcing-method））。三视口无页面级横向溢出、无 console error/warning、无 pageerror、无外部请求、无 localStorage/sessionStorage/Cookie 写入、Logo 170×24。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：7 字段筛选（含日期范围、变更状态禁用）、12 列可达、详情 3 区块、新增 5 字段 + 12 列可编辑子表与预算合计、更多 3 项确认（本地状态/Toast）、分页、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：子表增删行/重排/计算、12 列全可达、变更状态禁用提示 |
+| `T-01` | 导航/筛选（含日期范围/禁用项）/列可达/行操作/明细子表/详情或 Tab/校验/确认/刷新/错误态/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO 状态；三视口无溢出 | 7 字段筛选（需求单号/标题/类型 5/审批状态 5/业务状态 7 原样；**变更状态下拉 options:[] + disabled +「暂无可选项」** D-17；需求日期 `daterange` 两 date 输入 + 分隔符，闭区间过滤）；12 列全可达（容器滚动 + sticky 操作列）；12 条 DEMO 10/页 2 页；三组 Tag（需求类型 5 / 审批 5 / 业务 7）；行内 详情/编辑/更多（无更多折叠）；**更多菜单 变更(warning)/关闭(danger)/取消(danger)**：变更确认「发起需求变更（演示）」仅 Toast 不改数据；关闭/取消确认（focus 取消）后仅本地 DEMO bizStatus→已关闭/已取消 + Toast，已关闭/已取消行再点仅提示；编辑只读提示；**详情 Drawer 760px 3 区块**：17 字段（含三组 Tag、需求说明/审批意见整行）、需求明细 10 列（容器滚动，2 行）、审批历史空态「暂无审批记录」；**新增采购需求 Drawer 1120px**：5 字段（*需求标题/*需求类型 默认 常规/*需求日期 默认示例日期/期望到货/需求说明）+ **12 列 lineItems**（序号自动/物料·单位·工厂·品类 select/规格/数量/日期/预算单价/预算金额只读公式 qty*price/已分配只读 0/删除），默认 1 行、预算合计 `预算合计: 0.00（DEMO）` aria-live，改数量/单价实时重算（2×10.5→21.00），添加/删除行后序号重排至空态「暂无明细行（DEMO）」，负数报「应不小于 0」并聚焦，3 必填（默认值满足后空提交仅报 reqTitle），有效提交仅关闭 + Toast；筛选日期 12-18→6 条、类型 urgent→2、审批 pending→3、业务 toSource→6。 三视口实测 `scrollWidth<=clientWidth`、表格仅容器滚动、Modal/Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁/确认默认焦点「取消」均通过；共享 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：变更状态禁用暂无可选项、dateRange 闭区间、12 列全可达、更多 3 项确认与本地状态、详情 17 字段/10 列/空历史、12 列子表实时合计/增删重排/行校验 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：7 字段筛选（含日期范围；**变更状态禁用「暂无可选项」**）、**12 列**全部可达（5 列不得丢失）、行内 详情/编辑/更多（变更/关闭/取消 三确认）、详情 Drawer（17 字段 + 10 列需求明细 + 审批历史空态原文）、新增 5 字段 + **12 列明细子表** + 预算合计（标 DEMO）、无真实单号/标题/物料/金额 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1「采购需求」/主按钮「新增采购需求」/`data-perm="prc:req:list"`/`.page-head`；7 字段筛选（需求单号/标题/类型 5/审批 5/业务 7/变更状态 0 项禁用「暂无可选项」/需求日期 daterange 双输入）+ 查询/重置/No-result；12 列全部可达（容器滚动 + sticky 操作列）、三组 Tag、12 条 DEMO 10/页 2 页；行内详情/编辑（只读提示）/更多（变更/关闭/取消，确认默认焦点取消；变更仅 Toast，关闭/取消仅本地 DEMO 状态）；详情 760px 3 区块 17 字段 + 10 列需求明细 + 审批历史空态「暂无审批记录」、无输入；新增 1120px Drawer 5 字段 + 12 列明细子表（3 必填、默认 1 行、添加/删除重排、预算金额/合计实时计算且标 DEMO/UNVERIFIED）；错误摘要/`aria-invalid`/首错聚焦、合法提交仅关闭 + Toast 不写列表，取消/Esc/遮罩/焦点返回正常 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 筛选、列、字段、枚举与 §9.1–§9.5 一致；`data-perm` 仅保留元数据、不隐藏入口（D-14）；变更状态按 D-17 保留但不加可选项；变更/关闭/取消区分并提供确认；未验证业务流程保持 `UNVERIFIED`，未冒充真实提交或审批 |
+| 交互与可访问性 | `PASS` | D-01 查询/重置、Enter/No-result、分页/页码/`aria-current`；Drawer 焦点陷阱/Esc/遮罩/焦点返回/滚动锁；必填、行校验、错误摘要、首错聚焦；确认默认焦点「取消」且关闭复位；独立 `#r5a-confirm-modal` 与消息页 `#confirm-modal`、用户页互不串文案；键盘 focus-visible、计数/合计 `aria-live`、表格 `caption`、状态不单靠颜色、reduced-motion 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；12 列仅容器滚动、末列可达；1120px Drawer / 760px 详情 Drawer 在桌面按设定宽度、390 全宽，打开时无页面溢出；Logo 170×24；本地 97 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 基线与 R5 Batch 5A 设计；本页 §9.6 的 6 张 `r5-batch5/procurement-req-*.png` 均存在且为 DEMO；`r5-batch5` 共 26 张截图完整、无新增/覆盖；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实需求单号/标题/物料/供应商/人员/金额；全部为中性示例并标 DEMO；data 模块 IIFE 深度冻结、`demo:true`；无 fetch/XHR/WebSocket/localStorage/sessionStorage/Cookie/innerHTML/eval；无外部 URL/CDN/字体/库；合法提交与状态动作均不真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页独立断言 141/141 通过（主套件 129 + 专项补充 12，三视口）；Batch 5A 五页独立验收 724/724 通过（浏览器 718 项：1440×1000 240、1024×900 239、390×844 239；静态审计 6/6），0 失败；同轮回归 135/135、确认模态隔离 15/15 通过（含 Batch 4B/4A/3/2A/2B/2.1、消息、design-demo 与剩余真实占位）；Python Playwright + Edge headless，2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 未发现功能、安全、可访问性或响应式缺陷；非阻断文案偏差：§9.4.3 约定合法提交 Toast 为「不提交真实需求」，实现使用公共引擎「静态演示，不提交真实数据」，安全语义一致，建议后续统一文案 |
 
 ## 9.9 当前证据等级与签核
 
@@ -159,6 +174,7 @@ window.SRM_R5_BATCH5_DEMO['procurement-req'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表/详情结构/新增弹窗/更多菜单；数据态部分截图；交互 `UNVERIFIED`） | 见 §9.1；详情行标注 PARTIAL |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/procurement-req.js` + `prototype/data/r5-batch5/procurement-req-demo.js` + 共享 `r5-list-engine.js`（Batch 5A E1–E14 扩展）/ `r5-batch5.css`；自测 357/357 PASS（见 §9.7）；独立 QA 724/724 通过（本页 141/141），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（交互 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；真实查询/分页/审批/权限、变更/关闭/取消流程、预算公式与取整、数量上下限、编辑回填、提交结果及真实数据等未验证项保持 `UNVERIFIED` |
 | PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |

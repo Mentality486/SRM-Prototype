@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="styles/r5-batch3.css">
   <link rel="stylesheet" href="styles/r5-batch4.css">
   <link rel="stylesheet" href="styles/r5-batch4b.css">
+  <link rel="stylesheet" href="styles/r5-batch5.css">
   <script src="./data/dashboard-demo.js" defer></script>
   <script src="./data/component-demo.js" defer></script>
   <script src="./data/navigation-real.js" defer></script>
@@ -93,6 +94,17 @@
   <script src="./pages/supplier-risk.js" defer></script>
   <script src="./pages/supplier-exit.js" defer></script>
   <script src="./pages/supplier-portal-change.js" defer></script>
+  <!-- R5 Batch 5A procurement & sourcing per-page demo data and page modules (shared r5-list-engine.js above) -->
+  <script src="./data/r5-batch5/procurement-req-demo.js" defer></script>
+  <script src="./data/r5-batch5/procurement-pool-demo.js" defer></script>
+  <script src="./data/r5-batch5/procurement-po-demo.js" defer></script>
+  <script src="./data/r5-batch5/sourcing-project-demo.js" defer></script>
+  <script src="./data/r5-batch5/sourcing-org-demo.js" defer></script>
+  <script src="./pages/procurement-req.js" defer></script>
+  <script src="./pages/procurement-pool.js" defer></script>
+  <script src="./pages/procurement-po.js" defer></script>
+  <script src="./pages/sourcing-project.js" defer></script>
+  <script src="./pages/sourcing-org.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -124,6 +136,8 @@
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
   </svg>
 
   <div class="app-shell" id="app-shell">
@@ -1565,6 +1579,13 @@
           <div class="view" data-view="supplier-risk" id="view-supplier-risk" data-page-key="supplier-risk" data-demo-view="true" hidden></div>
           <div class="view" data-view="supplier-exit" id="view-supplier-exit" data-page-key="supplier-exit" data-demo-view="true" hidden></div>
           <div class="view" data-view="supplier-portal-change" id="view-supplier-portal-change" data-page-key="supplier-portal-change" data-demo-view="true" hidden></div>
+
+          <!-- ====================== VIEW: R5 BATCH 5A (procurement + sourcing pages · DEMO containers) ====================== -->
+          <div class="view" data-view="procurement-req" id="view-procurement-req" data-page-key="procurement-req" data-demo-view="true" hidden></div>
+          <div class="view" data-view="procurement-pool" id="view-procurement-pool" data-page-key="procurement-pool" data-demo-view="true" hidden></div>
+          <div class="view" data-view="procurement-po" id="view-procurement-po" data-page-key="procurement-po" data-demo-view="true" hidden></div>
+          <div class="view" data-view="sourcing-project" id="view-sourcing-project" data-page-key="sourcing-project" data-demo-view="true" hidden></div>
+          <div class="view" data-view="sourcing-org" id="view-sourcing-org" data-page-key="sourcing-org" data-demo-view="true" hidden></div>
 
           <!-- ====================== VIEW: REAL PLACEHOLDER ====================== -->
           <div class="view" data-view="real-placeholder" id="view-real-placeholder" data-page-key="real-placeholder" hidden>
