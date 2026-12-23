@@ -1,0 +1,382 @@
+/* ==========================================================================
+   MING SRM · R5 Batch 3 page styles (PROPOSED · DEMO only)
+   --------------------------------------------------------------------------
+   Additive styles for the Batch 3 engine extensions (E2/E3/E4/E5/E6/E7/E8):
+   icon column, bulk danger button, tree quick search, detail dialog, switch
+   field, left tree panel, in-table empty state.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   E6 · Icon column (system-menu)
+   -------------------------------------------------------------------------- */
+.r5a-icon-cell {
+  width: 56px;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.r5a-icon-cell .icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+
+/* --------------------------------------------------------------------------
+   E4 · Bulk danger action in the filter card
+   -------------------------------------------------------------------------- */
+.r5a-bulk-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.btn-danger-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--color-danger);
+  background: #ffffff;
+  color: var(--color-danger-text);
+}
+
+.btn-danger-outline:hover {
+  background: var(--color-danger-soft);
+}
+
+.btn-danger-outline .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   E5 · Tree quick locate input (system-menu)
+   -------------------------------------------------------------------------- */
+.r5a-tree-search-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.r5a-tree-search-label {
+  color: var(--color-muted);
+  font-size: var(--font-size-2xs);
+  white-space: nowrap;
+}
+
+.r5a-tree-search-input {
+  width: 180px;
+  height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: var(--font-size-xs);
+}
+
+/* --------------------------------------------------------------------------
+   E3 · Read-only detail dialog (operlog)
+   -------------------------------------------------------------------------- */
+.r5a-detail-dialog .modal-body {
+  max-height: min(70vh, 640px);
+  overflow: auto;
+}
+
+.r5a-detail-item--full {
+  grid-column: 1 / -1;
+}
+
+.r5a-detail-mono .r5a-detail-value,
+.r5a-detail-mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  word-break: break-all;
+}
+
+.r5a-detail-scroll {
+  max-height: 140px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: #f7f9fc;
+  white-space: pre-wrap;
+}
+
+/* --------------------------------------------------------------------------
+   E7 · In-table empty state (base-price)
+   -------------------------------------------------------------------------- */
+.r5a-empty-in-table {
+  padding: 36px 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* --------------------------------------------------------------------------
+   E8 · Switch field (base-price 是否含税)
+   -------------------------------------------------------------------------- */
+.r5a-switch-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+}
+
+.r5a-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--layout-control-h);
+  cursor: pointer;
+}
+
+.r5a-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  white-space: nowrap;
+}
+
+.r5a-switch-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-border-strong);
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+.r5a-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 38, 60, 0.25);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.r5a-switch input:checked + .r5a-switch-track {
+  background: var(--color-primary);
+}
+
+.r5a-switch input:checked + .r5a-switch-track::after {
+  transform: translateX(16px);
+}
+
+.r5a-switch input:focus-visible + .r5a-switch-track {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.r5a-switch-text {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   E5 · Left tree panel layout (base-category)
+   -------------------------------------------------------------------------- */
+.r5a-left-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.r5a-left-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.r5a-left-panel {
+  position: sticky;
+  top: calc(var(--layout-header-h) + 16px);
+  max-height: calc(100vh - var(--layout-header-h) - 32px);
+  overflow: auto;
+}
+
+.r5a-left-head {
+  margin-bottom: 8px;
+}
+
+.r5a-left-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.r5a-left-link {
+  font-size: var(--font-size-2xs);
+}
+
+.r5a-left-close {
+  display: none;
+  width: auto;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.r5a-left-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.r5a-left-search .input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: var(--font-size-xs);
+}
+
+.r5a-left-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.r5a-left-tree-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.r5a-left-node {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.r5a-left-node:hover {
+  background: var(--color-primary-soft);
+}
+
+.r5a-left-node[aria-selected="true"] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.r5a-left-node:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.r5a-left-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: var(--radius-xs);
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.r5a-left-caret:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.r5a-left-caret-spacer {
+  display: inline-block;
+  width: 18px;
+  flex: none;
+}
+
+.r5a-left-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.r5a-left-empty {
+  padding: 16px 8px;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.r5a-left-note {
+  margin-top: 10px;
+}
+
+.r5a-left-toggle-row {
+  display: none;
+}
+
+.r5a-table-notice {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1080px) {
+  .r5a-left-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .r5a-left-panel {
+    position: static;
+    max-height: none;
+    display: none;
+  }
+
+  .r5a-left-layout.is-left-open .r5a-left-panel {
+    display: block;
+  }
+
+  .r5a-left-close {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .r5a-left-toggle-row {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  .r5a-tree-search-wrap {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .r5a-tree-search-input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r5a-switch-track,
+  .r5a-switch-track::after {
+    transition: none;
+  }
+}

@@ -26,6 +26,7 @@
     delete: '删除',
     detail: '详情',
     view: '查看',
+    open: '打开',
     testNumber: '试取号',
     more: '更多'
   };
@@ -102,10 +103,15 @@
      Data & page registry
      ------------------------------------------------------------------------ */
   function getData(pageKey, storeKey) {
-    // E1: page modules may live in the Batch 2B store; fall back to Batch 2A.
-    var stores = storeKey === 'r5-batch2b'
-      ? [global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO]
-      : [global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH2B_DEMO];
+    // E1: page modules may live in Batch 2A / 2B / 3 stores.
+    var stores;
+    if (storeKey === 'r5-batch3') {
+      stores = [global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO];
+    } else if (storeKey === 'r5-batch2b') {
+      stores = [global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH3_DEMO];
+    } else {
+      stores = [global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH3_DEMO];
+    }
     for (var i = 0; i < stores.length; i++) {
       var store = stores[i];
       if (!store || typeof store !== 'object') continue;
@@ -154,13 +160,24 @@
         filters: {},
         page: 1,
         pageSize: p.config.pagination ? (Number(p.config.pagination.pageSize) || 10) : 0,
-        mode: 'list',
-        collapsed: {}
+        mode: p.config.startEmpty ? 'empty' : 'list',
+        collapsed: {},
+        treeSearch: '',
+        leftNodeId: null,
+        leftCollapsed: {},
+        leftSearch: '',
+        demoRowsOn: !p.config.demoRowsToggle
       };
       buildView(p, view);
       ensureShared();
       ensurePageOverlays(p);
       p.mounted = true;
+    }
+    if (p.config.demoRowsToggle) {
+      /* Re-entering a startEmpty page always restores the default empty state. */
+      p.state.demoRowsOn = false;
+      p.state.page = 1;
+      p.state.mode = p.config.startEmpty ? 'empty' : 'list';
     }
     renderPage(p);
     return true;
@@ -187,13 +204,17 @@
     head.appendChild(copy);
 
     var actions = el('div', 'page-actions');
-    var createBtn = el('button', 'btn btn-primary', cfg.primaryLabel);
-    createBtn.type = 'button';
-    createBtn.setAttribute('data-r5a-action', 'open-create');
-    createBtn.setAttribute('aria-haspopup', 'dialog');
-    if (cfg.create) createBtn.setAttribute('aria-controls', cfg.create.modalId);
-    actions.appendChild(createBtn);
-    head.appendChild(actions);
+    var primary = cfg.primaryAction || (cfg.primaryLabel ? { key: 'open-create', label: cfg.primaryLabel } : null);
+    if (primary) {
+      var createBtn = el('button', 'btn btn-primary', primary.label || cfg.primaryLabel || '新增');
+      createBtn.type = 'button';
+      createBtn.setAttribute('data-r5a-action', primary.key || 'open-create');
+      createBtn.setAttribute('aria-haspopup', 'dialog');
+      if (cfg.create) createBtn.setAttribute('aria-controls', cfg.create.modalId);
+      if (primary.note && cfg.notes && cfg.notes[primary.note]) createBtn.setAttribute('aria-controls', cfg.notes[primary.note].id);
+      actions.appendChild(createBtn);
+    }
+    if (actions.firstChild) head.appendChild(actions);
     view.appendChild(head);
 
     var banner = el('div', 'notice notice-warning dashboard-banner');
@@ -211,7 +232,80 @@
     if (cfg.filter && cfg.filter.fields && cfg.filter.fields.length) {
       view.appendChild(buildFilterCard(p));
     }
-    view.appendChild(buildTableCard(p));
+    if (cfg.leftPanel) {
+      view.appendChild(buildLeftLayout(p));
+    } else {
+      view.appendChild(buildTableCard(p));
+    }
+  }
+
+  /* E5: left tree panel + right content layout (base-category). */
+  function buildLeftLayout(p) {
+    var cfg = p.config;
+    var lp = cfg.leftPanel;
+    var layout = el('div', 'r5a-left-layout');
+    layout.setAttribute('data-r5a-left-layout', cfg.pageKey);
+    var aside = el('aside', 'card r5a-left-panel');
+    aside.id = 'left-panel-' + cfg.pageKey;
+    aside.setAttribute('data-r5a-left-panel', cfg.pageKey);
+    var head = el('div', 'card-head r5a-left-head');
+    head.appendChild(el('h3', '', lp.title || '分类树'));
+    var hActions = el('div', 'r5a-left-head-actions');
+    var exp = el('button', 'link-btn r5a-left-link', lp.expandAllLabel || '展开全部');
+    exp.type = 'button';
+    exp.setAttribute('data-r5a-left-expand-all', '');
+    hActions.appendChild(exp);
+    var col = el('button', 'link-btn r5a-left-link', lp.collapseAllLabel || '收起全部');
+    col.type = 'button';
+    col.setAttribute('data-r5a-left-collapse-all', '');
+    hActions.appendChild(col);
+    var closeBtn = el('button', 'icon-btn r5a-left-close', '收起');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('data-r5a-action', 'close-left-panel');
+    closeBtn.setAttribute('aria-label', '收起' + (lp.title || '分类树'));
+    hActions.appendChild(closeBtn);
+    head.appendChild(hActions);
+    aside.appendChild(head);
+    var searchRow = el('div', 'r5a-left-search');
+    var searchInput = el('input', 'input');
+    searchInput.type = 'text';
+    searchInput.id = 'left-search-' + cfg.pageKey;
+    searchInput.setAttribute('data-r5a-left-search', cfg.pageKey);
+    searchInput.placeholder = lp.searchPlaceholder || '搜索分类名称';
+    searchInput.setAttribute('aria-label', lp.searchLabel || ('搜索' + (lp.title || '分类树')));
+    searchInput.setAttribute('autocomplete', 'off');
+    searchRow.appendChild(searchInput);
+    var sBtn = el('button', 'btn btn-secondary btn-sm', '搜索');
+    sBtn.type = 'button';
+    sBtn.setAttribute('data-r5a-left-search-btn', cfg.pageKey);
+    searchRow.appendChild(sBtn);
+    aside.appendChild(searchRow);
+    var treeHost = el('div', 'r5a-left-tree');
+    treeHost.setAttribute('data-r5a-left-tree', cfg.pageKey);
+    aside.appendChild(treeHost);
+    aside.appendChild(el('p', 'hint r5a-left-note', lp.note || '左树交互未采集（UNVERIFIED），此处为本地演示。'));
+    layout.appendChild(aside);
+    var main = el('div', 'r5a-left-main');
+    if (cfg.tableNotice) {
+      var notice = el('div', 'notice notice-info r5a-table-notice');
+      notice.setAttribute('role', 'note');
+      notice.appendChild(svgIcon('i-info'));
+      var nb = el('div', 'notice-body');
+      nb.appendChild(el('span', '', cfg.tableNotice));
+      notice.appendChild(nb);
+      main.appendChild(notice);
+    }
+    var toggleWrap = el('div', 'r5a-left-toggle-row');
+    var tBtn = el('button', 'btn btn-secondary btn-sm r5a-left-toggle', lp.toggleLabel || '分类树');
+    tBtn.type = 'button';
+    tBtn.setAttribute('data-r5a-action', 'toggle-left-panel');
+    tBtn.setAttribute('aria-controls', 'left-panel-' + cfg.pageKey);
+    tBtn.setAttribute('aria-expanded', 'false');
+    toggleWrap.appendChild(tBtn);
+    main.appendChild(toggleWrap);
+    main.appendChild(buildTableCard(p));
+    layout.appendChild(main);
+    return layout;
   }
 
   /* E5: page-level parse panel (top of page, above the filter card). */
@@ -307,9 +401,49 @@
     fActions.appendChild(qBtn);
     fActions.appendChild(rBtn);
     grid.appendChild(fActions);
+    if (cfg.bulkActions && cfg.bulkActions.length) {
+      var bulkRow = el('div', 'r5a-bulk-actions');
+      cfg.bulkActions.forEach(function (ba) {
+        var b = el('button', 'btn btn-sm btn-danger-outline');
+        b.type = 'button';
+        b.setAttribute('data-r5a-action', ba.action || ('clear-' + cfg.pageKey));
+        if (ba.ariaLabel) b.setAttribute('aria-label', ba.ariaLabel);
+        if (ba.icon) b.appendChild(svgIcon(ba.icon));
+        b.appendChild(document.createTextNode(ba.label || '清空'));
+        bulkRow.appendChild(b);
+      });
+      grid.appendChild(bulkRow);
+    }
     form.appendChild(grid);
     card.appendChild(form);
     return card;
+  }
+
+  function buildEmptyStateNode(p) {
+    var cfg = p.config;
+    var es = cfg.emptyState || {};
+    var empty = el('div', 'empty-state r5a-state-block' + (es.inTable ? ' r5a-empty-in-table' : ''));
+    empty.setAttribute('data-r5a-state', 'empty');
+    empty.setAttribute('role', 'status');
+    empty.hidden = true;
+    var ei = el('div', 'empty-icon');
+    ei.setAttribute('aria-hidden', 'true');
+    ei.appendChild(svgIcon(es.icon || 'i-inbox'));
+    empty.appendChild(ei);
+    empty.appendChild(el('h3', '', es.title || '暂无示例数据'));
+    empty.appendChild(el('p', '', es.text || '当前本地 DEMO 数据为空。请切换回列表或重新加载演示数据。'));
+    if (es.actionLabel) {
+      var ab = el('button', 'btn btn-primary btn-sm', es.actionLabel);
+      ab.type = 'button';
+      ab.setAttribute('data-r5a-action', es.action || 'open-create');
+      empty.appendChild(ab);
+    } else {
+      var back = el('button', 'btn btn-secondary btn-sm', '返回列表');
+      back.type = 'button';
+      back.setAttribute('data-r5a-action', 'state-list');
+      empty.appendChild(back);
+    }
+    return empty;
   }
 
   function buildTableCard(p) {
@@ -329,6 +463,21 @@
     toolbar.appendChild(count);
 
     var right = el('div', 'r5a-toolbar-right');
+    if (cfg.table && cfg.table.mode === 'tree' && cfg.table.search) {
+      var sWrap = el('span', 'r5a-tree-search-wrap');
+      var sId = cfg.table.searchId || (cfg.pageKey + '-tree-search');
+      var sLabel = el('label', 'r5a-tree-search-label', cfg.table.searchLabel || '快速定位（候选，DEMO）');
+      sLabel.setAttribute('for', sId);
+      sWrap.appendChild(sLabel);
+      var sInput = el('input', 'input r5a-tree-search-input');
+      sInput.type = 'text';
+      sInput.id = sId;
+      sInput.setAttribute('data-r5a-tree-search', cfg.pageKey);
+      sInput.placeholder = cfg.table.searchPlaceholder || '菜单名称 / 权限标识';
+      sInput.setAttribute('autocomplete', 'off');
+      sWrap.appendChild(sInput);
+      right.appendChild(sWrap);
+    }
     if (cfg.table && cfg.table.mode === 'tree') {
       var expandAll = el('button', 'link-btn r5a-state-link', '展开全部');
       expandAll.type = 'button';
@@ -345,6 +494,12 @@
       btn.setAttribute('data-r5a-action', pair[0]);
       right.appendChild(btn);
     });
+    if (cfg.demoRowsToggle) {
+      var demoBtn = el('button', 'btn btn-secondary btn-sm r5a-demo-rows-toggle', cfg.demoRowsToggleOnLabel || '查看示例行（DEMO）');
+      demoBtn.type = 'button';
+      demoBtn.setAttribute('data-r5a-action', 'toggle-demo-rows');
+      right.appendChild(demoBtn);
+    }
     toolbar.appendChild(right);
     card.appendChild(toolbar);
 
@@ -375,6 +530,9 @@
     tbody.setAttribute('data-r5a-tbody', cfg.pageKey);
     table.appendChild(tbody);
     wrap.appendChild(table);
+    if (cfg.emptyState && cfg.emptyState.inTable) {
+      wrap.appendChild(buildEmptyStateNode(p));
+    }
     card.appendChild(wrap);
 
     // Loading skeleton
@@ -415,8 +573,8 @@
     err.appendChild(eb);
     card.appendChild(err);
 
-    // No-result state (only when a filter exists)
-    if (cfg.filter) {
+    // No-result state (when a filter exists or a candidate tree search is present)
+    if (cfg.filter || (cfg.table && cfg.table.search)) {
       var nores = el('div', 'empty-state no-result pattern-no-result r5a-state-block');
       nores.setAttribute('data-r5a-state', 'no-result');
       nores.setAttribute('role', 'status');
@@ -434,22 +592,11 @@
       card.appendChild(nores);
     }
 
-    // Empty state
-    var empty = el('div', 'empty-state r5a-state-block');
-    empty.setAttribute('data-r5a-state', 'empty');
-    empty.setAttribute('role', 'status');
-    empty.hidden = true;
-    var ei = el('div', 'empty-icon');
-    ei.setAttribute('aria-hidden', 'true');
-    ei.appendChild(svgIcon('i-inbox'));
-    empty.appendChild(ei);
-    empty.appendChild(el('h3', '', '暂无示例数据'));
-    empty.appendChild(el('p', '', '当前本地 DEMO 数据为空。请切换回列表或重新加载演示数据。'));
-    var back = el('button', 'btn btn-secondary btn-sm', '返回列表');
-    back.type = 'button';
-    back.setAttribute('data-r5a-action', 'state-list');
-    empty.appendChild(back);
-    card.appendChild(empty);
+    // Empty state (external block; skipped when the page renders the empty
+    // state inside the table container to keep headers visible)
+    if (!(cfg.emptyState && cfg.emptyState.inTable)) {
+      card.appendChild(buildEmptyStateNode(p));
+    }
 
     var footer = el('div', 'table-footer');
     var pageMeta = el('span', 'table-meta', '');
@@ -484,6 +631,7 @@
 
   function getFilteredRows(p) {
     var cfg = p.config;
+    if (cfg.demoRowsToggle && p.state.demoRowsOn === false) return [];
     var rows = p.state.rows.slice();
     if (!cfg.filter) return rows;
     cfg.filter.fields.forEach(function (f) {
@@ -608,7 +756,7 @@
             caret.type = 'button';
             caret.setAttribute('data-r5a-row-toggle', String(row.id));
             caret.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-            caret.setAttribute('aria-label', (collapsed ? '展开' : '收起') + '子部门 ' + String(val));
+            caret.setAttribute('aria-label', (collapsed ? '展开' : '收起') + (cfg.table.childLabel || '子部门') + ' ' + String(val));
             td.appendChild(caret);
           } else {
             var sp = el('span', 'r5a-row-toggle-spacer');
@@ -624,11 +772,30 @@
           td.className = 'r5a-cell-id';
           td.textContent = String(val);
           break;
-        case 'primary':
+        case 'primary': {
+          var pv = val === undefined || val === null || val === '' ? '-' : String(val);
           td.className = 'cell-primary r5a-ellipsis';
-          td.textContent = String(val);
-          td.title = String(val);
+          td.textContent = pv;
+          td.title = pv;
           break;
+        }
+        case 'monoDash': {
+          var mdv = val === undefined || val === null || val === '' ? '-' : String(val);
+          td.className = 'r5a-mono r5a-ellipsis';
+          td.textContent = mdv;
+          td.title = mdv;
+          break;
+        }
+        case 'icon': {
+          var iv = val === undefined || val === null ? '' : String(val);
+          td.className = 'r5a-icon-cell';
+          if (iv) {
+            td.appendChild(svgIcon(iv));
+          } else {
+            td.textContent = '-';
+          }
+          break;
+        }
         case 'mono':
           td.className = 'r5a-mono';
           td.textContent = String(val);
@@ -737,11 +904,74 @@
     nav.appendChild(jumpForm);
   }
 
+  function treeSearchActive(p) {
+    var cfg = p.config;
+    return !!(cfg.table && cfg.table.search && String(p.state.treeSearch || '').trim());
+  }
+
+  function leftNodeActive(p) {
+    var id = p.state.leftNodeId;
+    return !!(p.config.leftPanel && id !== null && id !== undefined && id !== '');
+  }
+
+  /* E5: ids included in the tree view: filter fields + candidate search +
+     left-panel selection, with the ancestor chain always retained. */
+  function computeTreeIncluded(p) {
+    var cfg = p.config;
+    var st = p.state;
+    var parentKey = (cfg.table && cfg.table.parentKey) || 'parentId';
+    var base = getFilteredRows(p);
+    var set = {};
+    base.forEach(function (r) { set[String(r.id)] = true; });
+    var search = String(st.treeSearch || '').trim().toLowerCase();
+    if (cfg.table && cfg.table.search && search) {
+      var keys = cfg.table.searchKeys || [];
+      var hitSet = {};
+      base.forEach(function (r) {
+        var hit = keys.some(function (k) {
+          return String(r[k] === undefined || r[k] === null ? '' : r[k]).toLowerCase().indexOf(search) !== -1;
+        });
+        if (hit) hitSet[String(r.id)] = true;
+      });
+      set = hitSet;
+    }
+    if (cfg.leftPanel && leftNodeActive(p)) {
+      var sub = {};
+      sub[String(st.leftNodeId)] = true;
+      var changed = true;
+      while (changed) {
+        changed = false;
+        p.state.rows.forEach(function (r) {
+          var pid = r[parentKey];
+          if (pid !== null && pid !== undefined && sub[String(pid)] && !sub[String(r.id)]) {
+            sub[String(r.id)] = true;
+            changed = true;
+          }
+        });
+      }
+      Object.keys(set).forEach(function (id) { if (!sub[id]) delete set[id]; });
+    }
+    var included = {};
+    Object.keys(set).forEach(function (id) {
+      included[id] = true;
+      var cur = findRow(p, id);
+      var guard = 0;
+      while (cur && guard++ < 200) {
+        var pid = cur[parentKey];
+        if (pid === null || pid === undefined || pid === '') break;
+        included[String(pid)] = true;
+        cur = findRow(p, pid);
+      }
+    });
+    return included;
+  }
+
   /* E6: depth-first flatten for table.mode:'tree' (parentId -> children). */
-  function flattenTreeRows(p) {
+  function flattenTreeRows(p, included) {
     var cfg = p.config;
     var parentKey = cfg.table.parentKey || 'parentId';
     var orderKey = cfg.table.orderKey || 'order';
+    if (!included) included = computeTreeIncluded(p);
     var byParent = {};
     p.state.rows.forEach(function (row) {
       var pid = row[parentKey];
@@ -760,24 +990,110 @@
     var out = [];
     var collapsed = p.state.collapsed || {};
     function walk(pid, depth) {
-      var list = byParent[pid] || [];
+      var list = (byParent[pid] || []).filter(function (r) { return included[String(r.id)]; });
       list.forEach(function (row) {
         var childKey = String(row.id);
-        var children = byParent[childKey] || [];
+        var children = (byParent[childKey] || []).filter(function (r) { return included[String(r.id)]; });
         out.push({ row: row, depth: depth, hasChildren: children.length > 0, hidden: false });
         if (children.length && !collapsed[childKey]) {
-          var start = out.length;
           walk(childKey, depth + 1);
-          if (collapsed[pid]) {
-            for (var i = start; i < out.length; i++) out[i].hidden = true;
-          }
-        } else if (children.length && collapsed[childKey]) {
-          // subtree omitted while collapsed
         }
       });
     }
     walk('', 0);
     return out;
+  }
+
+  /* E5: left tree panel (base-category). */
+  function renderLeftPanel(p) {
+    var cfg = p.config;
+    var lp = cfg.leftPanel;
+    if (!lp) return;
+    var view = document.getElementById('view-' + cfg.pageKey);
+    var host = view ? view.querySelector('[data-r5a-left-tree]') : null;
+    if (!host) return;
+    var parentKey = (cfg.table && cfg.table.parentKey) || 'parentId';
+    var orderKey = (cfg.table && cfg.table.orderKey) || 'order';
+    var nameKey = lp.nameKey || (cfg.table && cfg.table.labelKey) || 'categoryName';
+    var rows = p.state.rows;
+    var children = {};
+    rows.forEach(function (r) {
+      var pid = r[parentKey];
+      var k = pid === null || pid === undefined || pid === '' ? '' : String(pid);
+      if (!children[k]) children[k] = [];
+      children[k].push(r);
+    });
+    Object.keys(children).forEach(function (k) {
+      children[k].sort(function (a, b) {
+        var ao = Number(a[orderKey]) || 0; var bo = Number(b[orderKey]) || 0;
+        if (ao !== bo) return ao - bo;
+        return Number(a.id) - Number(b.id);
+      });
+    });
+    var search = String(p.state.leftSearch || '').trim().toLowerCase();
+    var matched = null;
+    if (search) {
+      matched = {};
+      rows.forEach(function (r) {
+        if (String(r[nameKey] || '').toLowerCase().indexOf(search) !== -1) {
+          matched[String(r.id)] = true;
+          var cur = r; var guard = 0;
+          while (cur && guard++ < 200) {
+            var pid = cur[parentKey];
+            if (pid === null || pid === undefined || pid === '') break;
+            matched[String(pid)] = true;
+            cur = findRow(p, pid);
+          }
+        }
+      });
+    }
+    clear(host);
+    var tree = el('div', 'r5a-left-tree-inner');
+    tree.setAttribute('role', 'tree');
+    tree.setAttribute('aria-label', lp.title || '分类树');
+    var allBtn = el('button', 'r5a-left-node r5a-left-all');
+    allBtn.type = 'button';
+    allBtn.setAttribute('role', 'treeitem');
+    allBtn.setAttribute('data-r5a-left-node', '');
+    allBtn.setAttribute('aria-selected', leftNodeActive(p) ? 'false' : 'true');
+    allBtn.appendChild(el('span', 'r5a-left-name', '全部'));
+    tree.appendChild(allBtn);
+    var visibleCount = 0;
+    var collapsed = p.state.leftCollapsed || {};
+    function walk(pid, depth) {
+      (children[pid] || []).forEach(function (row) {
+        var id = String(row.id);
+        if (matched && !matched[id]) return;
+        var kids = (children[id] || []).filter(function (c) { return !matched || matched[String(c.id)]; });
+        var isCollapsed = !!collapsed[id];
+        visibleCount += 1;
+        var btn = el('button', 'r5a-left-node');
+        btn.type = 'button';
+        btn.setAttribute('role', 'treeitem');
+        btn.setAttribute('data-r5a-left-node', id);
+        btn.setAttribute('aria-selected', String(String(p.state.leftNodeId || '') === id));
+        btn.style.paddingLeft = (depth * 16) + 'px';
+        if (kids.length) {
+          btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+          var caret = el('span', 'r5a-left-caret', isCollapsed ? '▸' : '▾');
+          caret.setAttribute('data-r5a-left-toggle', id);
+          caret.setAttribute('aria-hidden', 'true');
+          btn.appendChild(caret);
+        } else {
+          btn.appendChild(el('span', 'r5a-left-caret-spacer', ''));
+        }
+        btn.appendChild(el('span', 'r5a-left-name', String(row[nameKey] || '')));
+        tree.appendChild(btn);
+        if (kids.length && !isCollapsed) walk(id, depth + 1);
+      });
+    }
+    walk('', 0);
+    host.appendChild(tree);
+    if (visibleCount === 0) {
+      var emptyEl = el('div', 'r5a-left-empty', lp.emptyLabel || '未找到分类');
+      emptyEl.setAttribute('role', 'status');
+      host.appendChild(emptyEl);
+    }
   }
 
   function renderPage(p) {
@@ -788,20 +1104,27 @@
 
     var filtered = getFilteredRows(p);
     var total = filtered.length;
+    var isTree = !!(cfg.table && cfg.table.mode === 'tree');
+    var treeIncluded = null;
+    if (isTree) {
+      treeIncluded = computeTreeIncluded(p);
+      total = Object.keys(treeIncluded).length;
+    }
     var pageSize = cfg.pagination ? st.pageSize : Math.max(1, total);
     var totalPages = cfg.pagination ? Math.max(1, Math.ceil(total / pageSize)) : 1;
     if (st.page > totalPages) st.page = totalPages;
     if (st.page < 1) st.page = 1;
+    var sourceRows = (cfg.demoRowsToggle && st.demoRowsOn === false) ? 0 : st.rows.length;
 
     if (st.mode === 'list' && total === 0) {
-      st.mode = (cfg.filter && hasActiveFilter(p)) ? 'no-result' : 'empty';
+      st.mode = (sourceRows > 0 && (hasActiveFilter(p) || treeSearchActive(p) || leftNodeActive(p))) ? 'no-result' : 'empty';
     }
     var mode = st.mode;
-    var isTree = !!(cfg.table && cfg.table.mode === 'tree');
+    var inTableEmpty = !!(cfg.emptyState && cfg.emptyState.inTable);
 
     var tbody = view.querySelector('[data-r5a-tbody]');
     if (isTree) {
-      var treeList = flattenTreeRows(p);
+      var treeList = flattenTreeRows(p, treeIncluded);
       if (tbody) {
         clear(tbody);
         treeList.forEach(function (item) {
@@ -830,15 +1153,17 @@
     if (metaEl) {
       if (mode === 'loading') metaEl.textContent = '加载中（示例）';
       else if (mode === 'error') metaEl.textContent = '加载失败（示例）';
-      else if (cfg.pagination) metaEl.textContent = '第 ' + (total ? st.page : 0) + '/' + (total ? totalPages : 0) + ' 页 · ' + pageSize + ' 条/页（DEMO）';
-      else metaEl.textContent = '共 ' + total + ' ' + (cfg.countUnit || '条示例') + '（DEMO）';
+      else if (cfg.pagination) {
+        if (total === 0 && inTableEmpty) metaEl.textContent = '第 1/1 页 · ' + pageSize + ' 条/页（DEMO）';
+        else metaEl.textContent = '第 ' + (total ? st.page : 0) + '/' + (total ? totalPages : 0) + ' 页 · ' + pageSize + ' 条/页（DEMO）';
+      } else metaEl.textContent = '共 ' + total + ' ' + (cfg.countUnit || '条示例') + '（DEMO）';
     }
 
-    var showTable = mode === 'list' && total > 0;
+    var showTable = (mode === 'list' && total > 0) || (mode === 'empty' && inTableEmpty);
     var tableWrap = view.querySelector('[data-r5a-table-wrap]');
     if (tableWrap) tableWrap.hidden = !showTable;
     var pagNav = view.querySelector('[data-r5a-pagination]');
-    if (pagNav) pagNav.hidden = !showTable;
+    if (pagNav) pagNav.hidden = !(showTable || (mode === 'empty' && inTableEmpty));
 
     var stateNames = ['loading', 'error', 'empty', 'no-result'];
     stateNames.forEach(function (name) {
@@ -846,6 +1171,15 @@
       if (node) node.hidden = mode !== name;
     });
 
+    if (cfg.demoRowsToggle) {
+      var demoBtn = view.querySelector('[data-r5a-action="toggle-demo-rows"]');
+      if (demoBtn) {
+        demoBtn.textContent = st.demoRowsOn
+          ? (cfg.demoRowsToggleOffLabel || '返回空态（DEMO）')
+          : (cfg.demoRowsToggleOnLabel || '查看示例行（DEMO）');
+      }
+    }
+    if (cfg.leftPanel) renderLeftPanel(p);
     if (cfg.pagination) renderPagination(p, totalPages);
   }
 
@@ -936,7 +1270,7 @@
   function openConfirm(opts) {
     ensureShared();
     resetConfirm();
-    confirmState = { pageKey: opts.pageKey, kind: opts.kind, rowId: String(opts.rowId) };
+    confirmState = { pageKey: opts.pageKey, kind: opts.kind, rowId: String(opts.rowId), bulkKey: opts.bulkKey || '' };
     shared.confirmTitle.textContent = opts.title;
     shared.confirmDesc.textContent = opts.desc;
     shared.confirmOk.textContent = opts.okLabel || '确认（演示）';
@@ -1010,7 +1344,8 @@
       buildNoteModal(cfg.notes[key]);
     });
     if (cfg.valueDialog) buildValueDialog(cfg.valueDialog);
-    if (cfg.detail && cfg.detail.drawerId) buildDetailDrawer(p);
+    if (cfg.detail && cfg.detail.container === 'dialog') buildDetailDialog(p);
+    else if (cfg.detail && cfg.detail.drawerId) buildDetailDrawer(p);
   }
 
   function buildNoteModal(note) {
@@ -1111,6 +1446,82 @@
 
     modal.appendChild(dialog);
     document.body.appendChild(modal);
+  }
+
+  /* E3: read-only detail dialog (operlog) — X + Esc/backdrop only, no footer. */
+  function buildDetailDialog(p) {
+    var d = p.config.detail;
+    if (document.getElementById(d.dialogId)) return;
+    var titleId = d.titleId || (d.dialogId + '-title');
+    var modal = el('div', 'modal r5a-detail-dialog');
+    modal.id = d.dialogId;
+    modal.dataset.open = 'false';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', titleId);
+    modal.setAttribute('data-r5a-dialog', p.config.pageKey);
+    modal.hidden = true;
+    var back = el('div', 'modal-backdrop');
+    back.setAttribute('data-action', 'close-modal');
+    back.setAttribute('data-modal-backdrop', '');
+    back.setAttribute('aria-hidden', 'true');
+    modal.appendChild(back);
+    var dialog = el('div', 'modal-dialog');
+    dialog.style.width = 'min(' + (d.width || 760) + 'px, 100%)';
+    var head = el('header', 'modal-head');
+    var hd = el('div');
+    hd.appendChild(el('p', 'modal-kicker', 'DETAIL · DEMO'));
+    var h2 = el('h2', '', d.title || '详情');
+    h2.id = titleId;
+    hd.appendChild(h2);
+    head.appendChild(hd);
+    var x = el('button', 'icon-btn');
+    x.type = 'button';
+    x.setAttribute('data-action', 'close-modal');
+    x.setAttribute('aria-label', '关闭');
+    x.appendChild(svgIcon('i-x'));
+    head.appendChild(x);
+    dialog.appendChild(head);
+    var body = el('div', 'modal-body');
+    body.appendChild(el('p', 'modal-desc', '只读详情（DEMO）；字段结构已采集（VERIFIED），数据为中性示例。'));
+    var grid = el('div', 'r5a-detail-grid r5a-detail-dialog-grid');
+    grid.setAttribute('data-r5a-detail-fields', p.config.pageKey);
+    body.appendChild(grid);
+    dialog.appendChild(body);
+    modal.appendChild(dialog);
+    document.body.appendChild(modal);
+  }
+
+  function fillDetailFields(host, fields, row, cfg) {
+    clear(host);
+    (fields || []).forEach(function (f) {
+      var item = el('div', 'r5a-detail-item' + (f.col === 'full' ? ' r5a-detail-item--full' : ''));
+      item.appendChild(el('span', 'r5a-detail-label', f.label));
+      var value = el('span', 'r5a-detail-value' + (f.mono ? ' r5a-detail-mono' : '') + (f.scroll ? ' r5a-detail-scroll' : ''));
+      var raw = row[f.key];
+      if (f.type === 'status') {
+        value.appendChild(buildTag(statusInfo(cfg, raw)));
+      } else if (f.type === 'tagMap') {
+        value.appendChild(buildTag(tagInfo(cfg, f.map, raw)));
+      } else if (f.type === 'members') {
+        value.textContent = Array.isArray(raw) && raw.length ? raw.join('、') : '-';
+      } else {
+        value.textContent = raw === undefined || raw === null || raw === '' ? '-' : String(raw);
+      }
+      item.appendChild(value);
+      host.appendChild(item);
+    });
+  }
+
+  function openDetailDialog(p, row, trigger) {
+    var d = p.config.detail;
+    if (!d || d.container !== 'dialog') return;
+    var modal = document.getElementById(d.dialogId);
+    if (!modal) return;
+    var host = modal.querySelector('[data-r5a-detail-fields]');
+    if (!host) return;
+    fillDetailFields(host, d.fields || [], row, p.config);
+    openModal(d.dialogId, trigger);
   }
 
   function buildDetailDrawer(p) {
@@ -1278,6 +1689,34 @@
       var hint = el('p', 'field-hint', f.help);
       hint.id = helpId;
       wrap.appendChild(hint);
+    }
+
+    if (f.type === 'switch') {
+      var swLabel = el('span', 'r5a-switch-label', fieldLabelText(f));
+      wrap.appendChild(swLabel);
+      var swBox = el('label', 'r5a-switch');
+      var swInput = el('input');
+      swInput.type = 'checkbox';
+      swInput.id = fid;
+      swInput.name = f.name;
+      swInput.setAttribute('role', 'switch');
+      swInput.setAttribute('data-r5a-switch-input', '');
+      swInput.setAttribute('aria-label', fieldLabelText(f));
+      swInput.setAttribute('aria-describedby', described);
+      var swLabels = f.labels || { off: '关', on: '开' };
+      swInput.checked = !!f.value;
+      swInput.setAttribute('aria-checked', swInput.checked ? 'true' : 'false');
+      swBox.appendChild(swInput);
+      var swTrack = el('span', 'r5a-switch-track');
+      swTrack.setAttribute('aria-hidden', 'true');
+      swBox.appendChild(swTrack);
+      var swText = el('span', 'r5a-switch-text', swInput.checked ? swLabels.on : swLabels.off);
+      swText.setAttribute('data-r5a-switch-text', '');
+      swBox.appendChild(swText);
+      wrap.appendChild(swBox);
+      addHelp();
+      addError();
+      return wrap;
     }
 
     if (f.type === 'radio') {
@@ -1843,6 +2282,16 @@
           });
           updateTreeCount(wrap);
         }
+      } else if (f.type === 'switch') {
+        var swEl = document.getElementById(fid);
+        if (swEl) {
+          swEl.checked = !!f.value;
+          swEl.setAttribute('aria-checked', swEl.checked ? 'true' : 'false');
+          var swWrapEl = form.querySelector('[data-r5a-field="' + f.name + '"]');
+          var swTxtEl = swWrapEl ? swWrapEl.querySelector('[data-r5a-switch-text]') : null;
+          var swLabs = f.labels || { off: '关', on: '开' };
+          if (swTxtEl) swTxtEl.textContent = swEl.checked ? swLabs.on : swLabs.off;
+        }
       } else if (f.type === 'stages') {
         var stagesHost = form.querySelector('[data-r5a-stages="' + f.name + '"]');
         if (stagesHost) {
@@ -1942,6 +2391,9 @@
       } else if (f.type === 'multiselect') {
         var ms = document.getElementById(fieldId(c, f.name));
         values[f.name] = ms ? Array.prototype.filter.call(ms.options, function (o) { return o.selected; }).map(function (o) { return o.value; }) : [];
+      } else if (f.type === 'switch') {
+        var swEl = document.getElementById(fieldId(c, f.name));
+        values[f.name] = swEl ? (swEl.checked ? '1' : '0') : '0';
       } else if (f.type === 'stages') {
         var host = form.querySelector('[data-r5a-stages="' + f.name + '"]');
         var rows = host ? Array.prototype.slice.call(host.querySelectorAll('[data-r5a-stage-row]')) : [];
@@ -2123,6 +2575,13 @@
       });
       renderPage(p);
       toast('示例反馈：已更新本地 DEMO 状态（不执行真实操作）');
+    } else if (st.kind === 'bulk') {
+      // E4: dangerous bulk placeholder — Toast only, DEMO data untouched.
+      var bulkDef = null;
+      (p.config.bulkActions || []).forEach(function (b) {
+        if ((b.key || 'bulk') === st.bulkKey) bulkDef = b;
+      });
+      toast((bulkDef && bulkDef.demoToast) || '示例反馈：批量操作为静态演示（不执行真实操作）');
     }
   }
 
@@ -2156,36 +2615,16 @@
     if (!d || !d.drawerId) return;
     var drawer = document.getElementById(d.drawerId);
     if (!drawer) return;
-    function fillFields(host, fields) {
-      clear(host);
-      (fields || []).forEach(function (f) {
-        var item = el('div', 'r5a-detail-item');
-        item.appendChild(el('span', 'r5a-detail-label', f.label));
-        var value = el('span', 'r5a-detail-value');
-        var raw = row[f.key];
-        if (f.type === 'status') {
-          value.appendChild(buildTag(statusInfo(p.config, raw)));
-        } else if (f.type === 'tagMap') {
-          value.appendChild(buildTag(tagInfo(p.config, f.map, raw)));
-        } else if (f.type === 'members') {
-          value.textContent = Array.isArray(raw) && raw.length ? raw.join('、') : '-';
-        } else {
-          value.textContent = raw === undefined || raw === null || raw === '' ? '-' : String(raw);
-        }
-        item.appendChild(value);
-        host.appendChild(item);
-      });
-    }
     if (d.groups && d.groups.length) {
       d.groups.forEach(function (group, idx) {
         var key = group.key || ('group-' + (idx + 1));
         var host = drawer.querySelector('[data-r5a-detail-group="' + key + '"] [data-r5a-detail-group-grid]');
-        if (host) fillFields(host, group.fields);
+        if (host) fillDetailFields(host, group.fields, row, p.config);
       });
     } else {
       var host = drawer.querySelector('[data-r5a-detail-fields]');
       if (!host) return;
-      fillFields(host, d.fields || []);
+      fillDetailFields(host, d.fields || [], row, p.config);
     }
     openDrawer(d.drawerId, trigger);
   }
@@ -2195,12 +2634,18 @@
     if (!row) return;
     if (action === 'edit') { openNote(p, 'edit', trigger); return; }
     if (action === 'delete') { openDeleteConfirm(p, row, trigger); return; }
-    if (action === 'detail') { openDetailDrawer(p, row, trigger); return; }
+    if (action === 'detail') {
+      if (p.config.detail && p.config.detail.container === 'dialog') openDetailDialog(p, row, trigger);
+      else openDetailDrawer(p, row, trigger);
+      return;
+    }
     if (action === 'more') { openMoreMenu(p, row, trigger); return; }
     if (action === 'view') { openValueDialog(p, row, trigger); return; }
     if (action === 'toggleStatus') { openToggleConfirm(p, row, trigger); return; }
     if (action === 'addChild') { openCreateModal(p, trigger, { parentRow: row }); return; }
-    if (action === 'testNumber' || action === 'dictType' || action === 'noticeTitle') {
+    if (action === 'openCreate') { openCreateModal(p, trigger); return; }
+    // E2: any configured read-only note action (open / upload / etc.)
+    if (p.config.notes && p.config.notes[action]) {
       openNote(p, action, trigger);
     }
   }
@@ -2247,6 +2692,19 @@
         Array.prototype.forEach.call(form.elements, function (field) {
           if (field.name && (field.tagName === 'INPUT' || field.tagName === 'SELECT')) field.value = '';
         });
+      }
+    }
+    if (p.state.treeSearch) {
+      p.state.treeSearch = '';
+      var tsInput = document.querySelector('#view-' + p.config.pageKey + ' [data-r5a-tree-search]');
+      if (tsInput) tsInput.value = '';
+    }
+    if (p.config.leftPanel) {
+      p.state.leftNodeId = null;
+      var lsInput = document.querySelector('#view-' + p.config.pageKey + ' [data-r5a-left-search]');
+      if (lsInput && p.state.leftSearch) {
+        p.state.leftSearch = '';
+        lsInput.value = '';
       }
     }
     p.state.page = 1;
@@ -2315,6 +2773,54 @@
     }
 
     if (action === 'open-create') { openCreateModal(p, trigger); return true; }
+    if (p.config.primaryAction && action === p.config.primaryAction.key) {
+      if (p.config.primaryAction.note) openNote(p, p.config.primaryAction.note, trigger);
+      return true;
+    }
+    // E4: bulk dangerous actions (confirm → Toast only, DEMO data unchanged)
+    if (p.config.bulkActions && p.config.bulkActions.length) {
+      for (var bi = 0; bi < p.config.bulkActions.length; bi++) {
+        var ba = p.config.bulkActions[bi];
+        var baAction = ba.action || ('clear-' + p.config.pageKey);
+        if (action === baAction) {
+          var bc = ba.confirm || {};
+          openConfirm({
+            pageKey: p.config.pageKey,
+            kind: 'bulk',
+            rowId: 'bulk-' + (ba.key || 'action'),
+            bulkKey: ba.key || 'bulk',
+            title: bc.title || '批量操作（演示）',
+            desc: bc.desc || '该操作为静态演示。',
+            okLabel: bc.okLabel || '确认（演示）',
+            okClass: 'btn btn-danger',
+            trigger: trigger
+          });
+          return true;
+        }
+      }
+    }
+    // E7: DEMO rows toggle (empty state ↔ 12 neutral DEMO rows, local only)
+    if (action === 'toggle-demo-rows') {
+      if (p.config.demoRowsToggle) {
+        p.state.demoRowsOn = !p.state.demoRowsOn;
+        p.state.page = 1;
+        p.state.mode = 'list';
+        renderPage(p);
+      }
+      return true;
+    }
+    // E5: narrow-screen left panel toggle
+    if (action === 'toggle-left-panel' || action === 'close-left-panel') {
+      var layoutEl = document.querySelector('#view-' + p.config.pageKey + ' [data-r5a-left-layout]');
+      if (layoutEl) {
+        var opening = action === 'toggle-left-panel' ? !layoutEl.classList.contains('is-left-open') : false;
+        layoutEl.classList.toggle('is-left-open', opening);
+        var tb = layoutEl.querySelector('[data-r5a-action="toggle-left-panel"]');
+        if (tb) tb.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (action === 'close-left-panel' && tb) tb.focus();
+      }
+      return true;
+    }
     if (action === 'query') return false;
     if (action === 'reset') { resetFilter(p); return true; }
     if (action === 'state-loading') { p.state.mode = 'loading'; renderPage(p); return true; }
@@ -2412,6 +2918,68 @@
         }
       }
       return;
+    }
+
+    // E5: left tree panel — caret toggle, node select, expand/collapse, search btn
+    var leftNode = t.closest('[data-r5a-left-node]');
+    if (leftNode) {
+      var lnPage = hostPage(leftNode);
+      if (lnPage) {
+        event.preventDefault();
+        var lToggle = t.closest('[data-r5a-left-toggle]');
+        if (lToggle) {
+          var lTid = lToggle.getAttribute('data-r5a-left-toggle');
+          lnPage.state.leftCollapsed[lTid] = !lnPage.state.leftCollapsed[lTid];
+          renderLeftPanel(lnPage);
+          var lRefocus = document.querySelector('#view-' + lnPage.config.pageKey + ' [data-r5a-left-toggle="' + lTid + '"]');
+          if (lRefocus && lRefocus.closest('[data-r5a-left-node]')) lRefocus.closest('[data-r5a-left-node]').focus();
+          return;
+        }
+        var lNid = leftNode.getAttribute('data-r5a-left-node');
+        if (lNid === '') lnPage.state.leftNodeId = null;
+        else lnPage.state.leftNodeId = (String(lnPage.state.leftNodeId) === String(lNid)) ? null : lNid;
+        lnPage.state.page = 1;
+        lnPage.state.mode = 'list';
+        renderPage(lnPage);
+        return;
+      }
+    }
+    var leftExp = t.closest('[data-r5a-left-expand-all]');
+    if (leftExp) {
+      var lePage = hostPage(leftExp);
+      if (lePage && lePage.config.leftPanel) {
+        event.preventDefault();
+        lePage.state.leftCollapsed = {};
+        renderLeftPanel(lePage);
+        return;
+      }
+    }
+    var leftCol = t.closest('[data-r5a-left-collapse-all]');
+    if (leftCol) {
+      var lcPage = hostPage(leftCol);
+      if (lcPage && lcPage.config.leftPanel) {
+        event.preventDefault();
+        var lpParent = (lcPage.config.table && lcPage.config.table.parentKey) || 'parentId';
+        var lpParents = {};
+        lcPage.state.rows.forEach(function (r) {
+          var pid = r[lpParent];
+          if (pid !== null && pid !== undefined && pid !== '') lpParents[String(pid)] = true;
+        });
+        lcPage.state.leftCollapsed = lpParents;
+        renderLeftPanel(lcPage);
+        return;
+      }
+    }
+    var leftSearchBtn = t.closest('[data-r5a-left-search-btn]');
+    if (leftSearchBtn) {
+      var lsPage = hostPage(leftSearchBtn);
+      if (lsPage && lsPage.config.leftPanel) {
+        event.preventDefault();
+        var lsInput = document.getElementById('left-search-' + lsPage.config.pageKey);
+        lsPage.state.leftSearch = lsInput ? lsInput.value : '';
+        renderLeftPanel(lsPage);
+        return;
+      }
     }
 
     // E6: tree row caret toggle
@@ -2515,6 +3083,21 @@
   function onChange(event) {
     var t = event.target;
     if (!t || t.nodeType !== 1) return;
+    if (t.matches && t.matches('[data-r5a-switch-input]')) {
+      t.setAttribute('aria-checked', t.checked ? 'true' : 'false');
+      var swWrap = t.closest('[data-r5a-field]');
+      var swTxt = swWrap ? swWrap.querySelector('[data-r5a-switch-text]') : null;
+      if (swTxt) {
+        var swPage = formHostPage(t);
+        var swField = null;
+        if (swPage && swPage.config.create) {
+          createFields(swPage.config).forEach(function (f) { if (f.name === t.name) swField = f; });
+        }
+        var swLabs = (swField && swField.labels) || { off: '关', on: '开' };
+        swTxt.textContent = t.checked ? swLabs.on : swLabs.off;
+      }
+      return;
+    }
     if (t.matches && t.matches('[data-r5a-page-size]')) {
       var p = hostPage(t);
       if (p) {
@@ -2541,6 +3124,24 @@
   function onInput(event) {
     var t = event.target;
     if (!t || t.nodeType !== 1) return;
+    if (t.matches && t.matches('[data-r5a-tree-search]')) {
+      var tsPage = hostPage(t);
+      if (tsPage) {
+        tsPage.state.treeSearch = t.value;
+        tsPage.state.mode = 'list';
+        tsPage.state.page = 1;
+        renderPage(tsPage);
+      }
+      return;
+    }
+    if (t.matches && t.matches('[data-r5a-left-search]')) {
+      var lsP = hostPage(t);
+      if (lsP) {
+        lsP.state.leftSearch = t.value;
+        renderLeftPanel(lsP);
+      }
+      return;
+    }
     if (t.hasAttribute && t.hasAttribute('maxlength') && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) {
       var wrap = t.closest('[data-r5a-field]');
       var counter = wrap ? wrap.querySelector('[data-r5a-counter]') : null;
@@ -2559,6 +3160,31 @@
   }
 
   function onKeydown(event) {
+    var leftTarget = event.target && event.target.closest ? event.target.closest('[data-r5a-left-node]') : null;
+    if (leftTarget && event.key !== 'Escape' && event.key !== 'Esc') {
+      var lkPage = hostPage(leftTarget);
+      if (lkPage) {
+        var lNodes = Array.prototype.slice.call(document.querySelectorAll('#view-' + lkPage.config.pageKey + ' [data-r5a-left-node]'));
+        var lIdx = lNodes.indexOf(leftTarget);
+        var lNid = leftTarget.getAttribute('data-r5a-left-node');
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          var lNext = event.key === 'ArrowDown' ? Math.min(lNodes.length - 1, lIdx + 1) : Math.max(0, lIdx - 1);
+          if (lNodes[lNext]) lNodes[lNext].focus();
+          return;
+        }
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          if (leftTarget.hasAttribute('aria-expanded')) {
+            lkPage.state.leftCollapsed[String(lNid)] = event.key === 'ArrowLeft';
+            renderLeftPanel(lkPage);
+            var lAgain = document.querySelector('#view-' + lkPage.config.pageKey + ' [data-r5a-left-node="' + lNid + '"]');
+            if (lAgain) lAgain.focus();
+          }
+          return;
+        }
+      }
+    }
     if (event.key !== 'Escape' && event.key !== 'Esc') {
       // Arrow navigation inside the more menu
       if (shared && !shared.moreMenu.hidden) {

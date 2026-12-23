@@ -3252,7 +3252,11 @@
       var r5aConfig = window.SRM_R5ListEngine.getConfig(target);
       setActiveNav(sourceNav || document.querySelector('[data-nav][data-view-target="' + target + '"]'));
       if (r5aConfig && r5aConfig.breadcrumb) {
-        updateBreadcrumb(r5aConfig.breadcrumb[0], r5aConfig.breadcrumb[1]);
+        if (r5aConfig.breadcrumb.length > 2) {
+          updateBreadcrumb(r5aConfig.breadcrumb[0], r5aConfig.breadcrumb.slice(1).join(' / '));
+        } else {
+          updateBreadcrumb(r5aConfig.breadcrumb[0], r5aConfig.breadcrumb[1]);
+        }
       }
       setView(target);
       window.SRM_R5ListEngine.mount(target);
