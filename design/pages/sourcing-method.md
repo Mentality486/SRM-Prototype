@@ -1,7 +1,7 @@
 # 页面级交付记录 · `sourcing-method`（战略寻源 / 寻源方式配置）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 5B（战略寻源第二批 · R5 最后一批设计）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实方式编码/配置值等业务数据值（DEMO 编码全中性、仅用已采集选项文本作方式名称）；不调用真实 API、不执行真实编辑/停用/启用/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写）**；原型实现为本地静态 DEMO，新 UI 与交互仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/sourcing/method` · `sourcing/method/index` · `src:method:list`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「战略寻源 > 寻源方式配置」→ `data-view="sourcing-method"` / `#view-sourcing-method` / `data-page-key="sourcing-method"`；导航 leaf id `sourcing-method` 的 `data-view-target` 由 `real-placeholder` 映射为 `sourcing-method`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | **扁平超宽配置列表**（无卡片包裹、无 H1 页头、**无分页器**；2 字段筛选 + 扁平按钮「查询/重置」+ 规则提示条 + **16 列超宽表**；6 行数据态；行内 编辑/停用(启用)；**无新增/无详情/无更多**） |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24，未提交）；QA（独立验收，2026-12-24） / `QA_PASSED`（本地静态 DEMO，PASS；§9.8/§9.9 已填写） |
 | 当前证据等级 | 原系统 2 字段筛选（状态 2 项已采集）、提示条原文、16 列列清单、6 行数据态（截图）、行内 编辑/停用、按钮 查询/重置（无新增）、无分页器 `VERIFIED`；**编辑/停用真实行为、列值含义（布尔/数值配置规则）、查询交互、其他角色权限 `UNVERIFIED`**；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7 更新；QA 独立验收与 §9.0/§9.8/§9.9 更新） |
 
 ## 9.1 原系统页面证据
 
@@ -121,23 +121,38 @@ window.SRM_R5_BATCH5B_DEMO['sourcing-method'] = Object.freeze({
 | `F-16` | 已观察数据态；未观察 Loading/Empty/No-result/Error | 状态 | `.skeleton-table`/`.empty-state`（「暂无数据」）/`.no-result`/`.state-error` | 只替换数据区 | 保留数据态 + 设计补充 | 覆盖 | 数据态 `VERIFIED` / 其余 `UNVERIFIED` |
 | `F-17` | 顶部多页签「寻源方式配置」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 2026-12-24）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+> 全部为本地静态原型（`file://`）截图，数据为中性 DEMO；受控路径 `design/pages/screenshots/r5-batch5b/`。
+
+| 截图项 | 视口/状态 | 本地文件路径 | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 16 列滚动/编辑提示/停用确认/状态 | `design/pages/screenshots/r5-batch5b/sourcing-method-*.png` | `#view-sourcing-method` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认 6 条 DEMO（扁平布局 + 规则提示条 + 16 列容器滚动） | 1440×1000 | `design/pages/screenshots/r5-batch5b/sourcing-method-1440x1000.png` | `#view-sourcing-method` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认 6 条 DEMO（移动端；筛选单列、提示条换行、表格容器滚动） | 390×844 | `design/pages/screenshots/r5-batch5b/sourcing-method-390x844.png` | `#view-sourcing-method` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 停用确认弹窗（alertdialog，默认焦点「取消」） | 1440×1000 | `design/pages/screenshots/r5-batch5b/sourcing-method-disable-confirm-1440x1000.png` | `#view-sourcing-method` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 16 列滚动至末尾（定标审批/强制邀请/默认盲评/默认密封/排序/状态/操作可达） | 1440×1000 | `design/pages/screenshots/r5-batch5b/sourcing-method-wide-scroll-1440x1000.png` | `#view-sourcing-method` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 5B 五页验收 **761/761 PASS**（1440×1000：253 项；1024×900：254 项；390×844：254 项；含每视口无 console error/warning/pageerror 与无外部请求断言）；同轮回归 **415/415 PASS**（46 个真实页面 × 1440/390 通用冒烟 + 5A/4B/4A/3/2A/2B 定向交互 + system-user + 消息 `#confirm-modal` 隔离 + foundation/design-demo）。三视口无页面级横向溢出、Logo 170×24、无 localStorage/sessionStorage/Cookie 写入。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：2 字段筛选/查询/重置、提示条原文、16 列可达（含 6 隐藏列）、布尔徽标 + 数值右对齐、编辑只读提示、停用/启用确认 + 本地状态、无分页/无新增断言、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：16 列全可达、无 pagination/create 节点、停用↔启用按行状态、默认焦点取消 |
+| `T-01` | 导航/筛选/列可达/行操作/空态与 DEMO 切换/弹窗或 Drawer/校验/刷新/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO 状态；三视口无溢出 | 扁平布局（无卡片头、最小页头、无页头主按钮、**无 pagination 节点**）；2 字段筛选（方式编码 ph=如 TENDER 保留、状态 全部·启用·停用）+ 查询/重置（1440 同行右侧扁平、1024 换行、390 单列）；规则提示条原文（`role="note"`、位于筛选下/表格上、不可关闭）；**16 列全保留**，`tableMinWidth:1750`，1440 容器滚动可达末 6 列（定标审批/强制邀请/默认盲评/默认密封/排序/状态）与 sticky 操作列；6 条 DEMO 行（公开询价…单一来源；9 个布尔列紧凑 Tag 是 `tag-info`/否 `tag-neutral`、数值列右对齐、状态 Tag 启用×5/停用×1）；操作列 编辑（蓝）+ 停用/启用（橙 `.link-btn--warn`，按行状态 D-18）；编辑 → `#method-note-modal` 只读提示（「知道了」，焦点返回）；停用/启用 → `#r5a-confirm-modal` alertdialog 标题「停用寻源方式（演示）」/「启用寻源方式（演示）」+ 描述含「真实启停规则与结果未采集（UNVERIFIED）；确认后仅更新本地 DEMO 状态」+ 默认焦点「取消」，取消不改状态，确认后仅本地切换状态（Tag/动作反转/计数不变）+ Toast「示例反馈：已更新本地 DEMO 状态（不执行真实操作）」；筛选 停用→1、启用→5、methodCode→1、重置→6、No-result 清空恢复；无新增/详情/更多。三视口无页面级溢出、无 console error/warning/pageerror | `PASS` | Playwright + Edge / 2026-12-24 | 重点：16 列可达（含末 6 列与操作列）、提示条原文在筛选与表格间、布尔徽标、编辑只读提示、停用/启用确认默认焦点取消 + 仅本地状态 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：扁平布局 + 最小页头 + 规则提示条原文、2 字段筛选（启用/停用原样）、**16 列**全部可达（定标审批/强制邀请/默认盲评/默认密封/排序/状态 不得丢失）、6 条 DEMO 行、行内 **编辑（只读提示）/停用(启用)（确认 + 仅本地 DEMO 状态）**、**无新增/详情/更多、无分页器节点**、无真实方式编码/配置值 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/最小 `.page-head` H1「寻源方式配置」/`data-perm="src:method:list"`；扁平无卡片、无分页器；2 字段筛选（方式编码 ph=如 TENDER/状态启用停用）+ 查询/重置；规则提示条原文、`role=note` 且位于表格上方；16 列仅容器滚动、操作列 sticky；6 条中性 `DEMO_METHOD_01…06`；9 个布尔列均为 是/否 只读 Tag、数值右对齐、状态启用/停用；行内编辑只读提示，停用/启用按行状态渲染并确认，仅本地 DEMO 切换 + Toast；无新增/详情/更多 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列、筛选、提示条、布尔徽标与 §9.1–§9.5 一致；`data-perm` 仅元数据、不隐藏入口（D-14）；启用行显示「停用」、停用行显示「启用」符合 D-18，无模板泄漏；编辑、停用/启用确认与真实规则保持 `UNVERIFIED`，确认仅改本地 DEMO |
+| 交互与可访问性 | `PASS` | D-01 查询/重置、No-result 与重置恢复；编辑提示 Modal 焦点与 Esc/焦点返回；停用/启用共用 `#r5a-confirm-modal`（alertdialog、默认焦点取消、关闭复位）；确认类与消息页 `#confirm-modal` 互不污染；focus-visible、计数 `aria-live`、表格 `caption`、状态不单靠颜色、reduced-motion 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；16 列仅容器滚动、操作列 sticky；筛选、提示条与按钮组自适应换行；提示/确认 Modal 不溢出；Logo 170×24；本地 108 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 基线与 R5 Batch 5B 扁平配置页设计；提示条、布尔徽标、数值右对齐与操作语义色一致；本页 4 张 `r5-batch5b/sourcing-method-*.png` 存在且为 DEMO；18 张批次截图完整，无新增/覆盖；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实方式编码/配置值/人员；全部为中性示例并标 DEMO；data 模块 IIFE 深度冻结、`demo:true`；无 fetch/XHR/WebSocket/localStorage/sessionStorage/Cookie/innerHTML/eval；无外部 URL/CDN/字体/库；编辑/启停均不真实写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页 57/57（三视口各 19）；Batch 5B 五页独立验收 461/461（浏览器 453：1440×1000 153、1024×900 150、390×844 150；静态审计 8/8），0 失败；**46 个真实导航页三视口冒烟 138/138，逐页可打开、无 `real-placeholder` 命中、无缺页**；同轮回归 24/24（消息确认隔离、system-file「打开」、base-price 重进空态、5A/4A/4B 关键抽屉、design-demo/foundation）；Python Playwright + Edge headless，2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 非阻断文档偏差：§9.0 页面模式保留“无 H1 页头”旧观察，§9.4.1 与实现为最小 `.page-head` H1「寻源方式配置」；不影响扁平布局、无分页器与功能验收，建议后续统一措辞 |
 
 ## 9.9 当前证据等级与签核
 
@@ -145,6 +160,7 @@ window.SRM_R5_BATCH5B_DEMO['sourcing-method'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表/16 列/筛选/提示条/6 行数据态观察；编辑/停用交互 `UNVERIFIED`） | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/sourcing-method.js` + `prototype/data/r5-batch5b/sourcing-method-demo.js` + 共享 `r5-list-engine.js`（Batch 5B E1–E10 扩展）/ `r5-batch5b.css`；自测 761/761 PASS（见 §9.7）；独立 QA 461/461 通过（本页 57/57），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（交互 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；编辑表单/回填、真实启停规则与结果、配置列业务约束、查询/权限、旧 Loading/No-result/Error 与真实配置值保持 `UNVERIFIED` |
 | PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |

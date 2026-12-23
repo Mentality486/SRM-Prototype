@@ -1,7 +1,7 @@
 # 页面级交付记录 · `sourcing-task-done`（战略寻源 / 寻源审批已办）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 5B（战略寻源第二批 · R5 最后一批设计）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实项目编号/名称/负责人/办理人（原截图账号等）/审批意见等数据值（DEMO 全中性）；不调用真实 API、不执行审批/认领/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写）**；原型实现为本地静态 DEMO，新 UI 与交互仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/sourcing/task/done` · `sourcing/task/done/index` · `src:project:query`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「战略寻源 > 寻源审批已办」→ `data-view="sourcing-task-done"` / `#view-sourcing-task-done` / `data-page-key="sourcing-task-done"`；导航 leaf id `sourcing-task-done` 的 `data-view-target` 由 `real-placeholder` 映射为 `sourcing-task-done`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | **无筛选表单**的任务列表页（页头 H1 + 副标题 + 右上「刷新」；10 列；首屏 6 条、`10条/页` 分页含前往页；行内「详情」→ **审批任务详情 Drawer**（10 字段 + 审批历史只读表 5 列 + 空态原文 + 底部说明原文）；操作列另有绿色「已办结」文本（疑为状态展示，非按钮）；**无新增/无审批/无认领/无编辑/无更多**） |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24，未提交）；QA（独立验收，2026-12-24） / `QA_PASSED`（本地静态 DEMO，PASS；§9.8/§9.9 已填写） |
 | 当前证据等级 | 原系统无筛选表单、10 列、按钮 刷新、行内 详情、首屏 6 条/共 6 条、详情 Drawer 10 字段 + 审批历史只读表 5 列 + 空态原文 + 底部说明原文、操作列 详情 + 已办结 文本 `VERIFIED`；**截图数据行多列为空白/`-`（项目编号/名称空、寻源方式/负责人/项目状态 `-`）；空态原文（raw）「当前没有我已办理的审批任务」**；刷新行为、查询（无筛选）/分页交互、审批写入（无入口证据）、其他角色权限 `UNVERIFIED`；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7 更新；QA 独立验收与 §9.0/§9.8/§9.9 更新） |
 
 ## 9.1 原系统页面证据
 
@@ -113,23 +113,38 @@ window.SRM_R5_BATCH5B_DEMO['sourcing-task-done'] = Object.freeze({
 | `F-13` | 已观察数据态/空态文案；未观察 Loading/No-result/Error | 状态 | 定制 Empty + `.skeleton-table`/`.state-error` | 只替换数据区 | 保留 + 设计补充 | 覆盖 | 观察 `VERIFIED` / 其余 `UNVERIFIED` |
 | `F-14` | 顶部多页签「寻源审批已办」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 2026-12-24）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+> 全部为本地静态原型（`file://`）截图，数据为中性 DEMO；受控路径 `design/pages/screenshots/r5-batch5b/`。
+
+| 截图项 | 视口/状态 | 本地文件路径 | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 详情 Drawer（含空审批历史）/刷新/状态 | `design/pages/screenshots/r5-batch5b/sourcing-task-done-*.png` | `#view-sourcing-task-done`、`#sourcing-done-drawer` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认 6 条 DEMO（10 列；操作列「详情」+ 只读「已办结」） | 1440×1000 | `design/pages/screenshots/r5-batch5b/sourcing-task-done-1440x1000.png` | `#view-sourcing-task-done、#sourcing-done-drawer` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认 6 条 DEMO（移动端；表格仅容器滚动） | 390×844 | `design/pages/screenshots/r5-batch5b/sourcing-task-done-390x844.png` | `#view-sourcing-task-done、#sourcing-done-drawer` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 审批任务详情 Drawer（10 字段 + 审批历史只读表 3 条 + 底部说明） | 1440×1000 | `design/pages/screenshots/r5-batch5b/sourcing-task-done-detail-1440x1000.png` | `#view-sourcing-task-done、#sourcing-done-drawer` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 详情 Drawer 空审批历史（行 4 空态原文） | 1440×1000 | `design/pages/screenshots/r5-batch5b/sourcing-task-done-detail-empty-history-1440x1000.png` | `#view-sourcing-task-done、#sourcing-done-drawer` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 5B 五页验收 **761/761 PASS**（1440×1000：253 项；1024×900：254 项；390×844：254 项；含每视口无 console error/warning/pageerror 与无外部请求断言）；同轮回归 **415/415 PASS**（46 个真实页面 × 1440/390 通用冒烟 + 5A/4B/4A/3/2A/2B 定向交互 + system-user + 消息 `#confirm-modal` 隔离 + foundation/design-demo）。三视口无页面级横向溢出、Logo 170×24、无 localStorage/sessionStorage/Cookie 写入。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：无筛选表单断言、6 条 DEMO 10 列可达、操作列 详情 + 只读「已办结」、详情 Drawer（10 字段 + 审批历史只读表 5 列可达 + 空态原文 + 底部说明原文）、刷新本地重载、分页、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：无 filter form、已办结非按钮、审批历史为只读表格（非时间线）且时间列可达 |
+| `T-01` | 导航/筛选/列可达/行操作/空态与 DEMO 切换/弹窗或 Drawer/校验/刷新/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO 状态；三视口无溢出 | **无筛选表单**；页头唯一「刷新」；默认 6 条 DEMO（10 列、`共 6 条（DEMO）`、1 页、前往页 max=1、上下页禁用）；操作列 = `详情` 链接 + `[data-r5a-actions-note]` 只读「已办结」（SPAN、非按钮、不可聚焦、`.r5a-actions-note--success`），每行仅 1 个按钮；详情 Drawer `#sourcing-done-drawer` 宽 `min(560px, 100vw)`：10 字段（项目编号/项目名称/寻源方式/项目状态/项目负责人/提交时间/审批节点/办理人/任务到达/办结时间）+ 审批历史只读表 5 列（节点/办理人/动作/意见/时间；行 1 3 条、行 2 含驳回 2 条；行 4–6 空态原文「暂无审批历史（未提交审批或流程尚未产生记录）」）+ 底部说明原文「审批详情仅展示审批上下文；报价、附件及完整项目资料不在本页展示。」+ Drawer 脚注「结构/字段/审批历史列已采集（VERIFIED）；数据值与交互未验证（UNVERIFIED）」；无审批/认领按钮；Drawer 内表格容器横向滚动可达「时间」列（`tabindex="0"`、scrollWidth>clientWidth）；X/Esc 关闭并焦点返回触发按钮；刷新本地重载 6 行/第 1 页 + Toast；备用空态「当前没有我已办理的审批任务」存在隐藏；无新增/编辑/更多/审批/认领。三视口无页面级溢出、1024/390 表格仅容器滚动 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：无 filter form、已办结只读 SPAN 非按钮、Drawer 10 字段 + 审批历史 5 列表格（时间列容器滚动可达）+ 空态/底部说明原文、无审批按钮 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：**无筛选表单/无筛选卡节点**、唯一动作「刷新」、10 列全部可达（办理人/提交时间/任务到达不得丢失）、6 条 DEMO 行上下文完整、操作列 `详情` 按钮 + 只读「已办结」文本（非按钮）、**详情 Drawer 10 字段 + 审批历史只读表格 5 列（含时间列可达）+ 空态原文「暂无审批历史（未提交审批或流程尚未产生记录）」+ 底部说明原文「审批详情仅展示审批上下文；报价、附件及完整项目资料不在本页展示。」**、无审批/认领按钮、无真实项目/原截图账号 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1「寻源审批已办」/唯一「刷新」/`data-perm="src:project:query"`；无筛选表单；10 列全保留，默认 6 条/1 页、10 条/页与前往页；行内仅详情按钮 +「已办结」只读 `SPAN[data-r5a-actions-note]`（非按钮、`tabIndex=-1`）；详情 560px Drawer 10 字段 + 审批历史只读 5 列表格（节点/办理人/动作/意见/时间，容器横向滚动可达）+ 底部说明原文；行 4–6 空历史显示「暂无审批历史（未提交审批或流程尚未产生记录）」；刷新仅本地重载 6 行 + Toast |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 无筛选、无新增/审批/认领/编辑/更多与证据一致；`data-perm` 仅元数据、不隐藏入口（D-14）；「已办结」仅只读文本而非可点击动作；详情为只读，空历史以只读空态替代数据表；真实刷新、审批写入、权限与历史规则保持 `UNVERIFIED` |
+| 交互与可访问性 | `PASS` | 行内详情 → 只读 Drawer（焦点陷阱/Esc/遮罩关闭/焦点返回/滚动锁）；10 字段顺序、历史表 5 列与滚动、空态与底部说明原文完整；无 input/textarea/select、无底部按钮；无审批/认领入口；focus-visible、计数 `aria-live`、表格 `caption`、状态不单靠颜色、reduced-motion 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；10 列仅容器滚动、操作列 sticky；560px Drawer 在桌面按设定宽度、390 全宽，历史表容器滚动不撑破页面；Logo 170×24；本地 108 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 基线与 R5 Batch 5B；页头、表格、只读状态文本、Drawer 与只读历史表样式一致；本页 4 张 `r5-batch5b/sourcing-task-done-*.png` 存在且为 DEMO；18 张批次截图完整，无新增/覆盖；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实项目/负责人/办理人/审批意见/原截图账号；全部为中性示例并标 DEMO；data 模块 IIFE 深度冻结、`demo:true`；无 fetch/XHR/WebSocket/localStorage/sessionStorage/Cookie/innerHTML/eval；无外部 URL/CDN/字体/库；刷新不请求、不执行审批/认领/写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页 42/42（三视口各 14）；Batch 5B 五页独立验收 461/461（浏览器 453：1440×1000 153、1024×900 150、390×844 150；静态审计 8/8），0 失败；**46 个真实导航页三视口冒烟 138/138，逐页可打开、无 `real-placeholder` 命中、无缺页**；同轮回归 24/24（消息确认隔离、system-file「打开」、base-price 重进空态、5A/4A/4B 关键抽屉、design-demo/foundation）；Python Playwright + Edge headless，2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 未发现功能、安全、可访问性或响应式缺陷；无未关闭问题 |
 
 ## 9.9 当前证据等级与签核
 
@@ -137,6 +152,7 @@ window.SRM_R5_BATCH5B_DEMO['sourcing-task-done'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表/详情结构/审批历史只读表/原文；数据行多列空白为观察） | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/sourcing-task-done.js` + `prototype/data/r5-batch5b/sourcing-task-done-demo.js` + 共享 `r5-list-engine.js`（Batch 5B E1–E10 扩展）/ `r5-batch5b.css`；自测 761/761 PASS（见 §9.7）；独立 QA 461/461 通过（本页 42/42），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（数据态展示与交互 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；真实刷新、审批历史来源/动作词表、是否为可点击状态、真实权限与数据、旧 Loading/No-result/Error 保持 `UNVERIFIED` |
 | PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |

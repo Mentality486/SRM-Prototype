@@ -109,10 +109,12 @@
   function getData(pageKey, storeKey) {
     // E1: page modules may live in Batch 2A / 2B / 3 / 4A stores.
     var stores;
-    if (storeKey === 'r5-batch5') {
-      stores = [global.SRM_R5_BATCH5_DEMO, global.SRM_R5_BATCH4B_DEMO, global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO];
+    if (storeKey === 'r5-batch5b') {
+      stores = [global.SRM_R5_BATCH5B_DEMO, global.SRM_R5_BATCH5_DEMO, global.SRM_R5_BATCH4B_DEMO, global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO];
+    } else if (storeKey === 'r5-batch5') {
+      stores = [global.SRM_R5_BATCH5_DEMO, global.SRM_R5_BATCH4B_DEMO, global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH5B_DEMO];
     } else if (storeKey === 'r5-batch4b') {
-      stores = [global.SRM_R5_BATCH4B_DEMO, global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH5_DEMO];
+      stores = [global.SRM_R5_BATCH4B_DEMO, global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH5_DEMO, global.SRM_R5_BATCH5B_DEMO];
     } else if (storeKey === 'r5-batch4') {
       stores = [global.SRM_R5_BATCH4_DEMO, global.SRM_R5_BATCH3_DEMO, global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH4B_DEMO, global.SRM_R5_BATCH5_DEMO];
     } else if (storeKey === 'r5-batch3') {
@@ -274,8 +276,10 @@
     banner.appendChild(body);
     view.appendChild(banner);
 
-    // Batch 5A E12: page-level non-dismissible info notice (procurement-pool).
-    if (cfg.pageNotice) {
+    if (cfg.topPanel && cfg.topPanel.kind === 'parse') {
+      view.appendChild(buildTopPanel(p));
+    }
+    function makePageNotice() {
       var pNotice = el('div', 'notice notice-info r5a-page-notice');
       pNotice.setAttribute('role', 'note');
       pNotice.setAttribute('data-r5a-page-notice', cfg.pageKey);
@@ -283,14 +287,16 @@
       var pnBody = el('div', 'notice-body');
       pnBody.appendChild(el('span', '', cfg.pageNotice));
       pNotice.appendChild(pnBody);
-      view.appendChild(pNotice);
+      return pNotice;
     }
-
-    if (cfg.topPanel && cfg.topPanel.kind === 'parse') {
-      view.appendChild(buildTopPanel(p));
+    if (cfg.pageNotice && cfg.pageNoticePosition !== 'after-filter') {
+      view.appendChild(makePageNotice());
     }
     if (cfg.filter && cfg.filter.fields && cfg.filter.fields.length) {
       view.appendChild(buildFilterCard(p));
+    }
+    if (cfg.pageNotice && cfg.pageNoticePosition === 'after-filter') {
+      view.appendChild(makePageNotice());
     }
     if (cfg.leftPanel) {
       view.appendChild(buildLeftLayout(p));
@@ -415,7 +421,7 @@
       card.appendChild(head);
     }
 
-    var form = el('form', 'filter-form pattern-filter' + (isFlat ? ' r5a-flat-filter' : '') + (isFlat && !onlyQuery ? ' r5a-flat-filter--buttons' : ''));
+    var form = el('form', 'filter-form pattern-filter' + (isFlat ? ' r5a-flat-filter' : '') + (isFlat && !onlyQuery ? ' r5a-flat-filter--buttons' : '') + (isFlat && !onlyQuery && cfg.filter && cfg.filter.inlineActions ? ' r5a-flat-filter--inline' : ''));
     form.setAttribute('data-r5a-filter', cfg.pageKey);
     if (isFlat) form.setAttribute('role', 'search');
     form.setAttribute('novalidate', '');
@@ -519,11 +525,17 @@
         if (bk === 'query') addQueryBtn();
         else if (bk === 'reset') addResetBtn();
         else if (bk === 'create') {
-          var cb = el('button', 'btn btn-primary r5a-filter-create', cfg.filter.createLabel || '新增');
+          var cb = el('button', 'btn btn-primary r5a-filter-create');
           cb.type = 'button';
           cb.setAttribute('data-r5a-action', 'open-create');
           cb.setAttribute('aria-haspopup', 'dialog');
           if (cfg.create) cb.setAttribute('aria-controls', cfg.create.modalId);
+          if (cfg.filter.createIcon) {
+            var cIcon = svgIcon(cfg.filter.createIcon);
+            cIcon.setAttribute('aria-hidden', 'true');
+            cb.appendChild(cIcon);
+          }
+          cb.appendChild(document.createTextNode(cfg.filter.createLabel || '新增'));
           fActions.appendChild(cb);
         }
       });
@@ -874,9 +886,18 @@
   }
 
   function normalizeRowAction(action) {
-    if (typeof action === 'string') return { key: action, label: null, tone: '' };
-    if (!action || typeof action !== 'object') return { key: '', label: null, tone: '' };
-    return { key: action.key || action.action || '', label: action.label || null, tone: action.tone || '' };
+    if (typeof action === 'string') return { key: action, label: null, tone: '', ariaLabelField: '' };
+    if (!action || typeof action !== 'object') return { key: '', label: null, tone: '', ariaLabelField: '' };
+    return { key: action.key || action.action || '', label: action.label || null, tone: action.tone || '', ariaLabelField: action.ariaLabelField || '' };
+  }
+
+  function statusToggleConf(cfg) {
+    return cfg.statusToggle || { onValue: '0', offValue: '1', onLabel: '正常', offLabel: '停用' };
+  }
+
+  function statusToggleIsOn(cfg, row) {
+    var conf = statusToggleConf(cfg);
+    return String(row.status) === String(conf.onValue);
   }
 
   function buildActionsCell(p, row) {
@@ -902,12 +923,16 @@
       if (action.tone === 'warning') cls += ' link-btn--warn';
       if (action.tone === 'danger' && key !== 'delete') cls += ' link-btn--danger';
       if (action.tone === 'info') cls += ' r5a-link-info';
+      if (action.tone === 'success') cls += ' link-btn--success';
       var label = action.label || (key === 'more' ? '更多 ▾' : (ACTION_LABELS[key] || key));
-      if (key === 'toggleStatus' && !action.label) label = row.status === '0' ? '停用' : '启用';
+      if (key === 'toggleStatus' && !action.label) label = statusToggleIsOn(cfg, row) ? '停用' : '启用';
       var btn = el('button', cls, label);
       btn.type = 'button';
       btn.setAttribute('data-r5a-row-action', key);
       btn.setAttribute('data-row-id', String(row.id));
+      if (action.ariaLabelField && row[action.ariaLabelField] !== undefined && row[action.ariaLabelField] !== null && row[action.ariaLabelField] !== '') {
+        btn.setAttribute('aria-label', label + '：' + String(row[action.ariaLabelField]));
+      }
       if (key === 'more') {
         btn.setAttribute('aria-haspopup', 'menu');
         btn.setAttribute('aria-expanded', 'false');
@@ -915,6 +940,15 @@
       }
       td.appendChild(btn);
     });
+    if (cfg.actionsNote && cfg.actionsNote.field) {
+      var noteVal = row[cfg.actionsNote.field];
+      if (noteVal !== undefined && noteVal !== null && noteVal !== '') {
+        var noteCls = 'r5a-actions-note' + (cfg.actionsNote.tone === 'success' ? ' r5a-actions-note--success' : '');
+        var noteSpan = el('span', noteCls, String(noteVal));
+        noteSpan.setAttribute('data-r5a-actions-note', '');
+        td.appendChild(noteSpan);
+      }
+    }
     return td;
   }
 
@@ -1037,6 +1071,11 @@
         case 'linkPrimary':
           td.appendChild(buildRowLink(p, row, col, 'r5a-link-title'));
           break;
+        case 'boolTag': {
+          var btv = val === true || val === 'true' || val === '1' || val === 1;
+          td.appendChild(buildTag({ label: btv ? (col.trueLabel || '是') : (col.falseLabel || '否'), cls: btv ? (col.trueCls || 'tag-info') : (col.falseCls || 'tag-neutral') }));
+          break;
+        }
         case 'numEmphasis': {
           var nev = val === undefined || val === null || val === '' ? '-' : String(val);
           td.className = 'r5a-num r5a-num-emphasis';
@@ -1102,8 +1141,9 @@
     if (!nav) return;
     clear(nav);
 
+    var sizeSel = null;
     if (cfg.pagination.pageSizes && cfg.pagination.pageSizes.length) {
-      var sizeSel = el('select', 'input select r5a-page-size');
+      sizeSel = el('select', 'input select r5a-page-size');
       sizeSel.setAttribute('data-r5a-page-size', cfg.pageKey);
       sizeSel.setAttribute('aria-label', '每页条数（DEMO）');
       cfg.pagination.pageSizes.forEach(function (n) {
@@ -1112,7 +1152,7 @@
         if (Number(n) === p.state.pageSize) opt.selected = true;
         sizeSel.appendChild(opt);
       });
-      nav.appendChild(sizeSel);
+      if (cfg.pagination.pageSizePosition !== 'end') nav.appendChild(sizeSel);
     }
 
     function make(label, value, disabled, current) {
@@ -1132,6 +1172,7 @@
       nav.appendChild(make(String(i), String(i), false, i === p.state.page));
     }
     nav.appendChild(make('›', 'next', p.state.page >= totalPages, false));
+    if (sizeSel && cfg.pagination.pageSizePosition === 'end') nav.appendChild(sizeSel);
 
     if (cfg.pagination.hideJump) return;
     var jumpForm = el('form', 'r5-jump-form');
@@ -1400,7 +1441,9 @@
       if (mode === 'loading') metaEl.textContent = '加载中（示例）';
       else if (mode === 'error') metaEl.textContent = '加载失败（示例）';
       else if (cfg.pagination) {
-        if (total === 0 && inTableEmpty) metaEl.textContent = '第 1/1 页 · ' + pageSize + ' 条/页（DEMO）';
+        if (total === 0 && inTableEmpty) metaEl.textContent = (cfg.pagination.emptyMeta === 'total')
+          ? ('共 0 ' + (cfg.countUnit || '条示例') + '（DEMO）')
+          : ('第 1/1 页 · ' + pageSize + ' 条/页（DEMO）');
         else metaEl.textContent = '第 ' + (total ? st.page : 0) + '/' + (total ? totalPages : 0) + ' 页 · ' + pageSize + ' 条/页（DEMO）';
       } else metaEl.textContent = '共 ' + total + ' ' + (cfg.countUnit || '条示例') + '（DEMO）';
     }
@@ -1570,7 +1613,7 @@
         sep.setAttribute('role', 'separator');
         mm.appendChild(sep);
       }
-      var label = it.label || (key === 'toggleStatus' ? (row.status === '0' ? '停用' : '启用') : (ACTION_LABELS[key] || key));
+      var label = it.label || (key === 'toggleStatus' ? (statusToggleIsOn(p.config, row) ? '停用' : '启用') : (ACTION_LABELS[key] || key));
       var cls = 'r5a-more-item' + (tone === 'danger' ? ' r5a-more-item--danger' : (tone === 'warning' ? ' r5a-more-item--warn' : ''));
       var btn = el('button', cls, label);
       btn.type = 'button';
@@ -2232,6 +2275,11 @@
       }
     }
     if (noticeText && noticePosition !== 'top') body.appendChild(buildNotice());
+    if (d.desc && d.showDesc) {
+      var dnote = el('p', 'hint r5a-drawer-note', d.desc);
+      dnote.setAttribute('data-r5a-drawer-note', '');
+      body.appendChild(dnote);
+    }
     if (d.width) panel.style.width = 'min(' + Number(d.width) + 'px, 100vw)';
     if (d.labelsNowrap) panel.classList.add('r5a-drawer-labels-nowrap');
     panel.appendChild(body);
@@ -2975,11 +3023,30 @@
         if (ci === 0) total += rounded;
       });
     });
-    total = Math.round(total * 100) / 100;
+    var sumMode = f.totalMode === 'sum';
+    var sumKey = f.totalSumKey || 'weight';
+    if (sumMode) {
+      var sumVal = 0;
+      Array.prototype.forEach.call(table.querySelectorAll('[data-r5a-line-row]'), function (tr) {
+        var ctrl = tr.querySelector('[data-r5a-line-col="' + sumKey + '"]');
+        if (!ctrl) return;
+        var sv = parseFloat(ctrl.value);
+        if (!isNaN(sv)) sumVal += sv;
+      });
+      total = Math.round(sumVal * 100) / 100;
+    } else {
+      total = Math.round(total * 100) / 100;
+    }
     var wrap = table.closest('[data-r5a-field]');
     var totalEl = wrap ? wrap.querySelector('[data-r5a-line-total]') : null;
     if (totalEl && f.totalTemplate) {
-      totalEl.textContent = f.totalTemplate.replace('{total}', total.toFixed(2));
+      var totalDisp = sumMode ? formatScoreNumber(total) : total.toFixed(2);
+      totalEl.textContent = f.totalTemplate.replace('{total}', totalDisp);
+      totalEl.classList.remove('r5a-line-total--ok', 'r5a-line-total--warn');
+      if (f.totalTarget !== undefined) {
+        var isTarget = Math.abs(total - Number(f.totalTarget)) < 0.001;
+        totalEl.classList.add(isTarget ? 'r5a-line-total--ok' : 'r5a-line-total--warn');
+      }
     }
   }
 
@@ -3765,7 +3832,7 @@
       ccancel.type = 'button';
       ccancel.setAttribute('data-action', 'close-drawer');
       cactions.appendChild(ccancel);
-      var csubmit = el('button', 'btn btn-primary', '确定');
+      var csubmit = el('button', 'btn btn-primary', c.submitLabel || '确定');
       csubmit.type = 'submit';
       csubmit.setAttribute('form', c.formId);
       csubmit.setAttribute('data-r5a-submit', p.config.pageKey);
@@ -3820,7 +3887,7 @@
     cancel.type = 'button';
     cancel.setAttribute('data-action', 'close-modal');
     foot.appendChild(cancel);
-    var submit = el('button', 'btn btn-primary', '确定');
+    var submit = el('button', 'btn btn-primary', c.submitLabel || '确定');
     submit.type = 'submit';
     submit.setAttribute('form', c.formId);
     submit.setAttribute('data-r5a-submit', p.config.pageKey);
@@ -4214,7 +4281,7 @@
     var c = p.config.create;
     if (c && c.container === 'drawer') closeDrawer(null);
     else closeModal(null);
-    toast('示例反馈：静态演示，不提交真实数据');
+    toast((c && c.submitToast) || '示例反馈：静态演示，不提交真实数据');
   }
 
   /* ------------------------------------------------------------------------
@@ -4272,10 +4339,19 @@
     var ent = entityOf(p.config);
     var name = row[ent.labelKey];
     var code = ent.codeKey ? row[ent.codeKey] : '';
-    var turningOff = row.status === '0';
+    var stConf = statusToggleConf(p.config);
+    var turningOff = statusToggleIsOn(p.config, row);
     var actionText = turningOff ? '停用' : '启用';
-    var targetStatus = turningOff ? '停用' : '正常';
-    var desc = '将把示例' + ent.name + ' ' + name + (code ? '（' + code + '）' : '') + '状态切换为「' + targetStatus + '」。真实启停规则/权限未采集（UNVERIFIED）；确认后仅更新本地 DEMO 内存，不执行真实操作。';
+    var targetStatus = turningOff ? (stConf.offLabel || '停用') : (stConf.onLabel || '正常');
+    var desc;
+    if (stConf.confirmDesc) {
+      desc = String(stConf.confirmDesc)
+        .replace('{name}', String(name === undefined || name === null ? '-' : name))
+        .replace('{code}', String(code || '-'))
+        .replace('{target}', String(targetStatus));
+    } else {
+      desc = '将把示例' + ent.name + ' ' + name + (code ? '（' + code + '）' : '') + '状态切换为「' + targetStatus + '」。真实启停规则/权限未采集（UNVERIFIED）；确认后仅更新本地 DEMO 内存，不执行真实操作。';
+    }
     openConfirm({
       pageKey: p.config.pageKey,
       kind: 'toggleStatus',
@@ -4317,11 +4393,12 @@
       renderPage(p);
       toast('示例反馈：已从本地 DEMO 数据移除（不执行真实删除）');
     } else if (st.kind === 'toggleStatus') {
+      var tgConf = statusToggleConf(p.config);
       p.state.rows.forEach(function (r) {
         if (String(r.id) !== String(st.rowId)) return;
-        var turningOff = r.status === '0';
-        r.status = turningOff ? '1' : '0';
-        r.statusLabel = turningOff ? '停用' : '正常';
+        var turningOff = statusToggleIsOn(p.config, r);
+        r.status = turningOff ? tgConf.offValue : tgConf.onValue;
+        r.statusLabel = turningOff ? tgConf.offLabel : tgConf.onLabel;
         if (r.archiveStatus !== undefined) r.archiveStatus = r.status;
         if (r.archiveLabel !== undefined) r.archiveLabel = r.statusLabel;
       });
@@ -4397,7 +4474,10 @@
     if (d.tabs) { openTabbedDetailDrawer(p, row, trigger); return; }
     if (d.blocks && d.blocks.length) {
       var bh = drawer.querySelector('[data-r5a-detail-blocks]');
-      if (bh) appendDetailBlocks(p, bh, d.blocks, row, row);
+      if (bh) {
+        clear(bh);
+        appendDetailBlocks(p, bh, d.blocks, row, row);
+      }
       openDrawer(d.drawerId, trigger);
       return;
     }
@@ -4496,10 +4576,13 @@
       });
     }
     p.state.rows = (p.data.rows || []).map(copyRow);
+    if (p.config.demoRowsToggle && p.config.demoReloadResetEmpty) {
+      p.state.demoRowsOn = false;
+    }
     p.state.page = 1;
     p.state.mode = 'list';
     renderPage(p);
-    toast('示例反馈：已重新载入本地 DEMO 数据（不请求真实接口）');
+    toast(p.config.demoReloadToast || '示例反馈：已重新载入本地 DEMO 数据（不请求真实接口）');
   }
 
   function applyFilterForm(p, form) {
@@ -4929,10 +5012,15 @@
         var laName = lineAdd.getAttribute('data-r5a-line-field');
         var laField = lineFieldConfig(laPage.config, laName);
         if (laField) {
+          var laAppended = false;
           if (lineAdd.hasAttribute('data-r5a-line-pick') || laField.pickAction) {
             openNote(laPage, (laField.pickAction && laField.pickAction.note) || 'pick', lineAdd);
-          } else if (appendLineItemRow(laPage, laForm, laField, {})) {
-            refreshLineItems(laPage, laForm, laField);
+          } else {
+            var laDefaults = laField.newRowDefaults ? Object.assign({}, laField.newRowDefaults) : {};
+            laAppended = appendLineItemRow(laPage, laForm, laField, laDefaults);
+            if (laAppended) refreshLineItems(laPage, laForm, laField);
+          }
+          if (laAppended) {
             var laRows = laForm.querySelectorAll('[data-r5a-line-items="' + laName + '"] [data-r5a-line-row]');
             if (laRows.length) {
               var lastCtrl = laRows[laRows.length - 1].querySelector('[data-r5a-line-col]');

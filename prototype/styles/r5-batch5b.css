@@ -1,0 +1,108 @@
+/* ==========================================================================
+   MING SRM · R5 Batch 5B page styles (PROPOSED · DEMO only)
+   --------------------------------------------------------------------------
+   Additive styles for the Batch 5B engine extensions:
+   success text action (进入执行), read-only actions note (已办结),
+   weight total ok/warn states (评审维度), inline flat filter actions
+   (寻源方式配置), plus small responsive rules.
+   Reuses tokens.css / foundation.css / patterns.css / r5-batch2a.css /
+   r5-batch2b.css / r5-batch3.css / r5-batch4.css / r5-batch4b.css /
+   r5-batch5.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   E2 · Success-toned read-only action (sourcing-execution 进入执行)
+   -------------------------------------------------------------------------- */
+.link-btn--success {
+  color: var(--color-success-text);
+}
+
+.link-btn--success:hover {
+  color: var(--color-success);
+}
+
+/* --------------------------------------------------------------------------
+   E4 · Read-only trailing note inside the actions cell (sourcing-task-done)
+   -------------------------------------------------------------------------- */
+.r5a-actions-note {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: default;
+  user-select: text;
+}
+
+.r5a-actions-note--success {
+  color: var(--color-success-text);
+  font-weight: var(--weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   E7 · Weight total target states (sourcing-rule 评审维度)
+   -------------------------------------------------------------------------- */
+.r5a-line-total--ok {
+  color: var(--color-success-text);
+}
+
+.r5a-line-total--warn {
+  color: var(--color-warning-text);
+}
+
+/* --------------------------------------------------------------------------
+   E6 · Inline flat filter actions (sourcing-method)
+   fields + query/reset buttons stay on a single row at wide widths.
+   -------------------------------------------------------------------------- */
+.r5a-flat-filter.r5a-flat-filter--inline .r5a-filter-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+}
+
+.r5a-flat-filter.r5a-flat-filter--inline .r5a-filter-actions {
+  grid-column: auto;
+  justify-content: flex-end;
+  align-self: end;
+}
+
+/* --------------------------------------------------------------------------
+   E5 · Detail sub-table inner scroll (sourcing-task-done approval history)
+   -------------------------------------------------------------------------- */
+.r5a-inner-scroll .r5a-subtable {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   E5 · Detail drawer footnote (sourcing-task-done)
+   -------------------------------------------------------------------------- */
+.r5a-drawer-note {
+  margin: 12px 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive + reduced motion
+   -------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .r5a-flat-filter.r5a-flat-filter--inline .r5a-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .r5a-flat-filter.r5a-flat-filter--inline .r5a-filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  .r5a-flat-filter.r5a-flat-filter--inline .r5a-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-btn--success,
+  .r5a-actions-note {
+    transition: none;
+  }
+}

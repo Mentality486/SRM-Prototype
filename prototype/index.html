@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles/r5-batch4.css">
   <link rel="stylesheet" href="styles/r5-batch4b.css">
   <link rel="stylesheet" href="styles/r5-batch5.css">
+  <link rel="stylesheet" href="styles/r5-batch5b.css">
   <script src="./data/dashboard-demo.js" defer></script>
   <script src="./data/component-demo.js" defer></script>
   <script src="./data/navigation-real.js" defer></script>
@@ -105,6 +106,17 @@
   <script src="./pages/procurement-po.js" defer></script>
   <script src="./pages/sourcing-project.js" defer></script>
   <script src="./pages/sourcing-org.js" defer></script>
+  <!-- R5 Batch 5B sourcing per-page demo data and page modules (shared r5-list-engine.js above) -->
+  <script src="./data/r5-batch5b/sourcing-execution-demo.js" defer></script>
+  <script src="./data/r5-batch5b/sourcing-task-todo-demo.js" defer></script>
+  <script src="./data/r5-batch5b/sourcing-task-done-demo.js" defer></script>
+  <script src="./data/r5-batch5b/sourcing-rule-demo.js" defer></script>
+  <script src="./data/r5-batch5b/sourcing-method-demo.js" defer></script>
+  <script src="./pages/sourcing-execution.js" defer></script>
+  <script src="./pages/sourcing-task-todo.js" defer></script>
+  <script src="./pages/sourcing-task-done.js" defer></script>
+  <script src="./pages/sourcing-rule.js" defer></script>
+  <script src="./pages/sourcing-method.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -1586,6 +1598,13 @@
           <div class="view" data-view="procurement-po" id="view-procurement-po" data-page-key="procurement-po" data-demo-view="true" hidden></div>
           <div class="view" data-view="sourcing-project" id="view-sourcing-project" data-page-key="sourcing-project" data-demo-view="true" hidden></div>
           <div class="view" data-view="sourcing-org" id="view-sourcing-org" data-page-key="sourcing-org" data-demo-view="true" hidden></div>
+
+          <!-- ====================== VIEW: R5 BATCH 5B (sourcing second wave pages · DEMO containers) ====================== -->
+          <div class="view" data-view="sourcing-execution" id="view-sourcing-execution" data-page-key="sourcing-execution" data-demo-view="true" hidden></div>
+          <div class="view" data-view="sourcing-task-todo" id="view-sourcing-task-todo" data-page-key="sourcing-task-todo" data-demo-view="true" hidden></div>
+          <div class="view" data-view="sourcing-task-done" id="view-sourcing-task-done" data-page-key="sourcing-task-done" data-demo-view="true" hidden></div>
+          <div class="view" data-view="sourcing-rule" id="view-sourcing-rule" data-page-key="sourcing-rule" data-demo-view="true" hidden></div>
+          <div class="view" data-view="sourcing-method" id="view-sourcing-method" data-page-key="sourcing-method" data-demo-view="true" hidden></div>
 
           <!-- ====================== VIEW: REAL PLACEHOLDER ====================== -->
           <div class="view" data-view="real-placeholder" id="view-real-placeholder" data-page-key="real-placeholder" hidden>

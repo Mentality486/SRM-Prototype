@@ -1,7 +1,7 @@
 # 页面级交付记录 · `sourcing-execution`（战略寻源 / 寻源执行）
 
 > 模板：`design/PAGE_INVENTORY_TEMPLATE.md` §9 · 阶段：R5 Batch 5B（战略寻源第二批 · R5 最后一批设计）· 记录人：Designer（2026-12-24）
-> 状态：**DESIGNED**（Designer 已填 §9.0–§9.5；§9.6/§9.7 待 Prototyper，§9.8/§9.9 待 QA/PM）。全部新 UI 为 **PROPOSED**，不代表真实业务 `VERIFIED`；原系统证据来自 Researcher 只读采集；不抄录真实项目编号/名称/负责人/日期等数据值（DEMO 全中性）；不调用真实 API、不执行真实进入执行/跳转/写入；本记录不修改 `prototype/**`。
+> 状态：**QA_PASSED（2026-12-24；§9.0–§9.9 已填写）**；原型实现为本地静态 DEMO，新 UI 与交互仍为 `PROPOSED`，不代表真实业务 `VERIFIED`。
 
 ## 9.0 页面标识与状态摘要
 
@@ -12,9 +12,9 @@
 | 原路由 / 组件 / 权限标识 | `/sourcing/execution` · `sourcing/execution/index` · `src:project:query`（保留为 `data-perm` 元数据，不隐藏入口 D-14） |
 | 新 UI 入口 / 视图 | Sidebar「战略寻源 > 寻源执行」→ `data-view="sourcing-execution"` / `#view-sourcing-execution` / `data-page-key="sourcing-execution"`；导航 leaf id `sourcing-execution` 的 `data-view-target` 由 `real-placeholder` 映射为 `sourcing-execution`（Prototyper lead 统一接线，不改 `navigation-real.js`） |
 | 页面模式 | B2 标准列表页（**无 H1 页头观察**，新 UI 补最小页头；3 字段筛选 + 查询/重置 + **6 列** + `10条/页` 分页、**无前往页**按截图）+ 行内「进入执行」（只读提示，不跳转）；**无新增/无详情/无更多** |
-| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（待实现）；QA（待验收） / `DESIGNED`（§9.0–§9.5 完成；§9.6–§9.9 PENDING/TBD） |
+| 负责人 / 当前交付状态 | Designer（设计，2026-12-24）；Prototyper（PROTOTYPED，2026-12-24，未提交）；QA（独立验收，2026-12-24） / `QA_PASSED`（本地静态 DEMO，PASS；§9.8/§9.9 已填写） |
 | 当前证据等级 | 原系统 3 字段筛选（项目状态 9 项已采集）、6 列、按钮 搜索/重置、行内 进入执行、分页 共 40 条（无前往页）、数据态截图 10 行 `VERIFIED`；**「进入执行」点击后的跳转目标/页面/行为未采集（`UNVERIFIED`）；报价截止列在截图中为空；查询/分页交互、其他角色权限 `UNVERIFIED`**；新 UI `PROPOSED` |
-| 最后更新 | 2026-12-24（Designer） |
+| 最后更新 | 2026-12-24（Designer 设计；Prototyper 实现与 §9.6/§9.7 更新；QA 独立验收与 §9.0/§9.8/§9.9 更新） |
 
 ## 9.1 原系统页面证据
 
@@ -110,23 +110,37 @@ window.SRM_R5_BATCH5B_DEMO['sourcing-execution'] = Object.freeze({
 | `F-15` | 未观察 Loading/Empty/Error | 状态（设计机会） | `.skeleton-table`/`.empty-state`/`.no-result`/`.state-error` | 只替换数据区 | 设计补充（PROPOSED） | 覆盖（补充） | 旧 `UNVERIFIED` / 新 `PROPOSED` |
 | `F-16` | 顶部多页签「寻源执行」 | 全局 Shell | 移除多页签（D-02）；侧栏高亮 + 面包屑 | 导航切换视图 | 优化（D-02 已确认） | 覆盖 | `VERIFIED` 旧观察 / 新 `PROPOSED` |
 
-## 9.6 本地原型截图（PENDING · Prototyper）
+## 9.6 本地原型截图（PROTOTYPED · 2026-12-24）
 
-| 截图项 | 视口/状态 | 本地文件路径（受控，建议） | 对应新 UI 视图/入口 | 标注 | 备注 |
+> 全部为本地静态原型（`file://`）截图，数据为中性 DEMO；受控路径 `design/pages/screenshots/r5-batch5b/`。
+
+| 截图项 | 视口/状态 | 本地文件路径 | 对应新 UI 视图/入口 | 标注 | 备注 |
 |---|---|---|---|---|---|
-| `PENDING` | 1440/1024/390 + 进入执行提示/状态 | `design/pages/screenshots/r5-batch5b/sourcing-execution-*.png` | `#view-sourcing-execution` | `PROPOSED` / `DEMO` | 待 Prototyper 实现后填写真实条目 |
+| 默认列表（12 条 DEMO，10 条/页 2 页；`10条/页` 在右、无前往页） | 1440×1000 | `design/pages/screenshots/r5-batch5b/sourcing-execution-1440x1000.png` | `#view-sourcing-execution` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 默认列表（移动端；筛选单列、表格仅容器滚动） | 390×844 | `design/pages/screenshots/r5-batch5b/sourcing-execution-390x844.png` | `#view-sourcing-execution` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
+| 关键状态 · 进入执行只读提示 Modal（不跳转） | 1440×1000 | `design/pages/screenshots/r5-batch5b/sourcing-execution-enter-execute-1440x1000.png` | `#view-sourcing-execution` | `PROPOSED` / `DEMO` | 本地静态原型，仅 DEMO 数据 |
 
-## 9.7 交互测试结果（PENDING · Prototyper）
+## 9.7 交互测试结果（PROTOTYPED · 本地静态原型）
+
+> 工具：Python Playwright + 系统 Edge（`channel="msedge"`，headless），以 `file://` 打开 `prototype/index.html`；测试脚本在仓库外临时目录，未入库。
+> 结果：R5 Batch 5B 五页验收 **761/761 PASS**（1440×1000：253 项；1024×900：254 项；390×844：254 项；含每视口无 console error/warning/pageerror 与无外部请求断言）；同轮回归 **415/415 PASS**（46 个真实页面 × 1440/390 通用冒烟 + 5A/4B/4A/3/2A/2B 定向交互 + system-user + 消息 `#confirm-modal` 隔离 + foundation/design-demo）。三视口无页面级横向溢出、Logo 170×24、无 localStorage/sessionStorage/Cookie 写入。
 
 | 测试 ID | 场景/操作 | 视口 | 预期 | 实际 | 结果 | 工具/日期 | 备注 |
 |---|---|---|---|---|---|---|---|
-| `T-01` | 待填：3 字段筛选/重置、6 列全显、进入执行只读提示不跳转、分页无前往页/条数在右、三视口、无障碍 | 1440/1024/390 | TBD | TBD | `PENDING` | TBD | 重点：无新增/详情/更多、寻源方式统一 Tag、进入执行绿色可聚焦 |
+| `T-01` | 导航/筛选/列可达/行操作/空态与 DEMO 切换/弹窗或 Drawer/校验/刷新/三视口/无障碍/安全边界 | 1440/1024/390 | 证据列与字段一致；本地 DEMO 交互有效；写入类仅 Toast 或本地 DEMO 状态；三视口无溢出 | 3 字段筛选（项目编号/项目名称/项目状态 9 项原样）+ 查询/重置/Enter（评审中→4 条）；**6 列全显**（1440 无容器滚动）；12 条 DEMO 10 条/页 2 页（寻源方式 6 项、项目状态 9 态、报价截止 `2027-01-15`/`-`）；行内仅「进入执行」`.link-btn--success` 绿色链接 + `aria-label="进入执行：示例寻源项目 01"` → `#sourcing-exec-note-modal` 只读提示（标题/正文原文，按钮「知道了」，Esc 关闭且焦点返回，不跳转、不改数据）；分页 `‹ 1 2 ›` + `10条/页` 下拉在右、无前往页（`hideJump:true`、无 jump 节点）；No-result + 重置；无新增/详情/更多、无页头主按钮。三视口无页面级溢出、表格仅容器滚动、无 console error/warning/pageerror、无外部请求 | `PASS` | Playwright + Edge / 2026-12-24 | 重点：6 列全显、进入执行绿色链接+aria-label、只读提示不跳转、无前往页且条数在右、无新增/详情/更多 |
 
-## 9.8 QA 验收结果（PENDING · QA）
+## 9.8 QA 验收结果（独立 · PASS）
 
 | 验收项 | 结果 | 证据/说明 |
 |---|---|---|
-| 原系统功能覆盖（对照 §9.2/§9.5）/ 交互与可访问性 / 响应式 / 安全 DEMO 边界 / 独立 QA 结论 | `PENDING` | 待 QA；重点：3 字段筛选（项目状态 9 项原样）、**6 列**全显、行内仅「进入执行」（只读提示、不跳转）、寻源方式统一 Tag、报价截止空值 `-`、无新增/详情/更多、分页无前往页 + `10条/页` 在右、无真实项目数据 |
+| 原系统功能覆盖（对照 §9.2/§9.5） | `PASS` | 导航/面包屑/H1「寻源执行」/无页头主按钮/`data-perm="src:project:query"`；3 字段筛选（项目编号/名称/状态 9 项原样）+ 查询/重置；6 列仅容器滚动、操作列可达；12 条 DEMO 10 条/页、2 页，条数下拉仅 10 条/页、无前往页；寻源方式统一 6 项文本 Tag、项目状态 9 态、报价截止空值 `-`；行内唯一「进入执行」绿色链接 + `aria-label`，点击 `#sourcing-exec-note-modal` 只读提示，不跳转、不离开页面；无新增/详情/更多 |
+| 操作语义/权限/状态/流程一致性 | `PASS` | 列、筛选项、Tag 词表与 §9.1–§9.5 一致；`data-perm` 仅作元数据保留、不隐藏入口（D-14）；分页、无前往页、条数在右与证据一致；「进入执行」仅提示、不冒充真实跳转；未采集跳转目标/权限与真实交互保持 `UNVERIFIED` |
+| 交互与可访问性 | `PASS` | D-01 查询/重置/筛选/分页；提示 Modal 焦点陷阱/Esc/遮罩关闭/焦点返回/滚动锁；独立 `#r5a-confirm-modal` 与消息页 `#confirm-modal` 互不污染；键盘 focus-visible、计数 `aria-live`、表格 `caption`、状态不单靠颜色、reduced-motion 通过；无 console error/warning/pageerror |
+| 响应式（1440/1024/390） | `PASS` | 三视口无页面级横向溢出；6 列仅容器滚动；提示 Modal 不溢出；Logo 170×24；本地 108 个 `file://` 资源，无外部请求 |
+| 视觉一致性与设计规范 | `PASS` | 对照 STYLE_GUIDE R4 基线与 R5 Batch 5B 设计；最小页头、筛选卡、表格与分页样式一致；本页 3 张 `r5-batch5b/sourcing-execution-*.png` 存在且为 DEMO；18 张批次截图完整，无新增/覆盖；设计基础/design-demo/foundation 冒烟正常 |
+| 安全/DEMO 边界 | `PASS` | 无真实项目编号/名称/负责人/日期；全部为中性示例并标 DEMO；data 模块 IIFE 深度冻结、`demo:true`；无 fetch/XHR/WebSocket/localStorage/sessionStorage/Cookie/innerHTML/eval；无外部 URL/CDN/字体/库；不执行真实跳转或写入 |
+| 独立 QA 结论（PASS/FAIL） | `PASS` | 本页 51/51（三视口各 17）；Batch 5B 五页独立验收 461/461（浏览器 453：1440×1000 153、1024×900 150、390×844 150；静态审计 8/8），0 失败；**46 个真实导航页三视口冒烟 138/138，逐页可打开、无 `real-placeholder` 命中、无缺页**；同轮回归 24/24（消息确认隔离、system-file「打开」、base-price 重进空态、5A/4A/4B 关键抽屉、design-demo/foundation）；Python Playwright + Edge headless，2026-12-24 |
+| 缺陷与复验记录 | `无阻断缺陷` | 未发现功能、安全、可访问性或响应式缺陷；无未关闭问题 |
 
 ## 9.9 当前证据等级与签核
 
@@ -134,6 +148,7 @@ window.SRM_R5_BATCH5B_DEMO['sourcing-execution'] = Object.freeze({
 |---|---|---|
 | 原系统页面证据 | `VERIFIED`（列表/筛选/列/分页结构；进入执行行为 `UNVERIFIED`） | 见 §9.1 |
 | 新 UI 设计方案 | `PROPOSED`（`DESIGNED`，2026-12-24） | §9.4 |
-| 原型实现 / QA 验收 | `PENDING` / `PENDING` | 待 Prototyper / QA |
-| 总体证据等级 | 原系统结构 `VERIFIED`；新 UI `PROPOSED` | 不得把新 UI/DEMO 标为真实业务 `VERIFIED` |
+| 原型实现 / QA 验收 | `PROTOTYPED`（本地静态 DEMO，2026-12-24，未提交） / `QA_PASSED`（PASS，2026-12-24） | 本地静态原型完成：`prototype/pages/sourcing-execution.js` + `prototype/data/r5-batch5b/sourcing-execution-demo.js` + 共享 `r5-list-engine.js`（Batch 5B E1–E10 扩展）/ `r5-batch5b.css`；自测 761/761 PASS（见 §9.7）；独立 QA 461/461 通过（本页 51/51），0 缺陷，详见 §9.8 |
+| QA 签署 / 日期 | SRM QA & Release / 2026-12-24 | 独立 QA 验收结论 `PASS`（Playwright + Edge headless，只读验收；详见 §9.8） |
+| 总体证据等级 | 原系统结构 `VERIFIED`（交互 `UNVERIFIED`）；新 UI 实现/交互 `PROPOSED`（本地静态 DEMO，独立 QA PASS） | 不得把新 UI/DEMO 标为真实业务 `VERIFIED`；真实进入执行跳转/页面与权限、真实查询/分页交互、旧 Loading/Empty/Error、其他角色权限与真实数据保持 `UNVERIFIED` |
 | PM 审核 / Owner 确认 | `TBD` / `TBD`（R4 基线 2026-12-22 已确认；本页差异待确认） | — |
