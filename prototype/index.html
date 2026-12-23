@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="styles/patterns.css">
   <link rel="stylesheet" href="styles/r5.css">
   <link rel="stylesheet" href="styles/r5-batch2a.css">
+  <link rel="stylesheet" href="styles/r5-batch2b.css">
   <script src="./data/dashboard-demo.js" defer></script>
   <script src="./data/component-demo.js" defer></script>
   <script src="./data/navigation-real.js" defer></script>
@@ -35,6 +36,23 @@
   <script src="./pages/system-coderule.js" defer></script>
   <script src="./pages/base-company.js" defer></script>
   <script src="./pages/base-group.js" defer></script>
+  <!-- R5 Batch 2B per-page demo data and page modules (shared r5-list-engine.js above) -->
+  <script src="./data/r5-batch2b/system-dept-demo.js" defer></script>
+  <script src="./data/r5-batch2b/base-factory-demo.js" defer></script>
+  <script src="./data/r5-batch2b/base-warehouse-demo.js" defer></script>
+  <script src="./data/r5-batch2b/base-material-demo.js" defer></script>
+  <script src="./data/r5-batch2b/base-unit-demo.js" defer></script>
+  <script src="./data/r5-batch2b/base-tax-rate-demo.js" defer></script>
+  <script src="./data/r5-batch2b/base-payment-term-demo.js" defer></script>
+  <script src="./data/r5-batch2b/base-delivery-term-demo.js" defer></script>
+  <script src="./pages/system-dept.js" defer></script>
+  <script src="./pages/base-factory.js" defer></script>
+  <script src="./pages/base-warehouse.js" defer></script>
+  <script src="./pages/base-material.js" defer></script>
+  <script src="./pages/base-unit.js" defer></script>
+  <script src="./pages/base-tax-rate.js" defer></script>
+  <script src="./pages/base-payment-term.js" defer></script>
+  <script src="./pages/base-delivery-term.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -1471,6 +1489,16 @@
           <div class="view" data-view="system-coderule" id="view-system-coderule" data-page-key="system-coderule" data-demo-view="true" hidden></div>
           <div class="view" data-view="base-company" id="view-base-company" data-page-key="base-company" data-demo-view="true" hidden></div>
           <div class="view" data-view="base-group" id="view-base-group" data-page-key="base-group" data-demo-view="true" hidden></div>
+
+          <!-- ====================== VIEW: R5 BATCH 2B (8 pages · DEMO containers) ====================== -->
+          <div class="view" data-view="system-dept" id="view-system-dept" data-page-key="system-dept" data-demo-view="true" hidden></div>
+          <div class="view" data-view="base-factory" id="view-base-factory" data-page-key="base-factory" data-demo-view="true" hidden></div>
+          <div class="view" data-view="base-warehouse" id="view-base-warehouse" data-page-key="base-warehouse" data-demo-view="true" hidden></div>
+          <div class="view" data-view="base-material" id="view-base-material" data-page-key="base-material" data-demo-view="true" hidden></div>
+          <div class="view" data-view="base-unit" id="view-base-unit" data-page-key="base-unit" data-demo-view="true" hidden></div>
+          <div class="view" data-view="base-tax-rate" id="view-base-tax-rate" data-page-key="base-tax-rate" data-demo-view="true" hidden></div>
+          <div class="view" data-view="base-payment-term" id="view-base-payment-term" data-page-key="base-payment-term" data-demo-view="true" hidden></div>
+          <div class="view" data-view="base-delivery-term" id="view-base-delivery-term" data-page-key="base-delivery-term" data-demo-view="true" hidden></div>
 
           <!-- ====================== VIEW: REAL PLACEHOLDER ====================== -->
           <div class="view" data-view="real-placeholder" id="view-real-placeholder" data-page-key="real-placeholder" hidden>

@@ -93,16 +93,28 @@
     if (api && typeof api.openDrawer === 'function') api.openDrawer(id, trigger);
   }
 
+  function closeDrawer(trigger) {
+    var api = ui();
+    if (api && typeof api.closeDrawer === 'function') api.closeDrawer(trigger);
+  }
+
   /* ------------------------------------------------------------------------
      Data & page registry
      ------------------------------------------------------------------------ */
-  function getData(pageKey) {
-    var store = global.SRM_R5_BATCH2A_DEMO;
-    if (!store || typeof store !== 'object') return null;
-    var data = store[pageKey];
-    if (!data || typeof data !== 'object') return null;
-    if (!data.meta || data.meta.isDemo !== true || !Array.isArray(data.rows)) return null;
-    return data;
+  function getData(pageKey, storeKey) {
+    // E1: page modules may live in the Batch 2B store; fall back to Batch 2A.
+    var stores = storeKey === 'r5-batch2b'
+      ? [global.SRM_R5_BATCH2B_DEMO, global.SRM_R5_BATCH2A_DEMO]
+      : [global.SRM_R5_BATCH2A_DEMO, global.SRM_R5_BATCH2B_DEMO];
+    for (var i = 0; i < stores.length; i++) {
+      var store = stores[i];
+      if (!store || typeof store !== 'object') continue;
+      var data = store[pageKey];
+      if (!data || typeof data !== 'object') continue;
+      if (!data.meta || data.meta.isDemo !== true || !Array.isArray(data.rows)) continue;
+      return data;
+    }
+    return null;
   }
 
   function copyRow(row) {
@@ -135,14 +147,15 @@
     var view = document.getElementById('view-' + pageKey);
     if (!view) return false;
     if (!p.mounted) {
-      p.data = getData(pageKey);
+      p.data = getData(pageKey, p.config.storeKey);
       if (!p.data) return false;
       p.state = {
         rows: p.data.rows.map(copyRow),
         filters: {},
         page: 1,
         pageSize: p.config.pagination ? (Number(p.config.pagination.pageSize) || 10) : 0,
-        mode: 'list'
+        mode: 'list',
+        collapsed: {}
       };
       buildView(p, view);
       ensureShared();
@@ -192,10 +205,48 @@
     banner.appendChild(body);
     view.appendChild(banner);
 
+    if (cfg.topPanel && cfg.topPanel.kind === 'parse') {
+      view.appendChild(buildTopPanel(p));
+    }
     if (cfg.filter && cfg.filter.fields && cfg.filter.fields.length) {
       view.appendChild(buildFilterCard(p));
     }
     view.appendChild(buildTableCard(p));
+  }
+
+  /* E5: page-level parse panel (top of page, above the filter card). */
+  function buildTopPanel(p) {
+    var tp = p.config.topPanel;
+    var panel = el('section', 'card r5a-top-panel');
+    panel.setAttribute('data-r5a-top-panel', tp.id || 'parse');
+    var head = el('div', 'card-head');
+    var h3 = el('h3', '', tp.title || '按业务日期解析适用税率');
+    h3.id = (tp.id || 'parse') + '-title';
+    head.appendChild(h3);
+    head.appendChild(el('span', 'badge badge-unverified', 'UNVERIFIED'));
+    panel.appendChild(head);
+    var row = el('div', 'r5a-top-panel-row');
+    var field = el('div', 'field r5a-top-panel-field');
+    var dateId = tp.dateId || ((tp.id || 'parse') + '-date');
+    var lab = el('label', '', tp.dateLabel || '业务日期');
+    lab.setAttribute('for', dateId);
+    field.appendChild(lab);
+    var date = el('input', 'input');
+    date.type = 'date';
+    date.id = dateId;
+    date.name = tp.dateName || 'businessDate';
+    date.setAttribute('aria-label', tp.dateAriaLabel || '按业务日期查适用税率');
+    field.appendChild(date);
+    row.appendChild(field);
+    var btn = el('button', 'btn btn-primary', tp.buttonLabel || '解析');
+    btn.type = 'button';
+    btn.setAttribute('data-r5a-action', 'parse-tax');
+    btn.setAttribute('aria-haspopup', 'dialog');
+    if (tp.modalId) btn.setAttribute('aria-controls', tp.modalId);
+    row.appendChild(btn);
+    panel.appendChild(row);
+    if (tp.help) panel.appendChild(el('p', 'hint r5a-top-panel-help', tp.help));
+    return panel;
   }
 
   function buildFilterCard(p) {
@@ -278,6 +329,16 @@
     toolbar.appendChild(count);
 
     var right = el('div', 'r5a-toolbar-right');
+    if (cfg.table && cfg.table.mode === 'tree') {
+      var expandAll = el('button', 'link-btn r5a-state-link', '展开全部');
+      expandAll.type = 'button';
+      expandAll.setAttribute('data-r5a-row-expand-all', 'expand');
+      right.appendChild(expandAll);
+      var collapseAll = el('button', 'link-btn r5a-state-link', '收起全部');
+      collapseAll.type = 'button';
+      collapseAll.setAttribute('data-r5a-row-expand-all', 'collapse');
+      right.appendChild(collapseAll);
+    }
     [['state-loading', '加载态示例'], ['state-empty', '空态示例'], ['state-error', '错误态示例']].forEach(function (pair) {
       var btn = el('button', 'link-btn r5a-state-link', pair[1]);
       btn.type = 'button';
@@ -480,18 +541,31 @@
     return btn;
   }
 
+  function normalizeRowAction(action) {
+    if (typeof action === 'string') return { key: action, label: null, tone: '' };
+    if (!action || typeof action !== 'object') return { key: '', label: null, tone: '' };
+    return { key: action.key || action.action || '', label: action.label || null, tone: action.tone || '' };
+  }
+
   function buildActionsCell(p, row) {
     var cfg = p.config;
     var td = el('td', 'is-actions r5a-actions');
-    (cfg.rowActions || []).forEach(function (action) {
+    (cfg.rowActions || []).forEach(function (rawAction) {
+      var action = normalizeRowAction(rawAction);
+      var key = action.key;
+      if (!key) return;
       var cls = 'link-btn';
-      if (action === 'delete') cls += ' link-btn--danger';
-      if (action === 'more') cls += ' r5a-more-btn';
-      var btn = el('button', cls, action === 'more' ? '更多 ▾' : (ACTION_LABELS[action] || action));
+      if (key === 'delete') cls += ' link-btn--danger';
+      if (key === 'more') cls += ' r5a-more-btn';
+      if (action.tone === 'warning') cls += ' link-btn--warn';
+      if (action.tone === 'info') cls += ' r5a-link-info';
+      var label = action.label || (key === 'more' ? '更多 ▾' : (ACTION_LABELS[key] || key));
+      if (key === 'toggleStatus' && !action.label) label = row.status === '0' ? '停用' : '启用';
+      var btn = el('button', cls, label);
       btn.type = 'button';
-      btn.setAttribute('data-r5a-row-action', action);
+      btn.setAttribute('data-r5a-row-action', key);
       btn.setAttribute('data-row-id', String(row.id));
-      if (action === 'more') {
+      if (key === 'more') {
         btn.setAttribute('aria-haspopup', 'menu');
         btn.setAttribute('aria-expanded', 'false');
         btn.setAttribute('aria-controls', 'r5a-more-menu');
@@ -501,10 +575,16 @@
     return td;
   }
 
-  function buildRow(p, row) {
+  function buildRow(p, row, treeMeta) {
     var cfg = p.config;
     var tr = el('tr');
     tr.setAttribute('data-row-id', String(row.id));
+    if (cfg.table && cfg.table.mode === 'tree') {
+      var parentKey = cfg.table.parentKey || 'parentId';
+      var pid = row[parentKey];
+      tr.setAttribute('data-parent-id', pid === null || pid === undefined ? '' : String(pid));
+      tr.setAttribute('aria-level', String((treeMeta && treeMeta.depth ? treeMeta.depth : 0) + 1));
+    }
     cfg.columns.forEach(function (col) {
       if (col.type === 'actions') {
         tr.appendChild(buildActionsCell(p, row));
@@ -513,6 +593,33 @@
       var td = el('td');
       var val = row[col.key];
       switch (col.type) {
+        case 'treeName': {
+          var depth = treeMeta && treeMeta.depth ? treeMeta.depth : 0;
+          var indent = (cfg.table && cfg.table.indent ? cfg.table.indent : 20) * depth;
+          var hasChildren = !!(treeMeta && treeMeta.hasChildren);
+          var collapsed = !!(p.state && p.state.collapsed && p.state.collapsed[String(row.id)]);
+          td.className = 'r5a-tree-cell';
+          var indentEl = el('span', 'r5a-tree-indent');
+          indentEl.style.width = indent + 'px';
+          indentEl.setAttribute('aria-hidden', 'true');
+          td.appendChild(indentEl);
+          if (hasChildren) {
+            var caret = el('button', 'r5a-row-toggle', collapsed ? '▸' : '▾');
+            caret.type = 'button';
+            caret.setAttribute('data-r5a-row-toggle', String(row.id));
+            caret.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            caret.setAttribute('aria-label', (collapsed ? '展开' : '收起') + '子部门 ' + String(val));
+            td.appendChild(caret);
+          } else {
+            var sp = el('span', 'r5a-row-toggle-spacer');
+            sp.setAttribute('aria-hidden', 'true');
+            td.appendChild(sp);
+          }
+          var nameSpan = el('span', 'cell-primary r5a-tree-name', val === undefined || val === null ? '' : String(val));
+          nameSpan.title = val === undefined || val === null ? '' : String(val);
+          td.appendChild(nameSpan);
+          break;
+        }
         case 'id':
           td.className = 'r5a-cell-id';
           td.textContent = String(val);
@@ -630,6 +737,49 @@
     nav.appendChild(jumpForm);
   }
 
+  /* E6: depth-first flatten for table.mode:'tree' (parentId -> children). */
+  function flattenTreeRows(p) {
+    var cfg = p.config;
+    var parentKey = cfg.table.parentKey || 'parentId';
+    var orderKey = cfg.table.orderKey || 'order';
+    var byParent = {};
+    p.state.rows.forEach(function (row) {
+      var pid = row[parentKey];
+      var key = pid === null || pid === undefined || pid === '' ? '' : String(pid);
+      if (!byParent[key]) byParent[key] = [];
+      byParent[key].push(row);
+    });
+    Object.keys(byParent).forEach(function (key) {
+      byParent[key].sort(function (a, b) {
+        var ao = Number(a[orderKey]); var bo = Number(b[orderKey]);
+        if (isNaN(ao)) ao = 0; if (isNaN(bo)) bo = 0;
+        if (ao !== bo) return ao - bo;
+        return Number(a.id) - Number(b.id);
+      });
+    });
+    var out = [];
+    var collapsed = p.state.collapsed || {};
+    function walk(pid, depth) {
+      var list = byParent[pid] || [];
+      list.forEach(function (row) {
+        var childKey = String(row.id);
+        var children = byParent[childKey] || [];
+        out.push({ row: row, depth: depth, hasChildren: children.length > 0, hidden: false });
+        if (children.length && !collapsed[childKey]) {
+          var start = out.length;
+          walk(childKey, depth + 1);
+          if (collapsed[pid]) {
+            for (var i = start; i < out.length; i++) out[i].hidden = true;
+          }
+        } else if (children.length && collapsed[childKey]) {
+          // subtree omitted while collapsed
+        }
+      });
+    }
+    walk('', 0);
+    return out;
+  }
+
   function renderPage(p) {
     var cfg = p.config;
     var st = p.state;
@@ -647,14 +797,27 @@
       st.mode = (cfg.filter && hasActiveFilter(p)) ? 'no-result' : 'empty';
     }
     var mode = st.mode;
+    var isTree = !!(cfg.table && cfg.table.mode === 'tree');
 
-    var slice = cfg.pagination ? filtered.slice((st.page - 1) * pageSize, st.page * pageSize) : filtered;
     var tbody = view.querySelector('[data-r5a-tbody]');
-    if (tbody) {
-      clear(tbody);
-      slice.forEach(function (row) {
-        tbody.appendChild(buildRow(p, row));
-      });
+    if (isTree) {
+      var treeList = flattenTreeRows(p);
+      if (tbody) {
+        clear(tbody);
+        treeList.forEach(function (item) {
+          var tr = buildRow(p, item.row, { depth: item.depth, hasChildren: item.hasChildren });
+          if (item.hidden) tr.hidden = true;
+          tbody.appendChild(tr);
+        });
+      }
+    } else {
+      var slice = cfg.pagination ? filtered.slice((st.page - 1) * pageSize, st.page * pageSize) : filtered;
+      if (tbody) {
+        clear(tbody);
+        slice.forEach(function (row) {
+          tbody.appendChild(buildRow(p, row));
+        });
+      }
     }
 
     var count = view.querySelector('[data-r5a-count]');
@@ -662,13 +825,13 @@
     if (count) {
       if (mode === 'loading') count.textContent = '加载中（示例）';
       else if (mode === 'error') count.textContent = '加载失败（示例）';
-      else count.textContent = '共 ' + total + ' 条示例（DEMO）';
+      else count.textContent = '共 ' + total + ' ' + (cfg.countUnit || '条示例') + '（DEMO）';
     }
     if (metaEl) {
       if (mode === 'loading') metaEl.textContent = '加载中（示例）';
       else if (mode === 'error') metaEl.textContent = '加载失败（示例）';
       else if (cfg.pagination) metaEl.textContent = '第 ' + (total ? st.page : 0) + '/' + (total ? totalPages : 0) + ' 页 · ' + pageSize + ' 条/页（DEMO）';
-      else metaEl.textContent = '共 ' + total + ' 条示例（DEMO）';
+      else metaEl.textContent = '共 ' + total + ' ' + (cfg.countUnit || '条示例') + '（DEMO）';
     }
 
     var showTable = mode === 'list' && total > 0;
@@ -984,19 +1147,38 @@
     panel.appendChild(head);
 
     var body = el('div', 'drawer-body');
-    var grid = el('div', 'r5a-detail-grid');
-    grid.setAttribute('data-r5a-detail-fields', p.config.pageKey);
-    body.appendChild(grid);
     var noticeText = d.notice || (p.data.detail && p.data.detail.notice) || '';
-    if (noticeText) {
+    var noticePosition = d.noticePosition || (p.data.detail && p.data.detail.noticePosition) || 'bottom';
+    function buildNotice() {
       var notice = el('div', 'notice notice-info r5a-detail-notice');
       notice.setAttribute('role', 'note');
       notice.appendChild(svgIcon('i-info'));
       var nb = el('div', 'notice-body');
       nb.appendChild(el('span', '', noticeText));
       notice.appendChild(nb);
-      body.appendChild(notice);
+      return notice;
     }
+    if (noticeText && noticePosition === 'top') body.appendChild(buildNotice());
+    if (d.groups && d.groups.length) {
+      d.groups.forEach(function (group, idx) {
+        var sec = el('section', 'r5a-detail-group');
+        sec.setAttribute('data-r5a-detail-group', group.key || ('group-' + (idx + 1)));
+        var h3 = el('h3', 'r5a-detail-group-title', group.title || '');
+        sec.appendChild(h3);
+        var g = el('div', 'r5a-detail-grid');
+        g.setAttribute('data-r5a-detail-fields', p.config.pageKey);
+        g.setAttribute('data-r5a-detail-group-grid', group.key || ('group-' + (idx + 1)));
+        sec.appendChild(g);
+        body.appendChild(sec);
+      });
+    } else {
+      var grid = el('div', 'r5a-detail-grid');
+      grid.setAttribute('data-r5a-detail-fields', p.config.pageKey);
+      body.appendChild(grid);
+    }
+    if (noticeText && noticePosition !== 'top') body.appendChild(buildNotice());
+    if (d.width) panel.style.width = 'min(' + Number(d.width) + 'px, 100vw)';
+    if (d.labelsNowrap) panel.classList.add('r5a-drawer-labels-nowrap');
     panel.appendChild(body);
     drawer.appendChild(panel);
     document.body.appendChild(drawer);
@@ -1009,8 +1191,43 @@
     return create.prefix + '-f-' + name;
   }
 
+  function buildTreeOptions(p, f) {
+    var cfg = p.config;
+    var parentKey = (cfg.table && cfg.table.parentKey) || 'parentId';
+    var orderKey = (cfg.table && cfg.table.orderKey) || 'order';
+    var labelKey = f.treeLabelKey || 'deptName';
+    var rows = (p.data && Array.isArray(p.data.rows)) ? p.data.rows : [];
+    var children = {};
+    rows.forEach(function (r) {
+      var pid = r[parentKey];
+      var k = pid === null || pid === undefined || pid === '' ? '' : String(pid);
+      if (!children[k]) children[k] = [];
+      children[k].push(r);
+    });
+    Object.keys(children).forEach(function (k) {
+      children[k].sort(function (a, b) {
+        var ao = Number(a[orderKey]); var bo = Number(b[orderKey]);
+        if (isNaN(ao)) ao = 0; if (isNaN(bo)) bo = 0;
+        if (ao !== bo) return ao - bo;
+        return Number(a.id) - Number(b.id);
+      });
+    });
+    var out = [];
+    if (f.includeTop !== false) out.push({ value: String(f.topValue !== undefined ? f.topValue : '0'), label: f.topLabel || '顶级（0）' });
+    function walk(pid, prefix) {
+      (children[pid] || []).forEach(function (row) {
+        var label = prefix ? prefix + ' / ' + String(row[labelKey]) : String(row[labelKey]);
+        out.push({ value: String(row.id), label: label });
+        walk(String(row.id), label);
+      });
+    }
+    walk('', '');
+    return out;
+  }
+
   function optionList(p, f) {
     if (Array.isArray(f.options)) return f.options;
+    if (f.optionsFrom === 'tree') return buildTreeOptions(p, f);
     if (f.optionsKey) {
       var form = p.data.form || {};
       if (Array.isArray(form[f.optionsKey])) return form[f.optionsKey];
@@ -1088,6 +1305,30 @@
       });
       wrap.appendChild(group);
       addHelp();
+      addError();
+      return wrap;
+    }
+
+    if (f.type === 'stages') {
+      wrap.id = fid;
+      wrap.classList.add('r5a-field--full');
+      var sLegend = el('div', 'r5a-legend', fieldLabelText(f));
+      wrap.appendChild(sLegend);
+      var sToolbar = el('div', 'r5a-stages-toolbar');
+      var addBtn = el('button', 'btn btn-secondary btn-sm', f.addLabel || '添加阶段');
+      addBtn.type = 'button';
+      addBtn.setAttribute('data-r5a-action', 'add-stage');
+      addBtn.setAttribute('data-r5a-stages-for', f.name);
+      sToolbar.appendChild(addBtn);
+      var total = el('span', 'r5a-stages-total', '合计比例：0%');
+      total.setAttribute('data-r5a-stage-total', f.name);
+      total.setAttribute('aria-live', 'polite');
+      sToolbar.appendChild(total);
+      wrap.appendChild(sToolbar);
+      var stagesHost = el('div', 'r5a-stages');
+      stagesHost.setAttribute('data-r5a-stages', f.name);
+      wrap.appendChild(stagesHost);
+      if (f.help) wrap.appendChild(el('p', 'field-hint', f.help));
       addError();
       return wrap;
     }
@@ -1215,10 +1456,11 @@
     var input = el('input', 'input');
     input.id = fid;
     input.name = f.name;
-    input.type = f.type === 'number' ? 'number' : 'text';
+    input.type = f.type === 'number' ? 'number' : (f.type === 'date' ? 'date' : 'text');
     if (f.placeholder) input.placeholder = f.placeholder;
     if (f.type === 'number') {
       if (f.min !== undefined) input.min = String(f.min);
+      if (f.max !== undefined) input.max = String(f.max);
       if (f.step !== undefined) input.step = String(f.step);
     }
     if (f.maxlength) input.setAttribute('maxlength', String(f.maxlength));
@@ -1230,6 +1472,11 @@
     }
     if (f.value !== undefined && f.value !== null) input.value = String(f.value);
     wrap.appendChild(input);
+    if (f.counter) {
+      var inCounter = el('p', 'r5a-counter', (input.value.length) + ' / ' + (f.maxlength || 500));
+      inCounter.setAttribute('data-r5a-counter', '');
+      wrap.appendChild(inCounter);
+    }
     addHelp();
     addError();
     return wrap;
@@ -1275,9 +1522,218 @@
     return ul;
   }
 
+  function stageField(config, name) {
+    var fields = createFields(config);
+    for (var i = 0; i < fields.length; i++) {
+      if (fields[i].type === 'stages' && fields[i].name === name) return fields[i];
+    }
+    return null;
+  }
+
+  function stageRowScope(form, fieldName) {
+    // Scope keeps stage ids unique across pages (2A/2B), multiple forms and
+    // multiple stage groups: r5a-stage-<pageKey>-<fieldName>-<rowIdx>-<key>.
+    var pageKey = '';
+    if (form && form.getAttribute) pageKey = form.getAttribute('data-r5a-page-key') || '';
+    return 'r5a-stage-' + pageKey + '-' + (fieldName || 'stages') + '-';
+  }
+
+  function applyStageRowIds(row, field, scope, idx) {
+    if (!row || !field || !scope) return;
+    (field.rowFields || []).forEach(function (rf) {
+      var rid = scope + idx + '-' + rf.key;
+      var inp = row.querySelector('[data-r5a-stage-field="' + rf.key + '"]');
+      if (inp) inp.id = rid;
+      var lab = row.querySelector('[data-r5a-stage-label="' + rf.key + '"]');
+      if (lab) lab.setAttribute('for', rid);
+    });
+  }
+
+  function buildStageRow(field, idx, values, scope) {
+    var row = el('div', 'r5a-stage-row');
+    row.setAttribute('data-r5a-stage-row', '');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', '付款阶段第 ' + (idx + 1) + ' 行');
+    var seq = el('span', 'r5a-stage-seq', String(idx + 1));
+    seq.setAttribute('data-r5a-stage-seq', '');
+    row.appendChild(seq);
+    var baseScope = scope || 'r5a-stage-x-' + (field.name || 'stages') + '-';
+    (field.rowFields || []).forEach(function (rf) {
+      var fWrap = el('div', 'field r5a-stage-field');
+      var lab = el('label', '', rf.label);
+      var rid = baseScope + idx + '-' + rf.key;
+      lab.setAttribute('for', rid);
+      lab.setAttribute('data-r5a-stage-label', rf.key);
+      fWrap.appendChild(lab);
+      var inp = el('input', 'input');
+      inp.type = rf.type === 'number' ? 'number' : 'text';
+      inp.id = rid;
+      inp.setAttribute('data-r5a-stage-field', rf.key);
+      if (rf.min !== undefined) inp.min = String(rf.min);
+      if (rf.max !== undefined) inp.max = String(rf.max);
+      if (rf.step !== undefined) inp.step = String(rf.step);
+      if (rf.placeholder) inp.placeholder = rf.placeholder;
+      if (values && values[rf.key] !== undefined && values[rf.key] !== null) inp.value = String(values[rf.key]);
+      fWrap.appendChild(inp);
+      row.appendChild(fWrap);
+    });
+    var del = el('button', 'btn btn-secondary btn-sm r5a-stage-remove', '删除');
+    del.type = 'button';
+    del.setAttribute('data-r5a-action', 'remove-stage');
+    del.setAttribute('aria-label', '删除阶段');
+    row.appendChild(del);
+    return row;
+  }
+
+  function renumberStages(host, field, form) {
+    var rows = host.querySelectorAll('[data-r5a-stage-row]');
+    var formEl = form || (host.closest ? host.closest('form[data-r5a-form]') : null);
+    var scope = stageRowScope(formEl, (field && field.name) || host.getAttribute('data-r5a-stages') || 'stages');
+    Array.prototype.forEach.call(rows, function (row, idx) {
+      var seq = row.querySelector('[data-r5a-stage-seq]');
+      if (seq) seq.textContent = String(idx + 1);
+      row.setAttribute('aria-label', '付款阶段第 ' + (idx + 1) + ' 行');
+      if (field) applyStageRowIds(row, field, scope, idx);
+    });
+  }
+
+  function updateStageTotal(form, field) {
+    var host = form.querySelector('[data-r5a-stages="' + field.name + '"]');
+    if (!host) return;
+    var rows = host.querySelectorAll('[data-r5a-stage-row]');
+    var sum = 0;
+    Array.prototype.forEach.call(rows, function (row) {
+      var inp = row.querySelector('[data-r5a-stage-field="ratio"]');
+      var val = inp ? String(inp.value || '').trim() : '';
+      var num = val === '' ? NaN : Number(val);
+      if (!isNaN(num)) sum += num;
+    });
+    var total = form.querySelector('[data-r5a-stage-total="' + field.name + '"]');
+    if (total) total.textContent = '合计比例：' + (Math.round(sum * 100) / 100) + '%（DEMO 校验需 = 100）';
+  }
+
+  function addStageRow(form, field, values) {
+    var host = form.querySelector('[data-r5a-stages="' + field.name + '"]');
+    if (!host) return false;
+    var count = host.querySelectorAll('[data-r5a-stage-row]').length;
+    if (field.maxRows && count >= field.maxRows) {
+      toast('最多添加 ' + field.maxRows + ' 个阶段（DEMO 提示）');
+      return false;
+    }
+    var scope = stageRowScope(form, field.name);
+    host.appendChild(buildStageRow(field, count, values, scope));
+    renumberStages(host, field, form);
+    updateStageTotal(form, field);
+    return true;
+  }
+
+  function buildCreateForm(p, c) {
+    var form = el('form', 'r5a-form');
+    form.id = c.formId;
+    form.setAttribute('data-r5a-page-key', p.config.pageKey);
+    form.setAttribute('data-r5a-form', p.config.pageKey);
+    form.setAttribute('novalidate', '');
+    var summary = el('div', 'notice notice-danger form-error-summary');
+    summary.setAttribute('data-r5a-error-summary', '');
+    summary.setAttribute('role', 'alert');
+    summary.hidden = true;
+    summary.appendChild(svgIcon('i-alert'));
+    var sb = el('div', 'notice-body');
+    sb.appendChild(el('strong', '', '请修正以下示例字段（DEMO）'));
+    var ul = el('ul', 'form-error-list');
+    ul.setAttribute('data-r5a-error-list', '');
+    sb.appendChild(ul);
+    summary.appendChild(sb);
+    form.appendChild(summary);
+    if (c.hint) {
+      var hint = el('div', 'notice notice-info r5a-create-hint');
+      hint.setAttribute('data-r5a-create-hint', '');
+      hint.setAttribute('role', 'note');
+      hint.hidden = true;
+      hint.appendChild(svgIcon('i-info'));
+      var hb = el('div', 'notice-body');
+      var ht = el('span', '', '');
+      ht.setAttribute('data-r5a-create-hint-text', '');
+      hb.appendChild(ht);
+      hint.appendChild(hb);
+      form.appendChild(hint);
+    }
+    if (c.desc) {
+      var cdesc = el('p', 'modal-desc r5a-form-desc', c.desc);
+      form.appendChild(cdesc);
+    }
+    (c.groups || []).forEach(function (g) {
+      var sec = el('div', 'r5a-form-section');
+      if (g.title) sec.appendChild(el('h3', 'r5a-form-group-title', g.title));
+      var grid = el('div', 'r5a-form-grid' + (c.layout === 'single' ? ' r5a-form-grid--single' : ''));
+      (g.fields || []).forEach(function (f) {
+        grid.appendChild(buildFormField(p, c, f));
+      });
+      sec.appendChild(grid);
+      form.appendChild(sec);
+    });
+    return form;
+  }
+
   function buildCreateModal(p) {
     var c = p.config.create;
     if (document.getElementById(c.modalId)) return;
+    if (c.container === 'drawer') {
+      // E8: wide create Drawer shell (same id, form and hooks as the modal shell).
+      var cdrawer = el('div', 'drawer r5a-create-drawer');
+      cdrawer.id = c.modalId;
+      cdrawer.dataset.open = 'false';
+      cdrawer.setAttribute('role', 'dialog');
+      cdrawer.setAttribute('aria-modal', 'true');
+      cdrawer.setAttribute('aria-labelledby', c.modalId + '-title');
+      cdrawer.setAttribute('aria-describedby', c.modalId + '-desc');
+      cdrawer.hidden = true;
+      var cback = el('div', 'drawer-backdrop');
+      cback.setAttribute('data-action', 'close-drawer');
+      cback.setAttribute('data-drawer-backdrop', '');
+      cback.setAttribute('aria-hidden', 'true');
+      cdrawer.appendChild(cback);
+      var cpanel = el('div', 'drawer-panel');
+      cpanel.style.width = 'min(' + (c.width || 720) + 'px, 100vw)';
+      var chead = el('header', 'drawer-head');
+      var chd = el('div');
+      chd.appendChild(el('p', 'drawer-kicker', 'CREATE · DEMO'));
+      var ch2 = el('h2', '', c.title);
+      ch2.id = c.modalId + '-title';
+      chd.appendChild(ch2);
+      chead.appendChild(chd);
+      var cx = el('button', 'icon-btn');
+      cx.type = 'button';
+      cx.setAttribute('data-action', 'close-drawer');
+      cx.setAttribute('aria-label', '关闭' + c.title + '抽屉');
+      cx.appendChild(svgIcon('i-x'));
+      chead.appendChild(cx);
+      cpanel.appendChild(chead);
+      var cbody = el('div', 'drawer-body');
+      var cdescEl = el('p', 'modal-desc', '字段结构来自真实证据（VERIFIED）；提交校验与结果为静态演示（UNVERIFIED）；带（DEMO）选项为中性占位。');
+      cdescEl.id = c.modalId + '-desc';
+      cbody.appendChild(cdescEl);
+      cbody.appendChild(buildCreateForm(p, c));
+      cpanel.appendChild(cbody);
+      var cfoot = el('footer', 'drawer-foot');
+      var cnote = el('span', 'drawer-foot-note', '静态演示，不提交真实数据');
+      cfoot.appendChild(cnote);
+      var cactions = el('div', 'drawer-actions');
+      var ccancel = el('button', 'btn btn-secondary', '取消');
+      ccancel.type = 'button';
+      ccancel.setAttribute('data-action', 'close-drawer');
+      cactions.appendChild(ccancel);
+      var csubmit = el('button', 'btn btn-primary', '确定');
+      csubmit.type = 'submit';
+      csubmit.setAttribute('form', c.formId);
+      csubmit.setAttribute('data-r5a-submit', p.config.pageKey);
+      cactions.appendChild(csubmit);
+      cfoot.appendChild(cactions);
+      cpanel.appendChild(cfoot);
+      cdrawer.appendChild(cpanel);
+      document.body.appendChild(cdrawer);
+      return;
+    }
     var modal = el('div', 'modal r5a-create-modal');
     modal.id = c.modalId;
     modal.dataset.open = 'false';
@@ -1314,36 +1770,7 @@
     var desc = el('p', 'modal-desc', '字段结构来自真实证据（VERIFIED）；提交校验与结果为静态演示（UNVERIFIED）；带（DEMO）选项为中性占位。');
     desc.id = c.modalId + '-desc';
     body.appendChild(desc);
-
-    var form = el('form', 'r5a-form');
-    form.id = c.formId;
-    form.setAttribute('data-r5a-page-key', p.config.pageKey);
-    form.setAttribute('data-r5a-form', p.config.pageKey);
-    form.setAttribute('novalidate', '');
-    var summary = el('div', 'notice notice-danger form-error-summary');
-    summary.setAttribute('data-r5a-error-summary', '');
-    summary.setAttribute('role', 'alert');
-    summary.hidden = true;
-    summary.appendChild(svgIcon('i-alert'));
-    var sb = el('div', 'notice-body');
-    sb.appendChild(el('strong', '', '请修正以下示例字段（DEMO）'));
-    var ul = el('ul', 'form-error-list');
-    ul.setAttribute('data-r5a-error-list', '');
-    sb.appendChild(ul);
-    summary.appendChild(sb);
-    form.appendChild(summary);
-
-    (c.groups || []).forEach(function (g) {
-      var sec = el('div', 'r5a-form-section');
-      if (g.title) sec.appendChild(el('h3', 'r5a-form-group-title', g.title));
-      var grid = el('div', 'r5a-form-grid' + (c.layout === 'single' ? ' r5a-form-grid--single' : ''));
-      (g.fields || []).forEach(function (f) {
-        grid.appendChild(buildFormField(p, c, f));
-      });
-      sec.appendChild(grid);
-      form.appendChild(sec);
-    });
-    body.appendChild(form);
+    body.appendChild(buildCreateForm(p, c));
     dialog.appendChild(body);
 
     var foot = el('footer', 'modal-foot');
@@ -1416,6 +1843,19 @@
           });
           updateTreeCount(wrap);
         }
+      } else if (f.type === 'stages') {
+        var stagesHost = form.querySelector('[data-r5a-stages="' + f.name + '"]');
+        if (stagesHost) {
+          clear(stagesHost);
+          if (Array.isArray(f.initialRows)) {
+            var stageScope = stageRowScope(form, f.name);
+            f.initialRows.forEach(function (rowVals, idx) {
+              stagesHost.appendChild(buildStageRow(f, idx, rowVals, stageScope));
+            });
+          }
+          renumberStages(stagesHost, f, form);
+          updateStageTotal(form, f);
+        }
       } else if (f.type === 'multiselect') {
         var ms = document.getElementById(fid);
         if (ms) {
@@ -1434,7 +1874,19 @@
         var counter = wrapEl ? wrapEl.querySelector('[data-r5a-counter]') : null;
         if (counter && ta) counter.textContent = ta.value.length + ' / ' + (f.maxlength || 500);
       }
+      if (f.type !== 'textarea' && f.counter) {
+        var cInput = document.getElementById(fid);
+        var cWrapEl = form.querySelector('[data-r5a-field="' + f.name + '"]');
+        var cCounter = cWrapEl ? cWrapEl.querySelector('[data-r5a-counter]') : null;
+        if (cInput && cCounter) cCounter.textContent = cInput.value.length + ' / ' + (f.maxlength || 500);
+      }
     });
+    var hintEl = form.querySelector('[data-r5a-create-hint]');
+    if (hintEl) {
+      hintEl.hidden = true;
+      var hintText = hintEl.querySelector('[data-r5a-create-hint-text]');
+      if (hintText) hintText.textContent = '';
+    }
     clearErrors(form);
   }
 
@@ -1463,6 +1915,12 @@
       if (first) first.focus();
       return;
     }
+    if (f.type === 'stages') {
+      var firstStage = form.querySelector('[data-r5a-stages="' + f.name + '"] [data-r5a-stage-field="ratio"]')
+        || form.querySelector('[data-r5a-action="add-stage"][data-r5a-stages-for="' + f.name + '"]');
+      if (firstStage) firstStage.focus();
+      return;
+    }
     if (f.type === 'tree') {
       var firstCb = form.querySelector('input[name="' + f.name + '"]');
       if (firstCb) firstCb.focus();
@@ -1472,16 +1930,48 @@
     if (node) node.focus();
   }
 
+  function formValues(p, form) {
+    var c = p.config.create;
+    var values = {};
+    createFields(p.config).forEach(function (f) {
+      if (f.type === 'radio') {
+        var chk = form.querySelector('input[name="' + f.name + '"]:checked');
+        values[f.name] = chk ? chk.value : '';
+      } else if (f.type === 'tree') {
+        values[f.name] = Array.prototype.map.call(form.querySelectorAll('input[name="' + f.name + '"]:checked'), function (cb) { return cb.value; });
+      } else if (f.type === 'multiselect') {
+        var ms = document.getElementById(fieldId(c, f.name));
+        values[f.name] = ms ? Array.prototype.filter.call(ms.options, function (o) { return o.selected; }).map(function (o) { return o.value; }) : [];
+      } else if (f.type === 'stages') {
+        var host = form.querySelector('[data-r5a-stages="' + f.name + '"]');
+        var rows = host ? Array.prototype.slice.call(host.querySelectorAll('[data-r5a-stage-row]')) : [];
+        values[f.name] = rows.map(function (row) {
+          var obj = {};
+          Array.prototype.forEach.call(row.querySelectorAll('[data-r5a-stage-field]'), function (inp) {
+            obj[inp.getAttribute('data-r5a-stage-field')] = inp.value;
+          });
+          return obj;
+        });
+      } else {
+        var node = document.getElementById(fieldId(c, f.name));
+        values[f.name] = node ? String(node.value === null || node.value === undefined ? '' : node.value) : '';
+      }
+    });
+    return values;
+  }
+
   function validateCreateForm(p, form) {
     var c = p.config.create;
     clearErrors(form);
     var errors = [];
+    var fieldsByName = {};
+    createFields(p.config).forEach(function (f) { fieldsByName[f.name] = f; });
     createFields(p.config).forEach(function (f) {
       if (!f.required) return;
       var ok = true;
       if (f.type === 'radio') {
         ok = !!form.querySelector('input[name="' + f.name + '"]:checked');
-      } else if (f.type === 'tree' || f.type === 'multiselect') {
+      } else if (f.type === 'tree' || f.type === 'multiselect' || f.type === 'stages') {
         ok = true;
       } else {
         var input = document.getElementById(fieldId(c, f.name));
@@ -1489,45 +1979,66 @@
         // Empty / whitespace-only counts as missing; a numeric 0 is a real value.
         ok = !!input && raw.trim() !== '';
       }
-      if (!ok) errors.push(f);
+      if (!ok) {
+        var verb = (f.type === 'select' || f.type === 'radio') ? '请选择' : '请输入';
+        errors.push({ field: f.name, label: f.label, message: verb + f.label + '（示例错误提示）', def: f });
+      }
     });
+    // E10: optional page-level custom validation merged into the same error summary.
+    if (!errors.length && typeof c.customValidate === 'function') {
+      var custom = c.customValidate(formValues(p, form), form) || [];
+      custom.forEach(function (e) {
+        if (!e) return;
+        var def = fieldsByName[e.field] || null;
+        errors.push({
+          field: e.field,
+          label: def ? def.label : (e.label || e.field || '字段'),
+          message: e.message || (e.label || e.field || '字段') + '（示例校验未通过）',
+          def: def
+        });
+      });
+    }
     if (!errors.length) return [];
     var summary = form.querySelector('[data-r5a-error-summary]');
     var list = form.querySelector('[data-r5a-error-list]');
-    errors.forEach(function (f) {
-      var fid = fieldId(c, f.name);
-      var verb = (f.type === 'select' || f.type === 'radio') ? '请选择' : '请输入';
-      var msg = verb + f.label + '（示例错误提示）';
-      var wrap = form.querySelector('[data-r5a-field="' + f.name + '"]');
+    errors.forEach(function (e) {
+      var fid = fieldId(c, e.field);
+      var wrap = form.querySelector('[data-r5a-field="' + e.field + '"]');
       if (wrap) {
         wrap.classList.add('is-error');
         var errNode = wrap.querySelector('[data-r5a-error-for]');
         if (errNode) {
           errNode.hidden = false;
           var sp = errNode.querySelector('span');
-          if (sp) sp.textContent = msg;
+          if (sp) sp.textContent = e.message;
         }
       }
-      if (f.type !== 'radio' && f.type !== 'tree') {
+      if (!e.def || (e.def.type !== 'radio' && e.def.type !== 'tree')) {
         var input = document.getElementById(fid);
         if (input) input.setAttribute('aria-invalid', 'true');
+        if (e.def && e.def.type === 'stages') {
+          var stagesHost = form.querySelector('[data-r5a-stages="' + e.field + '"]');
+          if (stagesHost) stagesHost.setAttribute('aria-invalid', 'true');
+        }
       }
       var li = el('li');
-      var link = el('a', '', f.label + '：' + msg);
+      var link = el('a', '', e.label + '：' + e.message);
       link.href = '#' + fid;
-      link.setAttribute('data-r5a-error-link', f.name);
+      link.setAttribute('data-r5a-error-link', e.field);
       li.appendChild(link);
       list.appendChild(li);
     });
     summary.hidden = false;
-    focusField(form, c, errors[0]);
+    if (errors[0].def) focusField(form, c, errors[0].def);
     return errors;
   }
 
   function submitCreateForm(p, form) {
     var errors = validateCreateForm(p, form);
     if (errors.length) return;
-    closeModal(null);
+    var c = p.config.create;
+    if (c && c.container === 'drawer') closeDrawer(null);
+    else closeModal(null);
     toast('示例反馈：静态演示，不提交真实数据');
   }
 
@@ -1582,7 +2093,25 @@
     var p = pages[st.pageKey];
     if (!p) return;
     if (st.kind === 'delete') {
-      p.state.rows = p.state.rows.filter(function (r) { return String(r.id) !== String(st.rowId); });
+      if (p.config.table && p.config.table.mode === 'tree') {
+        var treeParentKey = p.config.table.parentKey || 'parentId';
+        var removeIds = {};
+        removeIds[String(st.rowId)] = true;
+        var changed = true;
+        while (changed) {
+          changed = false;
+          p.state.rows.forEach(function (r) {
+            var pid = r[treeParentKey];
+            if (pid !== null && pid !== undefined && removeIds[String(pid)] && !removeIds[String(r.id)]) {
+              removeIds[String(r.id)] = true;
+              changed = true;
+            }
+          });
+        }
+        p.state.rows = p.state.rows.filter(function (r) { return !removeIds[String(r.id)]; });
+      } else {
+        p.state.rows = p.state.rows.filter(function (r) { return String(r.id) !== String(st.rowId); });
+      }
       renderPage(p);
       toast('示例反馈：已从本地 DEMO 数据移除（不执行真实删除）');
     } else if (st.kind === 'toggleStatus') {
@@ -1627,26 +2156,37 @@
     if (!d || !d.drawerId) return;
     var drawer = document.getElementById(d.drawerId);
     if (!drawer) return;
-    var host = drawer.querySelector('[data-r5a-detail-fields]');
-    if (!host) return;
-    clear(host);
-    (d.fields || []).forEach(function (f) {
-      var item = el('div', 'r5a-detail-item');
-      item.appendChild(el('span', 'r5a-detail-label', f.label));
-      var value = el('span', 'r5a-detail-value');
-      var raw = row[f.key];
-      if (f.type === 'status') {
-        value.appendChild(buildTag(statusInfo(p.config, raw)));
-      } else if (f.type === 'tagMap') {
-        value.appendChild(buildTag(tagInfo(p.config, f.map, raw)));
-      } else if (f.type === 'members') {
-        value.textContent = Array.isArray(raw) && raw.length ? raw.join('、') : '-';
-      } else {
-        value.textContent = raw === undefined || raw === null || raw === '' ? '-' : String(raw);
-      }
-      item.appendChild(value);
-      host.appendChild(item);
-    });
+    function fillFields(host, fields) {
+      clear(host);
+      (fields || []).forEach(function (f) {
+        var item = el('div', 'r5a-detail-item');
+        item.appendChild(el('span', 'r5a-detail-label', f.label));
+        var value = el('span', 'r5a-detail-value');
+        var raw = row[f.key];
+        if (f.type === 'status') {
+          value.appendChild(buildTag(statusInfo(p.config, raw)));
+        } else if (f.type === 'tagMap') {
+          value.appendChild(buildTag(tagInfo(p.config, f.map, raw)));
+        } else if (f.type === 'members') {
+          value.textContent = Array.isArray(raw) && raw.length ? raw.join('、') : '-';
+        } else {
+          value.textContent = raw === undefined || raw === null || raw === '' ? '-' : String(raw);
+        }
+        item.appendChild(value);
+        host.appendChild(item);
+      });
+    }
+    if (d.groups && d.groups.length) {
+      d.groups.forEach(function (group, idx) {
+        var key = group.key || ('group-' + (idx + 1));
+        var host = drawer.querySelector('[data-r5a-detail-group="' + key + '"] [data-r5a-detail-group-grid]');
+        if (host) fillFields(host, group.fields);
+      });
+    } else {
+      var host = drawer.querySelector('[data-r5a-detail-fields]');
+      if (!host) return;
+      fillFields(host, d.fields || []);
+    }
     openDrawer(d.drawerId, trigger);
   }
 
@@ -1658,18 +2198,33 @@
     if (action === 'detail') { openDetailDrawer(p, row, trigger); return; }
     if (action === 'more') { openMoreMenu(p, row, trigger); return; }
     if (action === 'view') { openValueDialog(p, row, trigger); return; }
+    if (action === 'toggleStatus') { openToggleConfirm(p, row, trigger); return; }
+    if (action === 'addChild') { openCreateModal(p, trigger, { parentRow: row }); return; }
     if (action === 'testNumber' || action === 'dictType' || action === 'noticeTitle') {
       openNote(p, action, trigger);
     }
   }
 
-  function openCreateModal(p, trigger) {
+  function openCreateModal(p, trigger, opts) {
     var c = p.config.create;
     if (!c) return;
     var modal = document.getElementById(c.modalId);
     if (!modal) buildCreateModal(p);
     resetCreateForm(p);
-    openModal(c.modalId, trigger);
+    if (opts && opts.parentRow && c.prefill) {
+      var form = document.getElementById(c.formId);
+      var field = form ? document.getElementById(fieldId(c, c.prefill.parentField)) : null;
+      if (field) field.value = String(opts.parentRow.id);
+      var hint = form ? form.querySelector('[data-r5a-create-hint]') : null;
+      var hintText = form ? form.querySelector('[data-r5a-create-hint-text]') : null;
+      if (hint && hintText) {
+        var parentLabel = opts.parentRow[c.prefill.nameKey] || opts.parentRow.id;
+        hintText.textContent = (c.prefill.hintPrefix || '已预选上级部门：') + parentLabel + '（' + (c.prefill.hintSuffix || '新增子部门；真实行为未采集 UNVERIFIED') + '）';
+        hint.hidden = false;
+      }
+    }
+    if (c.container === 'drawer') openDrawer(c.modalId, trigger);
+    else openModal(c.modalId, trigger);
   }
 
   function applyFilterForm(p, form) {
@@ -1711,10 +2266,53 @@
     renderPage(p);
   }
 
+  function formHostPage(node) {
+    var form = node && node.closest ? node.closest('form[data-r5a-form]') : null;
+    if (!form) return null;
+    return pages[form.getAttribute('data-r5a-page-key')] || null;
+  }
+
   function handleAction(action, trigger) {
     if (action === 'confirm-ok') { handleConfirmOk(trigger); return true; }
+    if (action === 'add-stage' || action === 'remove-stage') {
+      var stageForm = trigger.closest('form[data-r5a-form]');
+      var sp = formHostPage(trigger);
+      if (!stageForm || !sp || !sp.config.create) return false;
+      var stageName = trigger.getAttribute('data-r5a-stages-for');
+      if (!stageName) {
+        var hostEl = trigger.closest('[data-r5a-stages]');
+        stageName = hostEl ? hostEl.getAttribute('data-r5a-stages') : '';
+      }
+      var stageF = stageField(sp.config, stageName);
+      if (!stageF) return false;
+      if (action === 'add-stage') {
+        addStageRow(stageForm, stageF);
+      } else {
+        var rowEl = trigger.closest('[data-r5a-stage-row]');
+        var stagesHost = stageForm.querySelector('[data-r5a-stages="' + stageName + '"]');
+        if (rowEl && rowEl.parentElement === stagesHost) {
+          stagesHost.removeChild(rowEl);
+          renumberStages(stagesHost, stageF, stageForm);
+          updateStageTotal(stageForm, stageF);
+        }
+      }
+      return true;
+    }
     var p = hostPage(trigger);
     if (!p) return false;
+
+    if (action === 'parse-tax') {
+      var tp = p.config.topPanel || {};
+      var dateId = tp.dateId || ((tp.id || 'parse') + '-date');
+      var dateEl = document.getElementById(dateId);
+      var dateVal = dateEl ? String(dateEl.value || '').trim() : '';
+      if (!dateVal) {
+        toast('请先选择业务日期（DEMO）');
+        return true;
+      }
+      if (tp.modalId) openNote(p, 'parse', trigger);
+      return true;
+    }
 
     if (action === 'open-create') { openCreateModal(p, trigger); return true; }
     if (action === 'query') return false;
@@ -1816,6 +2414,44 @@
       return;
     }
 
+    // E6: tree row caret toggle
+    var rowToggle = t.closest('[data-r5a-row-toggle]');
+    if (rowToggle) {
+      var tpPage = hostPage(rowToggle);
+      if (tpPage) {
+        event.preventDefault();
+        var toggleId = rowToggle.getAttribute('data-r5a-row-toggle');
+        tpPage.state.collapsed[toggleId] = !tpPage.state.collapsed[toggleId];
+        renderPage(tpPage);
+        var refocus = document.querySelector('[data-r5a-row-toggle="' + toggleId + '"]');
+        if (refocus) refocus.focus();
+        return;
+      }
+    }
+
+    // E6: expand all / collapse all
+    var expandBtn = t.closest('[data-r5a-row-expand-all]');
+    if (expandBtn) {
+      var eaPage = hostPage(expandBtn);
+      if (eaPage && eaPage.config.table && eaPage.config.table.mode === 'tree') {
+        event.preventDefault();
+        var mode = expandBtn.getAttribute('data-r5a-row-expand-all');
+        if (mode === 'collapse') {
+          var parentKey = eaPage.config.table.parentKey || 'parentId';
+          var parents = {};
+          eaPage.state.rows.forEach(function (r) {
+            var pid = r[parentKey];
+            if (pid !== null && pid !== undefined && pid !== '') parents[String(pid)] = true;
+          });
+          eaPage.state.collapsed = parents;
+        } else {
+          eaPage.state.collapsed = {};
+        }
+        renderPage(eaPage);
+        return;
+      }
+    }
+
     // row actions (edit/delete/detail/more/view/testNumber/dictType/noticeTitle)
     var rowAct = t.closest('[data-r5a-row-action]');
     if (rowAct) {
@@ -1905,10 +2541,20 @@
   function onInput(event) {
     var t = event.target;
     if (!t || t.nodeType !== 1) return;
-    if (t.tagName === 'TEXTAREA' && t.hasAttribute('maxlength')) {
+    if (t.hasAttribute && t.hasAttribute('maxlength') && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) {
       var wrap = t.closest('[data-r5a-field]');
       var counter = wrap ? wrap.querySelector('[data-r5a-counter]') : null;
       if (counter) counter.textContent = t.value.length + ' / ' + t.getAttribute('maxlength');
+    }
+    // E4: stage ratio live total
+    if (t.getAttribute && t.getAttribute('data-r5a-stage-field') === 'ratio') {
+      var form = t.closest('form[data-r5a-form]');
+      var host = t.closest('[data-r5a-stages]');
+      var sp = form ? formHostPage(t) : null;
+      if (form && host && sp && sp.config.create) {
+        var f = stageField(sp.config, host.getAttribute('data-r5a-stages'));
+        if (f) updateStageTotal(form, f);
+      }
     }
   }
 
