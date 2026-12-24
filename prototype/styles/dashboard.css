@@ -71,6 +71,8 @@
   border-radius: var(--radius-lg);
   background: var(--glass-background-strong);
   box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-highlight);
+  -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(130%);
+  backdrop-filter: blur(var(--glass-blur-card)) saturate(130%);
 }
 
 .kpi-top {

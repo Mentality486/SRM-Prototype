@@ -13,19 +13,22 @@
 - Figma MCP 处于暂停状态，等待配额重置；当前不声称 “Figma delivery complete”。
 - 本仓库当前新增的是本地设计基础与全局框架/通用组件（PROPOSED），不是真实业务页面。
 
-## 两个入口
+## 三个入口
 | 入口 | 说明 | 状态 |
 |---|---|---|
+| [prototype/login.html](./prototype/login.html) | 独立登录页（DEMO 演示：账号/密码非空校验，输入任意账号密码进入原型；不连接真实接口） | PROPOSED / DEMO |
 | [prototype/index.html](./prototype/index.html) | 本地设计基础与全局框架/通用组件（色彩、排版、间距、基础组件、页面框架占位） | PROPOSED（视觉提案）/ BASELINE（保留的品牌基线）；真实 SRM 页面仍为 UNVERIFIED |
 | [index.html](./index.html) | 旧静态交互原型基线，包含 12 个模块页面演示 | BASELINE（演示数据，不是真实系统的完整页面） |
 
 ## 本地查看
-- 无需构建，可直接用浏览器打开 `prototype/index.html`（`file://` 离线可用，无 CDN、外部字体或网络请求）。
+- 无需构建，可直接用浏览器打开 `prototype/login.html` 或 `prototype/index.html`（`file://` 离线可用，无 CDN、外部字体或网络请求）。
 - 也可在仓库根目录启动本地静态服务器：
   ```bash
   python -m http.server 8080
-  # 打开 http://localhost:8080/prototype/index.html
+  # 登录页 http://localhost:8080/prototype/login.html
+  # 原型首页 http://localhost:8080/prototype/index.html
   ```
+- 原型右上角“退出登录”按钮可返回登录页。
 
 ## 在线预览（旧版入口）
 打开 [index.html](./index.html) 查看旧静态交互原型。页面内可切换不同业务模块、查看列表和通用详情、打开新建弹窗。
@@ -33,7 +36,8 @@
 
 ## 品牌与设计规范
 - 使用用户本轮直接上传的原始 `logo(1).webp`（170 × 24 px，RGBA 透明背景），完整保留原图，不裁切、不重绘；通过 `assets/ming-logo.svg` 内嵌原始 WebP 数据，离线可用。
-- 深海军蓝导航 + 企业蓝主操作色 + 浅灰页面背景。
+- 左上角品牌区按真实系统样式展示 MING Logo + “明景物联传感”文字组合（侧栏与登录页一致）。
+- 深海军蓝导航 + 企业蓝主操作色 + 浅灰页面背景；登录卡片与全站卡片采用加强毛玻璃（半透明表面 + 背景模糊 + 彩色环境光斑）。
 - 统一顶部栏、侧边栏、面包屑、页面标题、筛选卡片、表格、状态标签、分页、详情时间线和弹窗。
 - 设计 Token 与组件规则见 [design/STYLE_GUIDE.md](./design/STYLE_GUIDE.md)。
 
@@ -46,6 +50,7 @@
 | 系统管理 | 组织与权限、基础数据 |
 
 ## 资源
+- [prototype/login.html](./prototype/login.html) — 独立登录页（PROPOSED / DEMO）
 - [prototype/index.html](./prototype/index.html) — 本地设计基础与全局框架/通用组件（PROPOSED；真实业务页面 UNVERIFIED）
 - [index.html](./index.html) — 旧版多模块静态交互原型（BASELINE；12 个页面为演示数据，不是真实系统的完整页面）
 - [assets/ming-logo.svg](./assets/ming-logo.svg) — 用户提供的 MING 品牌 Logo（原始比例 170 × 24）

@@ -130,7 +130,8 @@ button {
   background:
     radial-gradient(ellipse 60% 50% at 12% 0%, var(--glass-ambient-primary) 0%, transparent 70%),
     radial-gradient(ellipse 55% 45% at 96% 4%, var(--glass-ambient-navy) 0%, transparent 72%),
-    radial-gradient(ellipse 45% 40% at 86% 96%, var(--glass-ambient-success) 0%, transparent 70%);
+    radial-gradient(ellipse 45% 40% at 86% 96%, var(--glass-ambient-success) 0%, transparent 70%),
+    radial-gradient(ellipse 38% 34% at 52% 38%, var(--glass-ambient-warning) 0%, transparent 72%);
 }
 
 .app-frame {
@@ -167,17 +168,36 @@ button {
 .sidebar-brand {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   flex: none;
   height: var(--layout-header-h);
-  padding: 0 20px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--color-sidebar-line);
 }
 
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .sidebar-brand img {
-  width: 170px;
-  height: 24px;
+  width: auto;
+  height: 16px;
   max-width: none;
   object-fit: contain;
+  flex: none;
+}
+
+.brand-name {
+  color: #ffffff;
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .brand-fallback {
@@ -347,7 +367,13 @@ button {
     padding: 0 8px;
   }
 
-  .app-shell.is-collapsed .sidebar-brand img {
+  .app-shell.is-collapsed .brand-lockup {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .app-shell.is-collapsed .sidebar-brand img,
+  .app-shell.is-collapsed .brand-name {
     display: none;
   }
 

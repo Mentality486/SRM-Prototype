@@ -3,7 +3,7 @@
 ## 品牌资产
 - 使用用户本轮直接上传的原始 `logo(1).webp`，尺寸 170 × 24 px，RGBA 透明背景。
 - 不从截图裁切、不重绘、不替换字样或颜色；`assets/ming-logo.svg` 仅作为容器内嵌原始 WebP 字节，保持原图像素内容。
-- 桌面侧栏按 170 × 24 原比例展示；窄屏侧栏使用等比例缩放，不裁切、不拉伸。
+- 桌面侧栏按 170 × 24 原比例展示登录页品牌区；侧栏品牌区按真实系统样式展示为「MING Logo + 明景物联传感」横向组合（Logo 等比例 16px 高 + 13px 白字），不裁切、不拉伸；折叠态隐藏图片与文字，改用 `MING` 文本占位。
 
 ## 视觉 Token
 | Token | 值 | 用途 |
@@ -130,7 +130,7 @@
 
 ### 6. 全局页面框架（PROPOSED）
 
-- **Sidebar**：深海军蓝（`#142D49` → `#10263C` 纵向渐变）；顶部放置原始 `../assets/ming-logo.svg`，固定 170×24px 原比例、不裁切/不重绘/不拉伸；分组导航使用旧原型 12 个页面名称作为 BASELINE 菜单占位，组标题标注 `BASELINE`，并明确全部为 UNVERIFIED。底部显示真实采集状态 `BLOCKED` 与 `UNVERIFIED` 说明。
+- **Sidebar**：深海军蓝（`#142D49` → `#10263C` 纵向渐变）；顶部品牌区为原始 `../assets/ming-logo.svg`（等比例 16px 高、不裁切/不重绘/不拉伸）+「明景物联传感」白色文字组合，与真实系统左上角样式一致；分组导航使用旧原型 12 个页面名称作为 BASELINE 菜单占位，组标题标注 `BASELINE`，并明确全部为 UNVERIFIED。底部显示真实采集状态 `BLOCKED` 与 `UNVERIFIED` 说明。
 - **Header**：吸顶 60px；左侧为侧栏折叠/抽屉触发按钮 + 面包屑；右侧为 `LOCAL · OFFLINE` 状态胶囊、帮助/消息占位按钮与用户占位信息。不调用真实通知、账号或接口。
 - **Breadcrumb**：`父级 / 当前页`，当前页 600 字重；占位视图切换时显示 `分组 / 菜单名 · 占位`。
 - **主内容区**：页面标题区（eyebrow、H1、说明、操作按钮）+ 内容卡片；内容区背景 `--color-page #F4F6FA`，卡片使用 `--color-surface #FFFFFF`、1px `--color-border` 与 `--shadow-xs`。
@@ -172,12 +172,12 @@
 
 | Token | 值 | 用途 |
 |---|---|---|
-| `--glass-background` | `rgba(255, 255, 255, 0.72)` | 轻量半透明表面（Ghost hover、Modal 底部操作区、Header 状态胶囊） |
-| `--glass-background-strong` | `rgba(255, 255, 255, 0.86)` | 主要玻璃表面（Header、卡片、Modal 弹窗、Dropdown 菜单、次要按钮） |
+| `--glass-background` | `rgba(255, 255, 255, 0.58)` | 轻量半透明表面（Ghost hover、Modal 底部操作区、Header 状态胶囊） |
+| `--glass-background-strong` | `rgba(255, 255, 255, 0.70)` | 主要玻璃表面（Header、卡片、Modal 弹窗、Dropdown 菜单、次要按钮） |
 | `--glass-border` | `rgba(211, 221, 234, 0.68)` | 低透明度冷灰边框（Header/卡片/弹窗/下拉/Modal 底栏） |
 | `--glass-blur` | `12px` | 默认局部模糊（Modal 弹窗、Toast） |
-| `--glass-blur-card` | `10px` | 内容卡片 / 依据条 / Dropdown 菜单模糊（范围 8–14px） |
-| `--glass-blur-header` | `16px` | 吸顶 Header 模糊（范围 12–18px） |
+| `--glass-blur-card` | `14px` | 内容卡片 / 依据条 / Dropdown 菜单模糊（范围 8–14px） |
+| `--glass-blur-header` | `18px` | 吸顶 Header 模糊（范围 12–18px） |
 | `--glass-overlay-blur` | `7px` | Modal 遮罩模糊（范围 6–8px，勿过度） |
 | `--glass-shadow` | `0 1px 2px rgba(20,45,73,.05), 0 12px 32px rgba(20,45,73,.09)` | 玻璃表面柔和投影（薄荷/海军蓝基调） |
 | `--glass-highlight` | `rgba(255, 255, 255, 0.78)` | 表面顶部 1px 内高光（inset） |
@@ -185,16 +185,16 @@
 | `--glass-toast-background` | `rgba(23, 57, 87, 0.86)` | Toast 深海军蓝玻璃底（保持白字高对比） |
 | `--glass-field-background` | `rgba(255, 255, 255, 0.84)` | Input / Select 轻玻璃底 |
 | `--glass-field-border` | `rgba(190, 204, 221, 0.82)` | Input / Select 边框 |
-| `--glass-ambient-primary` / `--glass-ambient-navy` / `--glass-ambient-success` | `rgba(40,120,237,.10)` / `rgba(20,45,73,.07)` / `rgba(21,155,114,.05)` | 页面背景固定环境光晕，让玻璃材质可感知，不影响阅读 |
+| `--glass-ambient-primary` / `--glass-ambient-navy` / `--glass-ambient-success` / `--glass-ambient-warning` | `rgba(40,120,237,.22)` / `rgba(20,45,73,.10)` / `rgba(21,155,114,.14)` / `rgba(233,154,57,.14)` | 页面背景固定环境光晕，让玻璃材质可感知，不影响阅读 |
 | `--glass-fallback-background` / `--glass-fallback-background-strong` | `rgba(255,255,255,.96)` / `rgba(255,255,255,.985)` | 不支持 backdrop-filter 时的近实色降级 |
 | `--glass-sidebar-glow` / `--glass-sidebar-edge` | `rgba(40,120,237,.14)` / `rgba(255,255,255,.08)` | Sidebar 顶部微弱品牌光与边缘高光 |
 | `--z-dropdown` | `15` | Dropdown 菜单层级（低于 Header 20） |
 
 ### 2. 适用范围与限制
 
-- **Header**：`--glass-background-strong` + `--glass-blur-header`（16px）+ 低透明度边框 + 柔和阴影，保持 sticky 吸顶；内容滚过时呈现背景模糊与层次。
-- **内容卡片 / 依据条（`.card` / `.provenance`）**：`--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight` + `--glass-blur-card`（10px）；保证卡片内正文、表格与标签可读。
-- **页面环境**：`.app-shell::before` 使用固定定位的低透明度品牌色径向渐变（Primary / Navy / Success），不阻挡交互、不参与滚动内容；主内容区与 `body` 不使用大面积高强度 blur。
+- **Header**：`--glass-background-strong` + `--glass-blur-header`（18px）+ 低透明度边框 + 柔和阴影，保持 sticky 吸顶；内容滚过时呈现背景模糊与层次。
+- **内容卡片 / 依据条（`.card` / `.provenance`）**：`--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight` + `--glass-blur-card`（14px）；保证卡片内正文、表格与标签可读。
+- **页面环境**：`.app-shell::before` 使用固定定位的低透明度品牌色径向渐变（Primary / Navy / Success / Warning），不阻挡交互、不参与滚动内容；主内容区与 `body` 不使用大面积高强度 blur。
 - **Sidebar**：保持不透明深海军蓝基底与品牌色数值，仅叠加顶部微弱 Primary 光晕、右侧边缘高光与柔和投影；不改为透明毛玻璃，不改变 Logo 170×24 显示比例与原始文件。
 - **Modal**：遮罩 `--glass-overlay-background` + 7px 适度背景模糊；弹窗表面使用 `--glass-background-strong` + 12px 局部模糊 + 顶部高光 + `--shadow-lg`，保持宽度上限 520px、关闭/焦点管理可读性。
 - **Toast**：`--glass-toast-background` + 12px 模糊 + 细亮边/内高光，白字对比度保持。
@@ -209,7 +209,7 @@
 ### 4. Dropdown 新增组件（PROPOSED）
 
 - 新增于 `prototype/index.html` “基础组件”区，作为最小静态示例（默认隐藏，选项文字均为中性“示例选项 A/B/C”，不代表真实业务选项）。
-- 外观：触发器复用 `btn btn-secondary dropdown-trigger`；菜单 `.dropdown-menu` 使用 `--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight` 与 `--glass-blur-card`（10px），圆角 8px，最大宽度受视口约束，窄屏不溢出。
+- 外观：触发器复用 `btn btn-secondary dropdown-trigger`；菜单 `.dropdown-menu` 使用 `--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight` 与 `--glass-blur-card`（14px），圆角 8px，最大宽度受视口约束，窄屏不溢出。
 - Hook 契约（已由 app.js 接入开关/键盘/点击外部关闭）：
   - 根节点：`[data-dropdown]`（示例 `#demo-dropdown`）
   - 触发器：`data-action="toggle-dropdown"`、`aria-haspopup="menu"`、`aria-expanded="false|true"`、`aria-controls="demo-dropdown-menu"`；当前值挂载点 `[data-dropdown-label]`
@@ -526,7 +526,7 @@ window.SRM_DEMO_DATA = Object.freeze({
 - **尺寸与定位**：Drawer 宽 `min(var(--layout-drawer-w), 100vw)`（420px），右侧全高，≤760px 100vw、无圆角；Modal `min(520px, 100%)` 居中，`max-height: calc(100dvh - 40px)` 内部滚动；Dropdown 锚定触发器下方，`min-width:220px`（≤760px 200px），`max-width:min(280px, 100vw - 32px)`；所有浮层放在 body 级容器（现有 `#demo-modal`/`#demo-drawer`/`#demo-detail-drawer` 在 `.app-shell` 外），避免被父级 `backdrop-filter`/`transform` 影响定位与裁剪。
 - **层级**：`--z-header:20`、`--z-dropdown:15`、`--z-backdrop:30`、`--z-sidebar:40`、`--z-drawer:45`、`--z-modal:50`、`--z-toast:60`；同一时间只保留一个主浮层（现有 `openDrawer` 会关闭已开 Modal/移动侧栏）；不嵌套 Modal/Drawer。
 - **焦点与关闭**：Modal/Drawer 打开后焦点进入关闭按钮或首个可聚焦元素（或 `data-autofocus`），Tab 焦点陷阱循环；Esc、遮罩点击、关闭按钮关闭；关闭后焦点返回触发元素；打开期间 `body.is-scroll-locked` 禁止背景滚动；背景内容 `inert`/不可交互；关闭按钮 `aria-label` 明确（“关闭弹窗/关闭抽屉/关闭待办详情”）；多个抽屉使用唯一 id 与 `aria-labelledby`/`aria-describedby`。Dropdown 支持方向键/Home/End/Enter/Space/Esc/点击外部关闭，触发器 `aria-expanded` 同步。
-- **轻量毛玻璃复用**：只使用现有 PROPOSED glass tokens——`--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight`、`--glass-blur-card`（10px，Dropdown/卡片）、`--glass-blur`（12px，Modal/Toast）、`--glass-blur-drawer`（13px，Drawer）、`--glass-overlay-background` + `--glass-overlay-blur`（7px，遮罩）、`--glass-fallback-*`（不支持 backdrop-filter 时近实色降级）；保留 `-webkit-backdrop-filter`。不叠加多层高 blur，不新增未登记颜色。
+- **轻量毛玻璃复用**：只使用现有 PROPOSED glass tokens——`--glass-background-strong`、`--glass-border`、`--glass-shadow`、`--glass-highlight`、`--glass-blur-card`（14px，Dropdown/卡片）、`--glass-blur`（12px，Modal/Toast）、`--glass-blur-drawer`（13px，Drawer）、`--glass-overlay-background` + `--glass-overlay-blur`（7px，遮罩）、`--glass-fallback-*`（不支持 backdrop-filter 时近实色降级）；保留 `-webkit-backdrop-filter`。不叠加多层高 blur，不新增未登记颜色。
 - **移动端**：Drawer 100vw、Modal `padding:12px` 且 `width:min(520px,100%)`、底部操作按钮可换行且不超出视口；Dropdown 不超出视口；Toast 在 ≤760px 固定底部、左右 12px。
 
 ### 9. 状态与反馈规范（使用场景区分）
@@ -615,7 +615,7 @@ window.SRM_DEMO_DATA = Object.freeze({
    - 见 `《设计基础》§5/§6`、`《Glass》§2`、`《BLOCKED 模式》§10`。
    - 深海军蓝不透明基底（`#142D49` → 顶部微弱 Primary 光晕/深色渐变），仅可加边缘高光/阴影，不做透明毛玻璃；桌面宽 240px、折叠 76px（仅显图标，保留 `MING` 文本占位，不裁剪 Logo）；≤1080px 变 280px 离屏抽屉（`min(280px,86vw)`，带遮罩与关闭按钮）。
    - 分组标题使用 11px 大写/加宽字距辅助色与 `BASELINE`/`PROPOSED` 元信息；菜单项 38px 最小高度、图标 17px + 标签 13px；默认文字 `--color-sidebar-text`，hover 用 `--color-sidebar-hover-bg` + 白字，激活用 `--color-sidebar-active-bg` + 白字 + 左侧 3px Primary 指示条；焦点可见 `2px` 亮蓝 outline；禁用/不可用项降低对比度并保留文字说明。
-   - 品牌区：原始 `../assets/ming-logo.svg` 固定 170×24 原比例，不裁切/不重绘/不替换；折叠态隐藏图片改用文本占位而非缩放变形；底部保留采集状态（BLOCKED/UNVERIFIED）与产品/版本占位，nav 区域内部纵向滚动。
+   - 品牌区：原始 `../assets/ming-logo.svg` 与「明景物联传感」文字组合（侧栏 Logo 等比例 16px 高 + 13px 白字；登录页 Logo 170×24 原比例 + 20px 白字），不裁切/不重绘/不替换；折叠态隐藏图片与文字，改用 `MING` 文本占位而非缩放变形；底部保留采集状态（BLOCKED/UNVERIFIED）与产品/版本占位，nav 区域内部纵向滚动。
 
 6. **Header 设计**
    - 见 `《设计基础》§6`、`《Glass》§2`、`《BLOCKED 模式》§8/§10`。
@@ -669,7 +669,7 @@ window.SRM_DEMO_DATA = Object.freeze({
 
 14. **Glassmorphism 使用规范**
     - 见 `《Glass》§1/§2/§3`（Tokens、适用范围、fallback）。
-    - 禁止整页玻璃/过度 blur：全页背景与主内容容器不使用高强度 blur；仅 Header（`--glass-blur-header` 16px）、内容卡片/依据条（`--glass-blur-card` 10px）、Dropdown（10px）、Modal 弹窗（`--glass-blur` 12px）、Drawer 面板（`--glass-blur-drawer` 13px）、Toast（12px）与遮罩（`--glass-overlay-blur` 7px）使用；Sidebar 保持不透明深海军蓝，仅叠加微弱光晕/边缘高光/阴影，不做透明玻璃。
+    - 禁止整页玻璃/过度 blur：全页背景与主内容容器不使用高强度 blur；仅 Header（`--glass-blur-header` 18px）、内容卡片/依据条（`--glass-blur-card` 14px）、Dropdown（14px）、Modal 弹窗（`--glass-blur` 12px）、Drawer 面板（`--glass-blur-drawer` 13px）、Toast（12px）与遮罩（`--glass-overlay-blur` 7px）使用；Sidebar 保持不透明深海军蓝，仅叠加微弱光晕/边缘高光/阴影，不做透明玻璃。
     - 读性与性能底线：玻璃表面背景不透明度以 `--glass-background-strong`(0.86)/`--glass-background`(0.72) 为基准，保证正文对比度；不在 `.card` 内再嵌套 `.card` 级 backdrop-filter；避免大面积同时多层 blur；`backdrop-filter` 与 `-webkit-backdrop-filter` 成对输出；`@supports not` 下回退到 `--glass-fallback-background*` 近实色（Toast 回退深蓝实色、遮罩加深）；Dense 表单/表格区域优先清晰层级而非玻璃装饰。
 
 15. **桌面 / 平板 / 移动适配规范**

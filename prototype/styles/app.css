@@ -58,6 +58,15 @@ body.is-scroll-locked {
   pointer-events: none;
 }
 
+/* Header logout link: returns to the standalone DEMO login page. */
+.header-logout {
+  text-decoration: none;
+}
+
+.header-logout:hover {
+  text-decoration: none;
+}
+
 /* Form feedback nodes are toggled with the hidden attribute; the component
    classes set display:flex, which would otherwise override UA [hidden]. */
 .field-error[hidden],
